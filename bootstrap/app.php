@@ -2,6 +2,7 @@
 
 use App\Enums\TipoAviso;
 use App\Excepciones\AuditoriaNoRegistrada;
+use App\Models\User;
 use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;
 use Illuminate\Foundation\Configuration\Middleware;
@@ -16,6 +17,15 @@ return Application::configure(basePath: dirname(__DIR__))
     )
     ->withMiddleware(function (Middleware $middleware): void {
         // Los proxies de confianza se configuran en AppServiceProvider (config('app.proxies_de_confianza')).
+
+        // Sin sesión se llega a la entrada del sistema (FR-053); con sesión, la entrada
+        // manda a la página del rol.
+        $middleware->redirectGuestsTo(fn () => route('entrada'));
+        $middleware->redirectUsersTo(function (Request $request): string {
+            $usuario = $request->user();
+
+            return $usuario instanceof User ? route($usuario->rol->rutaInicio()) : route('raiz');
+        });
     })
     ->withExceptions(function (Exceptions $exceptions): void {
         $exceptions->shouldRenderJsonWhen(

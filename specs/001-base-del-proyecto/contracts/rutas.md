@@ -8,11 +8,13 @@ Todas pasan por el grupo de middleware `web` (sesión y CSRF). Las URLs y los no
 |---|---|---|---|---|
 | GET | `/` | `raiz` | — | Con sesión: redirige a `Rol::rutaInicio()` del usuario. Sin sesión: redirige a `entrada`. |
 | GET | `/acceso` | `entrada` | `guest` | Modo demo activo: redirige a `demo.selector`. Inactivo: página provisional "El acceso aún no está disponible" (layout público). Con sesión: el middleware `guest` redirige a la página del rol. |
-| GET | `/administracion` | `administracion.inicio` | `auth`, `can:acceder-como-rol,administradora` | Página provisional con estado vacío (layout con menú). |
-| GET | `/staff` | `staff.inicio` | `auth`, `can:acceder-como-rol,staff` | Igual que la anterior. |
-| GET | `/familias` | `familias.inicio` | `auth`, `can:acceder-como-rol,padre` | Igual que la anterior. |
+| GET | `/administracion` | `administracion.inicio` | `auth`, `can:acceder-como-rol,rol` con `->defaults('rol', 'administradora')` | Página provisional con estado vacío (layout con menú). |
+| GET | `/staff` | `staff.inicio` | `auth`, `can:acceder-como-rol,rol` con `->defaults('rol', 'staff')` | Igual que la anterior. |
+| GET | `/familias` | `familias.inicio` | `auth`, `can:acceder-como-rol,rol` con `->defaults('rol', 'padre')` | Igual que la anterior. |
 | POST | `/cerrar-sesion` | `cerrar-sesion` | `auth` | `CerrarSesionController` solo llama a la acción `CerrarSesionDemo` (registra `sesion.cerrada` con `campos: {origen: modo_demo}`, cierra la sesión, la invalida y regenera el token) y redirige a `entrada`. **Provisional**: la 002 lo reemplaza por `logout` de Fortify. |
 | * | (cualquier otra) | — | `Route::fallback` | Página 404 (con menú si hay sesión). |
+
+El middleware `can` interpreta sus argumentos como nombres de parámetros de la ruta (o de clases), no como texto. Por eso cada página fija el parámetro `rol` con `defaults()` y el Gate `acceder-como-rol` lo recibe como texto.
 
 **Accesos denegados que deben tener prueba** (FR-019):
 

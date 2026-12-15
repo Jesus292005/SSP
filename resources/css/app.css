@@ -2,8 +2,87 @@
 
 @source '../../vendor/laravel/framework/src/Illuminate/Pagination/resources/views/*.blade.php';
 @source '../../storage/framework/views/*.php';
+@source '../../app/Enums/*.php';
+@source '../../app/View/Components/*.php';
 
+/*
+| Inter (licencia SIL OFL 1.1, public/fonts/LICENSE-Inter.txt), servida desde el propio
+| sistema: el navegador no pide nada a terceros (research §6).
+*/
+@font-face {
+    font-family: 'Inter';
+    font-style: normal;
+    font-weight: 400;
+    font-display: swap;
+    src: url('/fonts/Inter-Regular.woff2') format('woff2');
+}
+
+@font-face {
+    font-family: 'Inter';
+    font-style: normal;
+    font-weight: 500;
+    font-display: swap;
+    src: url('/fonts/Inter-Medium.woff2') format('woff2');
+}
+
+@font-face {
+    font-family: 'Inter';
+    font-style: normal;
+    font-weight: 600;
+    font-display: swap;
+    src: url('/fonts/Inter-SemiBold.woff2') format('woff2');
+}
+
+@font-face {
+    font-family: 'Inter';
+    font-style: normal;
+    font-weight: 700;
+    font-display: swap;
+    src: url('/fonts/Inter-Bold.woff2') format('woff2');
+}
+
+/*
+| Paleta de los diseños (docs/disenos/), tomada con cuentagotas de los PNG. Todos los pares
+| de texto y fondo cumplen AA (4.5:1). Desviaciones por contraste:
+|   - advertencia-oscuro: el diseño usa #9b7532 (3.9:1 sobre advertencia-suave); se oscurece a #6e4a00 (6.6:1).
+|   - texto-secundario: el gris del diseño (#9fa4a0, 2.4:1) se oscurece a #545a56 (6.4:1 sobre el fondo).
+|   - menu-texto-tenue: subtítulo y etiqueta "MENÚ" sobre el verde, #a8d5bb (5.9:1).
+*/
 @theme {
-    --font-sans: ui-sans-serif, system-ui, sans-serif, 'Apple Color Emoji', 'Segoe UI Emoji',
-        'Segoe UI Symbol', 'Noto Color Emoji';
+    --font-sans: 'Inter', ui-sans-serif, system-ui, sans-serif, 'Apple Color Emoji', 'Segoe UI Emoji', 'Segoe UI Symbol',
+        'Noto Color Emoji';
+
+    --color-verde-fiad: #00502e;
+    --color-verde-fiad-activo: #296c50;
+    --color-verde-fiad-suave: #c9f2d8;
+    --color-menu-texto-tenue: #a8d5bb;
+
+    --color-fondo: #f3f4f6;
+    --color-texto: #191c1e;
+    --color-texto-secundario: #545a56;
+    --color-borde: #e2e5e3;
+
+    --color-exito: #b9e6c9;
+    --color-exito-suave: #d3f3de;
+    --color-exito-oscuro: #0b5130;
+
+    --color-error: #ba1a1a;
+    --color-error-suave: #ffdad6;
+    --color-error-oscuro: #93000a;
+
+    --color-advertencia: #f3d29d;
+    --color-advertencia-suave: #ffe7c7;
+    --color-advertencia-oscuro: #6e4a00;
+
+    --color-informativo: #c4d2ec;
+    --color-informativo-suave: #dde6f7;
+    --color-informativo-oscuro: #2f3d52;
+
+    --color-neutro-suave: #edeef0;
+    --color-neutro-oscuro: #44474a;
+}
+
+/* Alpine: oculta los elementos con x-cloak hasta que Alpine arranca. */
+[x-cloak] {
+    display: none !important;
 }

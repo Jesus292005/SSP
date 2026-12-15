@@ -105,16 +105,16 @@ description: "Lista de tareas de la funcionalidad 001 · Base del proyecto"
 
 ### Pruebas de la historia 2
 
-- [ ] T033 [P] [US2] Escribir `tests/Feature/Acceso/PaginasProvisionalesTest.php`, según la tabla de accesos denegados de `contracts/rutas.md`:
+- [X] T033 [P] [US2] Escribir `tests/Feature/Acceso/PaginasProvisionalesTest.php`, según la tabla de accesos denegados de `contracts/rutas.md`:
   - cada inicio da 200 a su rol y 403 a los otros dos (FR-019);
   - sin sesión, cada inicio redirige a `entrada`;
   - `/` redirige al inicio del rol o a `entrada`.
-- [ ] T034 [P] [US2] Escribir `tests/Feature/Interfaz/LayoutYMenuTest.php`. Para cada rol verifica:
+- [X] T034 [P] [US2] Escribir `tests/Feature/Interfaz/LayoutYMenuTest.php`. Para cada rol verifica:
   - subtítulo y descripción en el menú, iniciales en el avatar y logotipos;
   - con una opción de prueba inyectada en `config('menu.opciones')`, solo la ve el rol indicado y la opción actual lleva `aria-current="page"`;
   - el botón de menú móvil tiene `aria-controls` y `aria-expanded` (enlazado al estado de Alpine), y las opciones tienen las clases de 44 px mínimos (FR-056);
   - pruebas del HTML del menú móvil (constitución v1.4.0, "Pruebas y calidad"): el panel tiene `id` igual al `aria-controls` del botón y las directivas de Alpine para cerrar con Escape (`x-on:keydown.escape`) y con un clic en el fondo; el botón "X" tiene `aria-label="Cerrar menú"`; existe la referencia (`x-ref`) del botón de menú a la que vuelve el foco; y el panel tiene las clases de transición de entrada y salida desde la izquierda (US2, escenario 3; FR-014, FR-055).
-- [ ] T035 [P] [US2] Escribir `tests/Feature/Acceso/EntradaYCerrarSesionTest.php`:
+- [X] T035 [P] [US2] Escribir `tests/Feature/Acceso/EntradaYCerrarSesionTest.php`:
   - con el modo demo apagado, `/acceso` muestra la página "El acceso aún no está disponible" sin menú;
   - con sesión, `/acceso` redirige al inicio del rol;
   - `POST /cerrar-sesion` registra `sesion.cerrada` con `{"origen":"modo_demo"}` y el rol efectivo, invalida la sesión y redirige a `entrada` (FR-021, FR-053);
@@ -122,20 +122,20 @@ description: "Lista de tareas de la funcionalidad 001 · Base del proyecto"
 
 ### Implementación de la historia 2
 
-- [ ] T036 [P] [US2] Descargar los archivos `woff2` de Inter (regular, medium, semibold y bold) del repositorio oficial `rsms/inter` a `public/fonts/`, junto a `LICENSE-Inter.txt`. Declararlos con `@font-face` y definir la paleta de los diseños con nombres en español en el `@theme` de `resources/css/app.css` (research §6 y §14). Verificar el contraste AA de cada par texto y fondo (FR-054).
-- [ ] T037 [P] [US2] Copiar `docs/disenos/logos/uabc.png` y `docs/disenos/logos/fiad.png` a `public/images/logos/`.
-- [ ] T038 [P] [US2] Crear los íconos de Lucide como vistas en `resources/views/components/iconos/` (`inicio`, `calendario`, `personas`, `insignia`, `grafica`, `documento`, `usuario`, `salir`, `menu`, `cerrar`, `palomita`, `alerta`, `info` y `correo`), junto a `LICENSE-Lucide.txt`, y el componente `resources/views/components/icono.blade.php` según `contracts/componentes.md`.
-- [ ] T039 [P] [US2] Crear `resources/views/components/avatar.blade.php` según `contracts/componentes.md`: usa `User::iniciales()` y lleva `aria-hidden`.
-- [ ] T040 [P] [US2] Crear `resources/views/components/boton.blade.php` (variantes `principal`, `secundario` y `destructivo`, enlace o botón, deshabilitado, ancho completo, mínimo 44 px y foco visible) y `resources/views/components/estado-vacio.blade.php`, según `contracts/componentes.md` (FR-022, FR-028).
-- [ ] T041 [US2] Crear `config/menu.php` con la clave `opciones` vacía y un ejemplo comentado del formato (`texto`, `icono`, `ruta`, `roles` e `indicador`), y el componente de clase `app/View/Components/MenuLateral.php` con su vista `resources/views/components/menu-lateral.blade.php`. El componente filtra por rol, resalta la opción actual, muestra el indicador si existe, y en el pie pone el avatar, el nombre, la descripción del rol y el formulario "Cerrar sesión" (FR-016, FR-017).
-- [ ] T042 [US2] Crear `resources/views/components/layouts/app.blade.php`:
+- [X] T036 [P] [US2] Descargar los archivos `woff2` de Inter (regular, medium, semibold y bold) del repositorio oficial `rsms/inter` a `public/fonts/`, junto a `LICENSE-Inter.txt`. Declararlos con `@font-face` y definir la paleta de los diseños con nombres en español en el `@theme` de `resources/css/app.css` (research §6 y §14). Verificar el contraste AA de cada par texto y fondo (FR-054).
+- [X] T037 [P] [US2] Copiar `docs/disenos/logos/uabc.png` y `docs/disenos/logos/fiad.png` a `public/images/logos/`.
+- [X] T038 [P] [US2] Crear los íconos de Lucide como vistas en `resources/views/components/iconos/` (`inicio`, `calendario`, `personas`, `insignia`, `grafica`, `documento`, `usuario`, `salir`, `menu`, `cerrar`, `palomita`, `alerta`, `info` y `correo`), junto a `LICENSE-Lucide.txt`, y el componente `resources/views/components/icono.blade.php` según `contracts/componentes.md`.
+- [X] T039 [P] [US2] Crear `resources/views/components/avatar.blade.php` según `contracts/componentes.md`: usa `User::iniciales()` y lleva `aria-hidden`.
+- [X] T040 [P] [US2] Crear `resources/views/components/boton.blade.php` (variantes `principal`, `secundario` y `destructivo`, enlace o botón, deshabilitado, ancho completo, mínimo 44 px y foco visible) y `resources/views/components/estado-vacio.blade.php`, según `contracts/componentes.md` (FR-022, FR-028).
+- [X] T041 [US2] Crear `config/menu.php` con la clave `opciones` vacía y un ejemplo comentado del formato (`texto`, `icono`, `ruta`, `roles` e `indicador`), y el componente de clase `app/View/Components/MenuLateral.php` con su vista `resources/views/components/menu-lateral.blade.php`. El componente filtra por rol, resalta la opción actual, muestra el indicador si existe, y en el pie pone el avatar, el nombre, la descripción del rol y el formulario "Cerrar sesión" (FR-016, FR-017).
+- [X] T042 [US2] Crear `resources/views/components/layouts/app.blade.php`:
   - en escritorio, menú fijo a la izquierda;
   - en el celular, el encabezado de `M00` (botón de menú, logotipos, nombre y avatar) y el menú deslizable con Alpine, con fondo oscurecido, "X" y Escape; al abrir, el foco pasa a la primera opción del menú, y al cerrar vuelve al botón de menú (FR-014, FR-015, FR-055). No se usa ningún plugin de Alpine para el foco (sería una dependencia nueva).
-- [ ] T043 [P] [US2] Crear `resources/views/components/layouts/publico.blade.php`: logotipos, nombre del programa y contenido centrado, sin menú (FR-050, FR-053).
-- [ ] T044 [US2] Crear `app/Http/Controllers/InicioController.php` (raíz y página provisional por rol) y `resources/views/inicio/provisional.blade.php`, con el layout `app` y `<x-estado-vacio>` (FR-018).
-- [ ] T045 [P] [US2] Crear `app/Http/Controllers/EntradaController.php` y `resources/views/entrada/provisional.blade.php` ("El acceso aún no está disponible", con el layout público). La redirección al selector con el modo demo activo se agrega en T068.
-- [ ] T046 [US2] Crear la acción `app/Acciones/CerrarSesionDemo.php`, según `contracts/auditoria.md` ("Acciones de sesión del modo demo"): `ejecutar(User $usuario, Session $sesion)` registra `sesion.cerrada` con `RegistrarEnAuditoria` dentro de una transacción y después hace `Auth::logout()`, `invalidate()` y `regenerateToken()`. Con PHPDoc en español. Crear `app/Http/Controllers/CerrarSesionController.php`, que solo llama a esa acción y redirige a `entrada` (`contracts/rutas.md`; controlador delgado según la constitución).
-- [ ] T047 [US2] Definir en `routes/web.php` las rutas `raiz`, `entrada` (con `guest`), `administracion.inicio`, `staff.inicio` y `familias.inicio` (con `auth` y `can:acceder-como-rol,<rol>`) y `cerrar-sesion` (con `auth`), según `contracts/rutas.md`. En `bootstrap/app.php`, configurar `redirectGuestsTo` hacia `entrada` y `redirectUsersTo` hacia el inicio del rol.
+- [X] T043 [P] [US2] Crear `resources/views/components/layouts/publico.blade.php`: logotipos, nombre del programa y contenido centrado, sin menú (FR-050, FR-053).
+- [X] T044 [US2] Crear `app/Http/Controllers/InicioController.php` (raíz y página provisional por rol) y `resources/views/inicio/provisional.blade.php`, con el layout `app` y `<x-estado-vacio>` (FR-018).
+- [X] T045 [P] [US2] Crear `app/Http/Controllers/EntradaController.php` y `resources/views/entrada/provisional.blade.php` ("El acceso aún no está disponible", con el layout público). La redirección al selector con el modo demo activo se agrega en T068.
+- [X] T046 [US2] Crear la acción `app/Acciones/CerrarSesionDemo.php`, según `contracts/auditoria.md` ("Acciones de sesión del modo demo"): `ejecutar(User $usuario, Session $sesion)` registra `sesion.cerrada` con `RegistrarEnAuditoria` dentro de una transacción y después hace `Auth::logout()`, `invalidate()` y `regenerateToken()`. Con PHPDoc en español. Crear `app/Http/Controllers/CerrarSesionController.php`, que solo llama a esa acción y redirige a `entrada` (`contracts/rutas.md`; controlador delgado según la constitución).
+- [X] T047 [US2] Definir en `routes/web.php` las rutas `raiz`, `entrada` (con `guest`), `administracion.inicio`, `staff.inicio` y `familias.inicio` (con `auth`, `->defaults('rol', '<rol>')` y `can:acceder-como-rol,rol`, porque `can` interpreta sus argumentos como parámetros de la ruta) y `cerrar-sesion` (con `auth`), según `contracts/rutas.md`. En `bootstrap/app.php`, configurar `redirectGuestsTo` hacia `entrada` y `redirectUsersTo` hacia el inicio del rol.
 - [ ] T048 [US2] Revisar en Chrome (escritorio y vista de 360 px) y en Safari de iOS que el layout de los tres roles coincide con `admin/M00_Encabezado-movil.png`, `admin/M03b_Menu-abierto.png`, `padres/MP04b_Menu-abierto.png`, `staff/MS01b_Menu-abierto.png` y `staff/S10_Mis-eventos-primera-vez.png`, incluidos los casos límite de nombre largo y sin apellido materno (FR-020, SC-004).
 
 **Punto de control**: las historias 1 y 2 funcionan; cada rol ve su layout y se niegan los accesos ajenos.

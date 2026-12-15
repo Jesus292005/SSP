@@ -98,7 +98,7 @@ Fuentes: documentación oficial de Laravel 13 ([Sail](https://laravel.com/docs/1
 
 ## 9. Autorización de rutas y páginas provisionales
 
-- **Decisión**: un Gate `acceder-como-rol` (en `AppServiceProvider`) que recibe un valor de `Rol` y compara con `User::rol`. Cada página provisional usa el middleware `can:acceder-como-rol,<rol>`:
+- **Decisión**: un Gate `acceder-como-rol` (en `AppServiceProvider`) que recibe un valor de `Rol` y compara con `User::rol`. Cada página provisional fija el parámetro `rol` con `->defaults('rol', '<rol>')` y usa el middleware `can:acceder-como-rol,rol` (el middleware `can` interpreta sus argumentos como parámetros de la ruta, no como texto; comprobado al implementar):
   - `GET /administracion` → `administracion.inicio`
   - `GET /staff` → `staff.inicio`
   - `GET /familias` → `familias.inicio`
