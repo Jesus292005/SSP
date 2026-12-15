@@ -28,15 +28,27 @@ enum TipoAviso: string
     }
 
     /**
-     * Clases de color de la paleta (resources/css/app.css) para el aviso.
+     * Clases de color del círculo del ícono (resources/css/app.css).
      */
     public function clases(): string
     {
         return match ($this) {
-            self::Exito => 'border-exito bg-exito-suave text-exito-oscuro',
-            self::Error => 'border-error bg-error-suave text-error-oscuro',
-            self::Advertencia => 'border-advertencia bg-advertencia-suave text-advertencia-oscuro',
-            self::Informativo => 'border-informativo bg-informativo-suave text-informativo-oscuro',
+            self::Exito => 'bg-exito-suave text-exito-oscuro',
+            self::Error => 'bg-error-suave text-error-oscuro',
+            self::Advertencia => 'bg-advertencia-suave text-advertencia-oscuro',
+            self::Informativo => 'bg-informativo-suave text-informativo-oscuro',
+        };
+    }
+
+    /**
+     * Color del borde de la tarjeta: en los diseños solo el error y la advertencia lo colorean.
+     */
+    public function borde(): string
+    {
+        return match ($this) {
+            self::Exito, self::Informativo => 'border-borde',
+            self::Error => 'border-error-suave',
+            self::Advertencia => 'border-advertencia',
         };
     }
 }

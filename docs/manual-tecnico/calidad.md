@@ -22,7 +22,7 @@ Con Sail levantado (`./vendor/bin/sail up -d`):
 
 - Las pruebas usan **MySQL**, el mismo motor que la aplicación, en la base `testing` que Sail crea automáticamente. Nunca SQLite. `phpunit.xml` fija `DB_CONNECTION=mysql` y `DB_DATABASE=testing`, así que las pruebas no tocan tus datos de desarrollo.
 - Las pruebas de `tests/Feature` reinician la base en cada prueba (`RefreshDatabase`).
-- Los datos se generan con *factories* (`database/factories/`), con nombres en español de México y correos de dominios de ejemplo.
+- Los datos se generan con *factories* (`database/factories/`), con nombres en español (`es_ES`, porque FakerPHP no trae `es_MX`) y correos de dominios de ejemplo.
 - Para correr solo una parte: `./vendor/bin/sail pest tests/Unit` o `./vendor/bin/sail pest --filter="iniciales"`.
 - `phpunit.xml` fija `DEMO_ACTIVO=false`, para que el modo demo esté apagado salvo en las pruebas que lo encienden a propósito.
 
@@ -61,13 +61,13 @@ Corre en cada pull request y en cada push a `main`:
 2. Instala PHP 8.5 con `shivammathur/setup-php`.
 3. `composer install`, `npm ci` y `npm run build`.
 4. Copia `.env.example` a `.env` y genera la clave.
-5. Ejecuta Pest, Pint (`--test`) y Larastan.
+5. Ejecuta Pest, Pint (`--test`) y Larastan. Los tres corren aunque falle alguno de los anteriores, para ver todos los errores en una sola ejecución; el job falla si cualquiera falló.
 
 Un pull request no se integra si alguno de los tres pasos falla.
 
 ## Si falla un pull request
 
-1. En GitHub, abre la pestaña **Checks** del pull request, entra al flujo **Calidad** y busca el paso en rojo.
+1. En GitHub, abre la pestaña **Checks** del pull request, entra al flujo **Calidad** y busca los pasos en rojo (puede haber más de uno).
 2. Reprodúcelo en local con el mismo comando (tabla de arriba).
 3. Casos frecuentes:
    - **Pint**: ejecuta `./vendor/bin/sail pint`, revisa el cambio y haz commit.

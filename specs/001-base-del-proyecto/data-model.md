@@ -29,7 +29,7 @@ Enum respaldado por texto con los tipos de aviso breve de los diseños (constitu
 | `Advertencia` | `advertencia` | Ámbar, "!" |
 | `Informativo` | `informativo` | Azul, ícono de información |
 
-- Métodos de presentación: `icono()` (nombre del ícono de `<x-icono>`) y `clases()` (clases de color de la paleta).
+- Métodos de presentación: `icono()` (nombre del ícono de `<x-icono>`), `clases()` (colores del círculo del ícono) y `borde()` (color del borde de la tarjeta; en los diseños solo el error y la advertencia lo colorean).
 
 ## Tabla `users` (cambios de la 001)
 
@@ -53,7 +53,7 @@ Es la tabla de Laravel. Como el proyecto es nuevo y no tiene datos, la 001 ajust
 
 **Validación** (para el factory y los seeders; los formularios de cuentas son de la 002): `nombre` y `apellido_paterno` son obligatorios, con un máximo de 100 caracteres; `rol` debe ser uno de los valores del enum.
 
-**`UserFactory`**: genera `nombre`, `apellido_paterno` y `apellido_materno` con el *faker* `es_MX`, y `email` con `safeEmail()` (dominios de ejemplo). Tiene un estado por rol: `administradora()`, `staff()` y `padre()`.
+**`UserFactory`**: genera `nombre`, `apellido_paterno` y `apellido_materno` con el *faker* `es_ES` (FakerPHP no trae `es_MX`; comprobado al implementar), y `email` con `safeEmail()` (dominios de ejemplo). Tiene un estado por rol: `administradora()`, `staff()` y `padre()`.
 
 ## Tabla `registros_auditoria` (nueva)
 

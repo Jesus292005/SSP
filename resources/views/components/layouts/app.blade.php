@@ -15,6 +15,7 @@
     @vite(['resources/css/app.css', 'resources/js/app.js'])
 </head>
 <body class="min-h-screen bg-fondo font-sans text-texto antialiased">
+    <x-avisos-breves />
     <div
         x-data="{
             abierto: false,
@@ -30,6 +31,11 @@
         }"
         x-on:keydown.escape.window="cerrar()"
     >
+        {{-- En escritorio la franja queda a la derecha del menú fijo. --}}
+        <div class="lg:pl-62">
+            <x-aviso-modo-demo />
+        </div>
+
         {{-- Encabezado del celular (admin/M00_Encabezado-movil.png). --}}
         <header class="sticky top-0 z-30 flex h-16 items-center gap-3 bg-verde-fiad px-3 lg:hidden">
             <button

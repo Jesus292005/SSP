@@ -12,7 +12,7 @@ Todas pasan por el grupo de middleware `web` (sesión y CSRF). Las URLs y los no
 | GET | `/staff` | `staff.inicio` | `auth`, `can:acceder-como-rol,rol` con `->defaults('rol', 'staff')` | Igual que la anterior. |
 | GET | `/familias` | `familias.inicio` | `auth`, `can:acceder-como-rol,rol` con `->defaults('rol', 'padre')` | Igual que la anterior. |
 | POST | `/cerrar-sesion` | `cerrar-sesion` | `auth` | `CerrarSesionController` solo llama a la acción `CerrarSesionDemo` (registra `sesion.cerrada` con `campos: {origen: modo_demo}`, cierra la sesión, la invalida y regenera el token) y redirige a `entrada`. **Provisional**: la 002 lo reemplaza por `logout` de Fortify. |
-| * | (cualquier otra) | — | `Route::fallback` | Página 404 (con menú si hay sesión). |
+| * | (cualquier otra) | — | `Route::fallback` | Página 404 (con menú si hay sesión), con cualquier método. Sin verificación CSRF: solo responde 404. |
 
 El middleware `can` interpreta sus argumentos como nombres de parámetros de la ruta (o de clases), no como texto. Por eso cada página fija el parámetro `rol` con `defaults()` y el Gate `acceder-como-rol` lo recibe como texto.
 

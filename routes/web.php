@@ -3,6 +3,7 @@
 use App\Http\Controllers\CerrarSesionController;
 use App\Http\Controllers\EntradaController;
 use App\Http\Controllers\InicioController;
+use Illuminate\Foundation\Http\Middleware\PreventRequestForgery;
 use Illuminate\Support\Facades\Route;
 
 // Rutas de la 001 (contracts/rutas.md). Cada página con sesión se autoriza en el servidor
@@ -34,3 +35,15 @@ Route::middleware('auth')->group(function () {
 
     Route::post('/cerrar-sesion', CerrarSesionController::class)->name('cerrar-sesion');
 });
+
+// Cualquier otra dirección: 404 dentro del grupo web, para que la página de error pueda
+// mostrar el menú a quien tiene sesión (research §11). Route::fallback() solo registra GET,
+// y entonces un POST a una dirección inexistente daría 405; por eso se acepta cualquier método.
+Route::any('{fallbackPlaceholder}', fn () => abort(404))
+    ->where('fallbackPlaceholder', '.*')
+    // Sin verificación CSRF a propósito: esta ruta solo responde 404 y no cambia ningún dato,
+    // así que no hay nada que proteger. Con la verificación, un POST sin token a una dirección
+    // inexistente (o a una del modo demo apagado) daría 419 en lugar de 404. Las demás rutas
+    // conservan la protección completa.
+    ->withoutMiddleware(PreventRequestForgery::class)
+    ->fallback();

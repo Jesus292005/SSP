@@ -8,12 +8,19 @@ use Illuminate\Foundation\Configuration\Exceptions;
 use Illuminate\Foundation\Configuration\Middleware;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Log;
+use Illuminate\Support\Facades\Route;
 
 return Application::configure(basePath: dirname(__DIR__))
     ->withRouting(
         web: __DIR__.'/../routes/web.php',
         commands: __DIR__.'/../routes/console.php',
         health: '/up',
+        then: function (): void {
+            // Catálogo de componentes: solo en local, con o sin modo demo (FR-030).
+            if (app()->environment('local')) {
+                Route::middleware('web')->group(base_path('routes/desarrollo.php'));
+            }
+        },
     )
     ->withMiddleware(function (Middleware $middleware): void {
         // Los proxies de confianza se configuran en AppServiceProvider (config('app.proxies_de_confianza')).

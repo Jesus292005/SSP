@@ -57,15 +57,22 @@ jobs:
           npm run build
 
       - name: Preparar el entorno
+        id: preparar
         run: |
           cp .env.example .env
           php artisan key:generate
 
+      # Las tres verificaciones corren siempre que el entorno se haya preparado, aunque falle
+      # alguna de las anteriores, para ver todos los errores en una sola ejecución. Ningún paso
+      # usa continue-on-error: si cualquiera falla, el job falla.
       - name: Pest
+        if: ${{ !cancelled() && steps.preparar.outcome == 'success' }}
         run: vendor/bin/pest
 
       - name: Pint
+        if: ${{ !cancelled() && steps.preparar.outcome == 'success' }}
         run: vendor/bin/pint --test
 
       - name: Larastan
+        if: ${{ !cancelled() && steps.preparar.outcome == 'success' }}
         run: vendor/bin/phpstan analyse --no-progress

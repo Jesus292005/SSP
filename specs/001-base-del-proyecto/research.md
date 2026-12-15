@@ -120,6 +120,7 @@ Fuentes: documentación oficial de Laravel 13 ([Sail](https://laravel.com/docs/1
   - Vistas `resources/views/errors/403.blade.php`, `404`, `419` y `500`. La documentación indica que los genéricos `4xx` y `5xx` no cubren estos códigos, así que cada uno tiene su archivo.
   - La 403 y la 404 usan el layout con menú si hay usuario y el público si no. La 419 y la 500 usan siempre el público (FR-050), y la 500 no consulta la base de datos.
   - Se agrega `Route::fallback()` en `routes/web.php` para que las direcciones inexistentes pasen por el grupo `web` (sesión iniciada) y la 404 pueda mostrar el menú a quien tiene sesión.
+  - Ajuste al implementar: `Route::fallback()` solo registra GET, y un POST a una dirección inexistente daba 405. Se usa `Route::any('{fallbackPlaceholder}')->fallback()` sin la verificación CSRF (`PreventRequestForgery`): la ruta solo responde 404 y no cambia datos, y con la verificación un POST sin token daba 419 en lugar de 404. Las demás rutas conservan la protección.
   - Las vistas nunca imprimen `$exception->getMessage()`, para que fuera de local no se cuele ningún detalle (FR-052).
   - `APP_DEBUG=true` solo en el `.env.example` de local; las pruebas de la 500 fuerzan `app.debug=false`.
 - **Justificación**: es el mecanismo estándar de Laravel; el *fallback* resuelve el caso "404 con sesión" sin código adicional.
@@ -131,7 +132,7 @@ Fuentes: documentación oficial de Laravel 13 ([Sail](https://laravel.com/docs/1
   - `App\Demo\ModoDemo::estaActivo()` devuelve `app()->environment('local') && config('demo.activo')`.
   - `App\Providers\DemoServiceProvider`, solo si está activo, carga `routes/demo.php` y registra el comando `demo:preparar`. El comando vive en `app/Demo/Comandos/` (fuera de `app/Console/Commands`, que Laravel descubre solo), así que fuera de local o con el modo demo apagado no existe (FR-037).
   - `demo:preparar` ejecuta `migrate:fresh --force` y después cada seeder de `config('demo.seeders')` en orden, e imprime una tabla con los usuarios creados.
-  - `DemoUsuariosSeeder` crea 1 administradora, 4 staff y 20 padres (aclaración 2026-12-14) con *factories*, `APP_FAKER_LOCALE=es_MX` y correos de dominios de ejemplo (`example.com`, `example.org` y `example.net`).
+  - `DemoUsuariosSeeder` crea 1 administradora, 4 staff y 20 padres (aclaración 2026-12-14) con *factories*, `APP_FAKER_LOCALE=es_ES` (FakerPHP no trae `es_MX`) y correos de dominios de ejemplo (`example.com`, `example.org` y `example.net`).
   - **Selector** `GET /demo/entrar-como`: usuarios agrupados por rol, sin datos de menores. La elección se envía con `POST /demo/entrar-como`, con `user_id` en el cuerpo y no en la URL. El Form Request valida que el usuario exista y el controlador solo llama a la acción `App\Acciones\IniciarSesionDemo`: dentro de una transacción ejecuta `Auth::login` y registra `sesion.iniciada` (`origen: modo_demo`), y después ejecuta `session()->regenerate()`. El controlador redirige a la página del rol (FR-042).
   - **Aviso "Modo demo"**: componente `<x-aviso-modo-demo />`. Se pinta solo si `ModoDemo::estaActivo()`; lo incluyen los dos layouts y la 002 lo pondrá en iniciar sesión.
   - **Página de componentes** (FR-030): `GET /desarrollo/componentes`, registrada solo en el entorno local, con o sin modo demo.

@@ -55,15 +55,19 @@ Cada funcionalidad actualiza esta lista antes de abrir su pull request, para que
 | Pieza | Ruta | Para qué sirve | Funcionalidad |
 |---|---|---|---|
 | Enum `Rol` | `app/Enums/Rol.php` | Único catálogo de roles; `subtituloMenu()`, `descripcion()` y `rutaInicio()`. | 001 |
-| Enum `TipoAviso` | `app/Enums/TipoAviso.php` | Tipos de aviso breve (`exito`, `error`, `advertencia`, `informativo`) con `icono()` y `clases()`. | 001 |
+| Enum `TipoAviso` | `app/Enums/TipoAviso.php` | Tipos de aviso breve (`exito`, `error`, `advertencia`, `informativo`) con `icono()`, `clases()` (círculo) y `borde()` (tarjeta). | 001 |
 | Modelo `User` (nombre y rol) | `app/Models/User.php` | `nombreCompleto()`, `iniciales()` y `rolEfectivo()` (la 003 lo cambia para la suplencia). | 001 |
-| `UserFactory` | `database/factories/UserFactory.php` | Usuarios con faker `es_MX` y `safeEmail()`; estados `administradora()`, `staff()`, `padre()` y `sinApellidoMaterno()`. | 001 |
+| `UserFactory` | `database/factories/UserFactory.php` | Usuarios con faker `es_ES` (FakerPHP no trae `es_MX`) y `safeEmail()`; estados `administradora()`, `staff()`, `padre()` y `sinApellidoMaterno()`. | 001 |
 | Acción `RegistrarEnAuditoria` | `app/Acciones/RegistrarEnAuditoria.php` | Única forma de escribir en la auditoría. Llamarla dentro de la misma `DB::transaction` que el cambio. Ver `specs/001-base-del-proyecto/contracts/auditoria.md`. | 001 |
 | Modelo `RegistroAuditoria` | `app/Models/RegistroAuditoria.php` | Registro inmutable (`updating` y `deleting` lanzan `RegistroAuditoriaInmutable`). | 001 |
-| Excepción `AuditoriaNoRegistrada` | `app/Excepciones/AuditoriaNoRegistrada.php` | Si la auditoría falla: se revierte la transacción y la persona ve un aviso genérico (`bootstrap/app.php`). | 001 |
-| Acción `CerrarSesionDemo` | `app/Acciones/CerrarSesionDemo.php` | Cierre de sesión provisional con auditoría; la 002 lo reemplaza. | 001 |
+| Excepciones `AuditoriaNoRegistrada` y `RegistroAuditoriaInmutable` | `app/Excepciones/` | Si la auditoría falla, se revierte la transacción y la persona ve un aviso genérico (`bootstrap/app.php`); un registro de auditoría no se puede modificar ni borrar. Ver `docs/manual-tecnico/auditoria.md`. | 001 |
+| Acciones `IniciarSesionDemo` y `CerrarSesionDemo` | `app/Acciones/` | Inicio y cierre de sesión del modo demo, auditados (`sesion.iniciada` y `sesion.cerrada`). La 002 reemplaza el cierre por el real. | 001 |
 | Gate `acceder-como-rol` | `app/Providers/AppServiceProvider.php` | Autoriza las páginas por rol. En rutas: `->defaults('rol', '<rol>')` y `can:acceder-como-rol,rol` (`can` interpreta sus argumentos como parámetros de la ruta). | 001 |
-| `ModoDemo::estaActivo()` | `app/Demo/ModoDemo.php` y `config/demo.php` | Modo demo solo con `APP_ENV=local` y `DEMO_ACTIVO=true`. Cada funcionalidad agrega su seeder al final de `demo.seeders`. | 001 |
+| `ModoDemo::estaActivo()` | `app/Demo/ModoDemo.php` y `config/demo.php` | Modo demo solo con `APP_ENV=local` y `DEMO_ACTIVO=true`. Cada funcionalidad agrega su seeder al final de `demo.seeders`. Ver `docs/manual-tecnico/modo-demo.md`. | 001 |
+| Comando `demo:preparar` | `app/Demo/Comandos/PrepararDemo.php` | Borra la base y ejecuta los seeders de `config/demo.php` (`--force` sin confirmación). Solo existe con el modo demo activo. | 001 |
+| `DemoUsuariosSeeder` | `database/seeders/Demo/DemoUsuariosSeeder.php` | Escenario demo: 1 administradora, 4 staff y 20 padres con correos `example.*`. | 001 |
+| Selector "Entrar como…" | `routes/demo.php` y `app/Http/Controllers/Demo/EntrarComoController.php` | `demo.selector` y `demo.entrar` (POST con CSRF y `user_id` en el cuerpo). Es la entrada mientras el modo demo esté activo. | 001 |
+| `<x-aviso-modo-demo>` | `resources/views/components/aviso-modo-demo.blade.php` | Franja "Modo demo" con enlace a "Entrar como…"; no pinta nada si el modo demo está inactivo. Ya está en los dos layouts; la 002 la agrega en iniciar sesión. | 001 |
 | Opciones del menú | `config/menu.php` | Único lugar donde se declaran las opciones (`texto`, `icono`, `ruta`, `roles` e `indicador` opcional). | 001 |
 | `<x-layouts.app>` | `resources/views/components/layouts/app.blade.php` | Layout con sesión: menú lateral fijo en escritorio y deslizable en el celular. Prop `titulo`. | 001 |
 | `<x-layouts.publico>` | `resources/views/components/layouts/publico.blade.php` | Layout sin sesión y sin menú: logotipos, nombre del programa y contenido centrado. | 001 |
@@ -73,10 +77,17 @@ Cada funcionalidad actualiza esta lista antes de abrir su pull request, para que
 | `<x-icono>` | `resources/views/components/icono.blade.php` e `iconos/` | Íconos de Lucide por nombre (`inicio`, `calendario`, `personas`, `insignia`, `grafica`, `documento`, `usuario`, `salir`, `menu`, `cerrar`, `palomita`, `alerta`, `info`, `correo`); `etiqueta` opcional. | 001 |
 | `<x-boton>` | `resources/views/components/boton.blade.php` | Botón o enlace (`variante`: `principal`, `secundario` o `destructivo`; `href`, `deshabilitado`, `ancho-completo`). Mínimo 44 px. | 001 |
 | `<x-estado-vacio>` | `resources/views/components/estado-vacio.blade.php` | Estado vacío con ícono, título, texto y acción opcional. | 001 |
+| `<x-campo>` | `app/View/Components/Campo.php` | Campo con etiqueta, ayuda, error accesible (`aria-invalid`, `aria-describedby`) y valor anterior con `old()` (`nombre`, `etiqueta`, `tipo`, `valor`, `ayuda`, `requerido`). | 001 |
+| `<x-confirmacion>` | `resources/views/components/confirmacion.blade.php` | Ventana de confirmación que envía un formulario con CSRF y `@method` (`id`, `titulo`, `texto`, `accion`, `metodo`, `boton`, `destructiva`). Se abre con `$dispatch('abrir-confirmacion', '<id>')`. | 001 |
+| `<x-etiqueta-estado>` | `resources/views/components/etiqueta-estado.blade.php` | Píldora de estado (`color`: `verde`, `ambar`, `rojo`, `azul` o `gris`). | 001 |
+| `<x-avisos-breves>` | `app/View/Components/AvisosBreves.php` | Avisos que se quitan solos a los 5 s. Desde el servidor: `->with('aviso', ['tipo' => …, 'titulo' => …, 'texto' => …])`; desde el navegador: `$dispatch('aviso', {…})`. Ya está en los dos layouts. | 001 |
+| `<x-pagina-error>` y páginas de error | `app/View/Components/PaginaError.php` y `resources/views/errors/` | 403, 404, 419 y 500 en español, con o sin menú según la sesión y sin detalles internos. | 001 |
+| Ruta *fallback* | `routes/web.php` | 404 para cualquier método en direcciones inexistentes, dentro del grupo `web` (con menú si hay sesión). Siempre al final. | 001 |
+| Rutas provisionales | `routes/web.php` | `raiz`, `entrada` (`/acceso`), `administracion.inicio`, `staff.inicio`, `familias.inicio` y `cerrar-sesion`. La 002 reemplaza la entrada y el cierre de sesión. | 001 |
+| Catálogo de componentes | `routes/desarrollo.php` | `/desarrollo/componentes`: todas las variantes, solo en local. | 001 |
 | Paleta y fuente | `resources/css/app.css` | Colores con nombres en español (`verde-fiad`, `exito-suave`, `texto-secundario`…) verificados en AA, e Inter local. | 001 |
 | Pruebas de arquitectura | `tests/ArquitecturaTest.php` | Reglas de la constitución: sin `dd`, acciones con solo `ejecutar`, sin `Log` en `app/`, controladores sin `DB`. | 001 |
-
-Pendiente en la 001 (parte 2, misma rama): `<x-campo>`, `<x-confirmacion>`, `<x-etiqueta-estado>`, `<x-avisos-breves>`, `<x-aviso-modo-demo>`, páginas de error, selector "Entrar como…" y `demo:preparar`.
+| Helper `arrancarCon()` | `tests/TestCase.php` | Vuelve a arrancar la aplicación con otro `APP_ENV` y `DEMO_ACTIVO` en una prueba. Fuera de `testing` Laravel verifica CSRF: envía un `_token` válido. | 001 |
 
 ===
 
