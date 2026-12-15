@@ -1,6 +1,6 @@
 # Funcionalidades del sistema
 
-**Actualizado:** 2026-12-06 · **Estado:** propuesta para revisar en equipo.
+**Actualizado:** 2026-12-14 · **Estado:** propuesta para revisar en equipo.
 
 Este documento divide el sistema en funcionalidades para trabajarlas con Spec Kit. Cada número se reserva aquí **antes** de ejecutar `/speckit.specify`, para que los dos desarrolladores no repitan números. La rama de cada funcionalidad se llama igual que su clave (`001-base-del-proyecto`).
 
@@ -56,7 +56,7 @@ Mientras una funcionalidad espera a otra, su responsable puede adelantar la espe
 
 ## Detalle de cada funcionalidad
 
-Las páginas de los diseños se refieren al archivo `Diseños_ADMIN.pdf`, que incluye las pantallas de los tres roles. El detalle de cada pantalla está en `docs/disenos/indice.md`.
+Las imágenes de referencia de cada funcionalidad están listadas en `docs/disenos/indice.md`.
 
 ### 001 · Base del proyecto
 
@@ -72,7 +72,7 @@ Las páginas de los diseños se refieren al archivo `Diseños_ADMIN.pdf`, que in
 - Estructura de `docs/`, incluidos los manuales de usuario y técnico con su índice.
 
 **No incluye:** pantallas de negocio.
-**Diseños:** menú y componentes (págs. 1, 128 y 129).
+**Diseños:** ver la sección 001 de `docs/disenos/indice.md`.
 
 ### 002 · Acceso y cuentas
 
@@ -87,7 +87,7 @@ Las páginas de los diseños se refieren al archivo `Diseños_ADMIN.pdf`, que in
 - Correos 1 y 2.
 
 **No incluye:** Google (004), foto del Tutor 1 (005), eliminar cuenta (005).
-**Diseños:** págs. 2–11, 17, 18, 32, 33, 55–57, 123 y 124.
+**Diseños:** ver la sección 002 de `docs/disenos/indice.md`.
 
 ### 003 · Staff y suplencias
 
@@ -100,7 +100,7 @@ Las páginas de los diseños se refieren al archivo `Diseños_ADMIN.pdf`, que in
 - Correos 3 y 10.
 
 **No incluye:** asignar staff a eventos (007), activar con Google (004).
-**Diseños:** págs. 12, 13, 19, 20, 34, 35, 104, 107, 108 y 126. Las suplencias no tienen diseño; se especifican en texto.
+**Diseños:** ver la sección 003 de `docs/disenos/indice.md`.
 
 ### 004 · Inicio con Google
 
@@ -110,7 +110,7 @@ Las páginas de los diseños se refieren al archivo `Diseños_ADMIN.pdf`, que in
 - Activar la cuenta de staff con Google desde la invitación.
 - Vincular Google a una cuenta existente con el mismo correo.
 
-**Diseños:** los botones de Google en las pantallas de 002 y 003.
+**Diseños:** ver la sección 004 de `docs/disenos/indice.md`.
 
 ### 005 · Perfiles de menores (padres)
 
@@ -122,7 +122,7 @@ Las páginas de los diseños se refieren al archivo `Diseños_ADMIN.pdf`, que in
 - Eliminar el perfil de un hijo y eliminar la cuenta completa (borrado y anonimización), con el correo 12.
 
 **No incluye:** descargar el formato prellenado (013) ni el vínculo (010).
-**Diseños:** págs. 40–42, 50, 51, 72 y 73. Las fotos y la eliminación no tienen diseño; se especifican en texto.
+**Diseños:** ver la sección 005 de `docs/disenos/indice.md`.
 
 ### 006 · Directorio de menores
 
@@ -133,7 +133,7 @@ Las páginas de los diseños se refieren al archivo `Diseños_ADMIN.pdf`, que in
 - Registro en la auditoría de las consultas al expediente.
 
 **No incluye:** solicitudes de vínculo (010).
-**Diseños:** págs. 74–78, 81, 86, 87, 105, 106, 109 y 110.
+**Diseños:** ver la sección 006 de `docs/disenos/indice.md`.
 
 ### 007 · Eventos
 
@@ -147,7 +147,7 @@ Las páginas de los diseños se refieren al archivo `Diseños_ADMIN.pdf`, que in
 - Correos 4, 6, 8 y 9.
 
 **No incluye:** comenzar y finalizar (009) ni inscripciones (008).
-**Diseños:** págs. 26–31, 36–39, 43, 44, 52–54, 82 y 83.
+**Diseños:** ver la sección 007 de `docs/disenos/indice.md`.
 
 ### 008 · Inscripciones y lista de espera
 
@@ -159,7 +159,7 @@ Las páginas de los diseños se refieren al archivo `Diseños_ADMIN.pdf`, que in
 - Detalle del evento para padres.
 - Correos 5 y 7.
 
-**Diseños:** págs. 88–93 y 96–101.
+**Diseños:** ver la sección 008 de `docs/disenos/indice.md`.
 
 ### 009 · Día del evento
 
@@ -175,7 +175,7 @@ Las páginas de los diseños se refieren al archivo `Diseños_ADMIN.pdf`, que in
 - Corrección de datos de eventos finalizados.
 
 **No incluye:** QR (012) ni lista de asistencia (011).
-**Diseños:** págs. 14–16 (solo el bloque del evento en curso), 21–25, 45–49, 58–71, 84, 85, 94, 95, 121 y 122. Agregar menor registrado, "Llegó" y las fotos en la salida no tienen diseño; se especifican en texto.
+**Diseños:** ver la sección 009 de `docs/disenos/indice.md`.
 
 ### 010 · Vínculo de menores
 
@@ -185,7 +185,7 @@ Las páginas de los diseños se refieren al archivo `Diseños_ADMIN.pdf`, que in
 - Aprobar o rechazar.
 - Correo 11.
 
-**Diseños:** págs. 79 y 80 (solicitudes en el directorio). La pantalla del padre no tiene diseño; se especifica en texto.
+**Diseños:** ver la sección 010 de `docs/disenos/indice.md`.
 
 ### 011 · Lista de asistencia
 
@@ -194,7 +194,7 @@ Las páginas de los diseños se refieren al archivo `Diseños_ADMIN.pdf`, que in
 - Versión imprimible y descargable desde antes de comenzar, con el encabezado y las columnas acordadas, ordenada por apellido paterno.
 - Vista en pantalla para el staff (nombre y si está o no), solo con el evento en curso.
 
-**Diseños:** no tiene; se especifica en texto.
+**Diseños:** ver la sección 011 de `docs/disenos/indice.md`.
 
 ### 012 · Códigos QR
 
@@ -204,7 +204,7 @@ Las páginas de los diseños se refieren al archivo `Diseños_ADMIN.pdf`, que in
 - Escaneo con la cámara desde el celular del padre (barcode-detector).
 - Validaciones: consentimiento validado para la llegada; menor vinculado a la cuenta de quien escanea para la salida; código vigente.
 
-**Diseños:** págs. 102, 103 y 111–120.
+**Diseños:** ver la sección 012 de `docs/disenos/indice.md`.
 
 ### 013 · Formato prellenado
 
@@ -213,7 +213,7 @@ Las páginas de los diseños se refieren al archivo `Diseños_ADMIN.pdf`, que in
 - Descargarlo desde "Mis hijos" y desde el expediente, solo con el perfil completo.
 
 **Pendiente:** copia del formato oficial para reproducir su texto fijo. Se puede avanzar con un texto provisional.
-**Diseños:** págs. 72 y 73 (el botón de descarga) y págs. 75 y 86 (en el expediente).
+**Diseños:** ver la sección 013 de `docs/disenos/indice.md`.
 
 ### 014 · Reportes
 
@@ -221,21 +221,21 @@ Las páginas de los diseños se refieren al archivo `Diseños_ADMIN.pdf`, que in
 - Sección de reportes con la lista de eventos, filtro por mes y descarga en Excel completo (PhpSpreadsheet).
 - Vista previa.
 
-**Diseños:** págs. 125 y 127, como base; se ajustan a la lista de eventos con filtro por mes.
+**Diseños:** ver la sección 014 de `docs/disenos/indice.md`.
 
 ### 015 · Panel de inicio
 
 **Incluye:**
 - Inicio de la administradora y la suplente: evento en curso con conteos, próximos eventos, pendientes (vínculos por aprobar, perfiles incompletos, invitaciones sin aceptar) y accesos rápidos.
 
-**Diseños:** págs. 14–16.
+**Diseños:** ver la sección 015 de `docs/disenos/indice.md`.
 
 ### 016 · Consulta de auditoría
 
 **Incluye:**
 - Pantalla, solo para la administradora, para consultar el registro de auditoría con filtros por usuario, acción y fecha.
 
-**Diseños:** no tiene; se especifica en texto.
+**Diseños:** ver la sección 016 de `docs/disenos/indice.md`.
 
 ### Entregable 5 · Simulación y entrega
 
