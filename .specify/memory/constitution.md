@@ -1,12 +1,12 @@
 <!--
 Informe de impacto de sincronización (Sync Impact Report)
-- Cambio de versión: plantilla sin versión → 1.2.1 (se conserva la versión de constitucion.md;
-  migración de formato sin cambios en las reglas)
-- Principios modificados: ninguno (I–VIII se trasladan íntegros)
+- Cambio de versión: 1.2.1 → 1.3.0 (MINOR: se agrega una pieza al stack y una regla de
+  precedencia sobre las guías de Laravel Boost)
+- Principios modificados: ninguno
 - Secciones agregadas: ninguna
+- Secciones ampliadas: "Stack tecnológico" (fila "Asistencia para agentes de IA" y párrafo
+  sobre las guías de Boost en CLAUDE.md)
 - Secciones eliminadas: ninguna
-- Cambios de forma: "Principios" → "Principios fundamentales"; la línea de versión y fechas
-  pasa del encabezado al final del documento; se quitan los separadores horizontales.
 - TODO pendientes: ninguno
 -->
 # Constitución del sistema "Explorando, creando e innovando en la FIAD"
@@ -92,8 +92,11 @@ Equipo: dos desarrolladores que trabajan con Claude Code y la metodología Spec-
 | Calidad | Laravel Pint (formato) y Larastan (análisis estático) |
 | Entorno local | Laravel Sail (Docker Desktop + WSL2 en Windows) |
 | Integración continua | GitHub Actions |
+| Asistencia para agentes de IA | Laravel Boost (dependencia de desarrollo): servidor MCP con documentación de las versiones instaladas y guías de Laravel |
 
 Cambiar cualquier pieza de esta tabla requiere una enmienda a esta constitución.
+
+Laravel Boost escribe sus guías dentro de su propio bloque en CLAUDE.md. Estas guías ayudan con el uso de Laravel, pero no reemplazan esta constitución: si una guía de Boost contradice una regla de aquí, manda esta constitución.
 
 **Despliegue:** publicar el sistema no forma parte del alcance actual. Aun así, no se agregan dependencias que exijan procesos permanentes en el servidor (por ejemplo, Redis o workers de colas siempre activos). Si se usan colas, se usa el driver `database`.
 
@@ -245,4 +248,4 @@ Todos los documentos se escriben en Markdown y en español.
   - **parche:** aclaraciones de redacción.
 - `/speckit.analyze` se ejecuta antes de implementar cada funcionalidad para detectar contradicciones con esta constitución.
 
-**Versión**: 1.2.1 | **Ratificada**: 2026-12-05 | **Última enmienda**: 2026-12-06
+**Versión**: 1.3.0 | **Ratificada**: 2026-12-05 | **Última enmienda**: 2026-12-14
