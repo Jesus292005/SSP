@@ -92,6 +92,11 @@ description: "Lista de tareas de la funcionalidad 001 · Base del proyecto"
 - [X] T030 [US1] Completar `docs/manual-tecnico/instalacion.md`, conservando la sección "Probar desde un celular": requisitos previos (WSL2, Docker Desktop, mkcert en Windows), instalación sin PHP local (quickstart, "Puesta en marcha"), HTTPS local, Mailpit, `APP_PORT` y `FORWARD_DB_PORT`, y uso de Boost con Sail (FR-045).
 - [X] T031 [P] [US1] Escribir `docs/manual-tecnico/calidad.md`: cómo ejecutar Pest, Pint y Larastan, qué hace `calidad.yml` y qué hacer si falla un pull request.
 - [ ] T032 [US1] Ejecutar los escenarios 1 a 5 de `quickstart.md`. Para el escenario 4, abrir un pull request de prueba con un error de formato introducido a propósito, confirmar que la integración continua falla, y después corregirlo o cerrar el pull request.
+  - [X] Escenario 1 (2026-12-14): `https://localhost` abre en Chrome de Windows sin advertencia y muestra "El acceso aún no está disponible".
+  - [X] Escenario 2 (2026-12-14): el correo de prueba llega a Mailpit.
+  - [X] Escenario 3 (2026-12-14): Pest, Pint y Larastan sin errores.
+  - [ ] Escenario 4: pull request de prueba con un error de formato a propósito; la integración continua debe fallar.
+  - [X] Escenario 5 (2026-12-14): `/mcp` muestra `laravel-boost` conectado y `search-docs` responde con la documentación de Laravel 13.
 
 **Punto de control**: la historia 1 se puede demostrar sola (SC-001, SC-002 y SC-003).
 

@@ -54,7 +54,29 @@ Cada funcionalidad actualiza esta lista antes de abrir su pull request, para que
 
 | Pieza | Ruta | Para qué sirve | Funcionalidad |
 |---|---|---|---|
-| (vacío hasta terminar la 001) | | | |
+| Enum `Rol` | `app/Enums/Rol.php` | Único catálogo de roles; `subtituloMenu()`, `descripcion()` y `rutaInicio()`. | 001 |
+| Enum `TipoAviso` | `app/Enums/TipoAviso.php` | Tipos de aviso breve (`exito`, `error`, `advertencia`, `informativo`) con `icono()` y `clases()`. | 001 |
+| Modelo `User` (nombre y rol) | `app/Models/User.php` | `nombreCompleto()`, `iniciales()` y `rolEfectivo()` (la 003 lo cambia para la suplencia). | 001 |
+| `UserFactory` | `database/factories/UserFactory.php` | Usuarios con faker `es_MX` y `safeEmail()`; estados `administradora()`, `staff()`, `padre()` y `sinApellidoMaterno()`. | 001 |
+| Acción `RegistrarEnAuditoria` | `app/Acciones/RegistrarEnAuditoria.php` | Única forma de escribir en la auditoría. Llamarla dentro de la misma `DB::transaction` que el cambio. Ver `specs/001-base-del-proyecto/contracts/auditoria.md`. | 001 |
+| Modelo `RegistroAuditoria` | `app/Models/RegistroAuditoria.php` | Registro inmutable (`updating` y `deleting` lanzan `RegistroAuditoriaInmutable`). | 001 |
+| Excepción `AuditoriaNoRegistrada` | `app/Excepciones/AuditoriaNoRegistrada.php` | Si la auditoría falla: se revierte la transacción y la persona ve un aviso genérico (`bootstrap/app.php`). | 001 |
+| Acción `CerrarSesionDemo` | `app/Acciones/CerrarSesionDemo.php` | Cierre de sesión provisional con auditoría; la 002 lo reemplaza. | 001 |
+| Gate `acceder-como-rol` | `app/Providers/AppServiceProvider.php` | Autoriza las páginas por rol. En rutas: `->defaults('rol', '<rol>')` y `can:acceder-como-rol,rol` (`can` interpreta sus argumentos como parámetros de la ruta). | 001 |
+| `ModoDemo::estaActivo()` | `app/Demo/ModoDemo.php` y `config/demo.php` | Modo demo solo con `APP_ENV=local` y `DEMO_ACTIVO=true`. Cada funcionalidad agrega su seeder al final de `demo.seeders`. | 001 |
+| Opciones del menú | `config/menu.php` | Único lugar donde se declaran las opciones (`texto`, `icono`, `ruta`, `roles` e `indicador` opcional). | 001 |
+| `<x-layouts.app>` | `resources/views/components/layouts/app.blade.php` | Layout con sesión: menú lateral fijo en escritorio y deslizable en el celular. Prop `titulo`. | 001 |
+| `<x-layouts.publico>` | `resources/views/components/layouts/publico.blade.php` | Layout sin sesión y sin menú: logotipos, nombre del programa y contenido centrado. | 001 |
+| `<x-menu-lateral>` | `app/View/Components/MenuLateral.php` | Menú filtrado por rol, con la opción actual marcada y el pie con avatar y "Cerrar sesión". Lo usa el layout. | 001 |
+| `<x-avatar>` | `resources/views/components/avatar.blade.php` | Círculo con iniciales (`usuario`, `tamano`). | 001 |
+| `<x-logotipos>` | `resources/views/components/logotipos.blade.php` | Logotipos de la UABC y la FIAD (`tamano`: `normal` o `chico`). | 001 |
+| `<x-icono>` | `resources/views/components/icono.blade.php` e `iconos/` | Íconos de Lucide por nombre (`inicio`, `calendario`, `personas`, `insignia`, `grafica`, `documento`, `usuario`, `salir`, `menu`, `cerrar`, `palomita`, `alerta`, `info`, `correo`); `etiqueta` opcional. | 001 |
+| `<x-boton>` | `resources/views/components/boton.blade.php` | Botón o enlace (`variante`: `principal`, `secundario` o `destructivo`; `href`, `deshabilitado`, `ancho-completo`). Mínimo 44 px. | 001 |
+| `<x-estado-vacio>` | `resources/views/components/estado-vacio.blade.php` | Estado vacío con ícono, título, texto y acción opcional. | 001 |
+| Paleta y fuente | `resources/css/app.css` | Colores con nombres en español (`verde-fiad`, `exito-suave`, `texto-secundario`…) verificados en AA, e Inter local. | 001 |
+| Pruebas de arquitectura | `tests/ArquitecturaTest.php` | Reglas de la constitución: sin `dd`, acciones con solo `ejecutar`, sin `Log` en `app/`, controladores sin `DB`. | 001 |
+
+Pendiente en la 001 (parte 2, misma rama): `<x-campo>`, `<x-confirmacion>`, `<x-etiqueta-estado>`, `<x-avisos-breves>`, `<x-aviso-modo-demo>`, páginas de error, selector "Entrar como…" y `demo:preparar`.
 
 ===
 
