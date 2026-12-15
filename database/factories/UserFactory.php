@@ -9,7 +9,9 @@ use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Str;
 
 /**
- * Usuarios simulados con nombres en español de México y correos de dominios de ejemplo.
+ * Usuarios simulados con nombres en español y correos de dominios de ejemplo.
+ *
+ * Se usa el idioma es_ES porque FakerPHP no trae es_MX (con es_MX regresa al inglés sin avisar).
  *
  * @extends Factory<User>
  */
@@ -26,9 +28,9 @@ class UserFactory extends Factory
     public function definition(): array
     {
         return [
-            'nombre' => fake('es_MX')->firstName(),
-            'apellido_paterno' => fake('es_MX')->lastName(),
-            'apellido_materno' => fake('es_MX')->lastName(),
+            'nombre' => fake('es_ES')->firstName(),
+            'apellido_paterno' => fake('es_ES')->lastName(),
+            'apellido_materno' => fake('es_ES')->lastName(),
             'rol' => Rol::Padre,
             'email' => fake()->unique()->safeEmail(),
             'email_verified_at' => now(),

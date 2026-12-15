@@ -20,6 +20,9 @@ abstract class TestCase extends BaseTestCase
      * Las rutas y el comando del modo demo, y la página de componentes, se registran al
      * arrancar según el entorno (research §12). Por eso no basta con cambiar la
      * configuración: hay que arrancar de nuevo con las variables ya fijadas.
+     *
+     * Fuera de APP_ENV=testing Laravel sí verifica el token CSRF: las pruebas que envían
+     * formularios después de esto deben mandar un _token válido.
      */
     protected function arrancarCon(string $entorno, bool $demoActivo): void
     {

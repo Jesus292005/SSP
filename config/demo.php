@@ -1,5 +1,7 @@
 <?php
 
+use Database\Seeders\Demo\DemoUsuariosSeeder;
+
 /*
 | Modo demo: datos simulados y "Entrar como…" sin contraseña.
 | Solo funciona con APP_ENV=local y DEMO_ACTIVO=true (App\Demo\ModoDemo::estaActivo()).
@@ -14,8 +16,7 @@ return [
     | el suyo al final de la lista (FR-038).
     */
     'seeders' => [
-        // Database\Seeders\Demo\DemoUsuariosSeeder::class se agrega en T060 (historia 4),
-        // cuando exista la clase.
+        DemoUsuariosSeeder::class, // 001
     ],
 
 ];

@@ -22,7 +22,7 @@ Con Sail levantado (`./vendor/bin/sail up -d`):
 
 - Las pruebas usan **MySQL**, el mismo motor que la aplicación, en la base `testing` que Sail crea automáticamente. Nunca SQLite. `phpunit.xml` fija `DB_CONNECTION=mysql` y `DB_DATABASE=testing`, así que las pruebas no tocan tus datos de desarrollo.
 - Las pruebas de `tests/Feature` reinician la base en cada prueba (`RefreshDatabase`).
-- Los datos se generan con *factories* (`database/factories/`), con nombres en español de México y correos de dominios de ejemplo.
+- Los datos se generan con *factories* (`database/factories/`), con nombres en español (`es_ES`, porque FakerPHP no trae `es_MX`) y correos de dominios de ejemplo.
 - Para correr solo una parte: `./vendor/bin/sail pest tests/Unit` o `./vendor/bin/sail pest --filter="iniciales"`.
 - `phpunit.xml` fija `DEMO_ACTIVO=false`, para que el modo demo esté apagado salvo en las pruebas que lo encienden a propósito.
 

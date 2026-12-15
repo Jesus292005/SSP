@@ -111,7 +111,7 @@ phpstan.neon                           # Larastan nivel 6
 pint.json
 phpunit.xml                            # MySQL, base testing
 .gitignore                             # el de Laravel + *:Zone.Identifier + docker/certs/
-.env.example                           # APP_ENV=local, DEMO_ACTIVO, TRUSTED_PROXIES, APP_FAKER_LOCALE=es_MX
+.env.example                           # APP_ENV=local, DEMO_ACTIVO, TRUSTED_PROXIES, APP_FAKER_LOCALE=es_ES
 
 app/
 ├── Acciones/

@@ -57,7 +57,7 @@ Cada funcionalidad actualiza esta lista antes de abrir su pull request, para que
 | Enum `Rol` | `app/Enums/Rol.php` | Único catálogo de roles; `subtituloMenu()`, `descripcion()` y `rutaInicio()`. | 001 |
 | Enum `TipoAviso` | `app/Enums/TipoAviso.php` | Tipos de aviso breve (`exito`, `error`, `advertencia`, `informativo`) con `icono()` y `clases()`. | 001 |
 | Modelo `User` (nombre y rol) | `app/Models/User.php` | `nombreCompleto()`, `iniciales()` y `rolEfectivo()` (la 003 lo cambia para la suplencia). | 001 |
-| `UserFactory` | `database/factories/UserFactory.php` | Usuarios con faker `es_MX` y `safeEmail()`; estados `administradora()`, `staff()`, `padre()` y `sinApellidoMaterno()`. | 001 |
+| `UserFactory` | `database/factories/UserFactory.php` | Usuarios con faker `es_ES` (FakerPHP no trae `es_MX`) y `safeEmail()`; estados `administradora()`, `staff()`, `padre()` y `sinApellidoMaterno()`. | 001 |
 | Acción `RegistrarEnAuditoria` | `app/Acciones/RegistrarEnAuditoria.php` | Única forma de escribir en la auditoría. Llamarla dentro de la misma `DB::transaction` que el cambio. Ver `specs/001-base-del-proyecto/contracts/auditoria.md`. | 001 |
 | Modelo `RegistroAuditoria` | `app/Models/RegistroAuditoria.php` | Registro inmutable (`updating` y `deleting` lanzan `RegistroAuditoriaInmutable`). | 001 |
 | Excepción `AuditoriaNoRegistrada` | `app/Excepciones/AuditoriaNoRegistrada.php` | Si la auditoría falla: se revierte la transacción y la persona ve un aviso genérico (`bootstrap/app.php`). | 001 |
