@@ -43,6 +43,10 @@ Por la naturaleza de esta funcionalidad, varias de sus "personas usuarias" son l
 - Logotipos: se toman de `docs/disenos/logos/` (`uabc.png` y `fiad.png`); el plan decide a dónde copiarlos dentro del proyecto.
 - Páginas de error: entran en la 001 (403, 404, 419 y 500), con el layout del sistema, textos en español y sin detalles internos.
 - Confirmado: los avisos breves duran unos 5 segundos, y cada entrada con "Entrar como…" se registra en la auditoría.
+- P: Si falla el registro en la auditoría, ¿la acción que se estaba auditando se cancela o se guarda de todos modos? → R: La acción y su registro se guardan juntos: si falla la auditoría, la acción se cancela y la persona ve un aviso de error genérico.
+- P: En la 001, que todavía no tiene pantalla de iniciar sesión, ¿qué ve quien abre el sistema sin sesión, y a dónde lleva "Cerrar sesión"? → R: Con el modo demo activo, quien no tiene sesión (y quien cierra sesión) va al selector "Entrar como…". Sin modo demo, ve una página provisional sin menú que dice que el acceso aún no está disponible. La 002 reemplaza ambos destinos por iniciar sesión.
+- P: ¿Cuántos usuarios de cada rol debe crear el escenario demo de la 001? → R: 1 administradora, 4 staff y 20 padres.
+- P: ¿Qué nivel de accesibilidad deben cumplir el layout y los componentes comunes? → R: Mínimos concretos: contraste AA en textos y etiquetas de estado; todo se usa con teclado (menú, confirmaciones y avisos, con foco visible y Escape); botones y opciones del menú de al menos 44 × 44 px en el celular; etiquetas y errores de los campos ligados a su campo para los lectores de pantalla.
 
 ## Escenarios de usuario y pruebas *(obligatorio)*
 
@@ -117,7 +121,7 @@ Un desarrollador, en su entorno local con el modo demo activado, ejecuta un coma
 
 **Escenarios de aceptación**:
 
-1. **Dado** el entorno local con el modo demo activado, **cuando** el desarrollador ejecuta `demo:preparar`, **entonces** la base de datos se vacía y se llena con el escenario simulado, y el comando informa qué usuarios creó.
+1. **Dado** el entorno local con el modo demo activado, **cuando** el desarrollador ejecuta `demo:preparar`, **entonces** la base de datos se vacía y se llena con el escenario simulado (1 administradora, 4 staff y 20 padres), y el comando informa qué usuarios creó.
 2. **Dado** el escenario preparado, **cuando** el desarrollador elige un usuario en "Entrar como…", **entonces** entra al sistema como ese usuario sin escribir contraseña y ve el layout de su rol.
 3. **Dado** un celular en la misma red que el entorno local, **cuando** se abre el selector desde el celular, **entonces** funciona igual que en escritorio.
 4. **Dado** el modo demo activo, **cuando** una persona abre cualquier pantalla con sesión, **entonces** ve un aviso "Modo demo" que lleva al selector "Entrar como…"; con el modo demo inactivo, el aviso no aparece.
@@ -141,7 +145,8 @@ Cada funcionalidad posterior registra quién hizo qué llamando a un único serv
 2. **Dada** una acción sin persona identificada (por ejemplo, un intento fallido de inicio de sesión en la 002), **cuando** se registra, **entonces** el registro se guarda sin usuario.
 3. **Dado** un cambio que incluye un campo cifrado (alergias, medicamento o condiciones), **cuando** se registra, **entonces** se guarda solo el nombre del campo, nunca su valor anterior ni el nuevo.
 4. **Dado** un registro de auditoría existente, **cuando** cualquier parte de la aplicación intenta modificarlo o borrarlo, **entonces** la operación se rechaza.
-5. **Dado** un cambio de usuario desde "Entrar como…", **cuando** ocurre, **entonces** queda registrado en la auditoría como un inicio de sesión hecho desde el modo demo.
+5. **Dada** una acción auditada, **cuando** el registro de auditoría no se puede guardar, **entonces** la acción se cancela sin dejar cambios y la persona ve un aviso de error genérico.
+6. **Dado** un cambio de usuario desde "Entrar como…", **cuando** ocurre, **entonces** queda registrado en la auditoría como un inicio de sesión hecho desde el modo demo.
 
 ---
 
@@ -191,8 +196,10 @@ El otro desarrollador (y su Claude Code) encuentra en `docs/` los manuales de us
 - **Selector "Entrar como…" con la base de datos vacía** (sin haber ejecutado el comando): muestra un estado vacío que indica ejecutar `demo:preparar`.
 - **Usuario elegido en el selector que ya no existe** (por ejemplo, porque se volvió a preparar el escenario): se rechaza el cambio y se muestra un aviso de error.
 - **El servicio de auditoría recibe datos personales de un menor en los campos modificados**: solo se guardan nombres de campos para los cifrados; los registros técnicos de la aplicación nunca contienen datos de menores ni de tutores.
-- **Falla al escribir en la auditoría**: la acción que se estaba auditando no se da por buena en silencio; el error se informa sin exponer datos personales.
+- **Falla al escribir en la auditoría**: la acción que se estaba auditando se cancela por completo (no queda guardada ninguna parte) y la persona ve un aviso de error genérico, sin datos personales ni detalles internos.
 - **Error 500 dentro de una página con sesión**: si no se puede armar el menú (por ejemplo, porque falla la base de datos), la página 500 se muestra con la versión sin menú.
+- **Un color de los diseños no alcanza el contraste AA** (por ejemplo, el texto de una etiqueta de estado sobre su fondo): se oscurece el tono lo mínimo necesario para cumplir FR-054, y la diferencia se anota en el manual técnico como desviación justificada de los diseños.
+- **Persona sin sesión que abre una pantalla con sesión**: llega a la entrada del sistema (FR-053), no a una página de error.
 - **Ruta que no existe y además es del modo demo con el modo demo desactivado**: responde con la página 404, igual que cualquier otra dirección inexistente.
 
 ## Requisitos *(obligatorio)*
@@ -227,7 +234,7 @@ El otro desarrollador (y su Claude Code) encuentra en `docs/` los manuales de us
 - **FR-018**: Al entrar, cada rol DEBE ver una página provisional propia con un estado vacío dentro del layout. El menú DEBE mostrar solo las opciones que ya existen; en la 001 no hay opciones de negocio, y cada funcionalidad agrega la suya. Las funcionalidades que crean la pantalla inicial de cada rol ("Inicio" en la 015, "Mis hijos" en la 005 y "Mis eventos" en la 007) reemplazan la página provisional de ese rol.
 - **FR-019**: Que una opción no aparezca en el menú NO DEBE ser la única protección: toda ruta con sesión DEBE estar autorizada en el servidor según el rol, y cada ruta protegida que cree la 001 DEBE tener pruebas que demuestren que los roles sin permiso no pueden acceder.
 - **FR-020**: El layout DEBE verse correctamente en un ancho de 360 px y en escritorio, en Chrome (Android y escritorio) y Safari en iOS.
-- **FR-021**: "Cerrar sesión" DEBE aparecer en el menú de los tres roles; su comportamiento completo (invalidar la sesión, auditoría del cierre) lo define la 002. En la 001 DEBE, al menos, terminar la sesión abierta con el modo demo.
+- **FR-021**: "Cerrar sesión" DEBE aparecer en el menú de los tres roles; su comportamiento completo (invalidar la sesión, auditoría del cierre) lo define la 002. En la 001 DEBE, al menos, terminar la sesión abierta con el modo demo y llevar a la entrada del sistema (FR-053).
 
 **Componentes comunes**
 
@@ -244,7 +251,7 @@ El otro desarrollador (y su Claude Code) encuentra en `docs/` los manuales de us
 **Registro de auditoría**
 
 - **FR-031**: El sistema DEBE guardar registros de auditoría con: usuario (opcional), rol efectivo, acción, tipo de entidad e identificador (opcionales), campos modificados (opcional), IP y fecha y hora, según la tabla `registros_auditoria` de `docs/modelo-de-datos.md`.
-- **FR-032**: DEBE existir un único servicio para escribir en la auditoría, que usen todas las funcionalidades.
+- **FR-032**: DEBE existir un único servicio para escribir en la auditoría, que usen todas las funcionalidades. Cada acción auditada y su registro DEBEN guardarse juntos: si el registro de auditoría no se puede guardar, la acción DEBE cancelarse sin dejar cambios y la persona DEBE ver un aviso de error genérico.
 - **FR-033**: El rol efectivo que se guarda DEBE poder indicar que la persona actuó como suplente; en la 001 se guarda el rol del usuario, y la 003 añade el cálculo de la suplencia sin cambiar la forma de llamar al servicio.
 - **FR-034**: Para los campos cifrados (alergias, medicamento y condiciones) el servicio DEBE guardar solo el nombre del campo, nunca su valor.
 - **FR-035**: El registro de auditoría DEBE admitir solo inserciones: la aplicación NO DEBE ofrecer ninguna forma de editarlo ni de borrarlo, y cualquier intento DEBE rechazarse.
@@ -254,7 +261,7 @@ El otro desarrollador (y su Claude Code) encuentra en `docs/` los manuales de us
 
 - **FR-037**: El modo demo DEBE funcionar solo si el entorno es local y está activado explícitamente en la configuración; en cualquier otro caso, su comando y sus rutas NO DEBEN existir.
 - **FR-038**: El comando `demo:preparar` DEBE borrar la base de datos y llenarla con el escenario simulado, ejecutando primero los datos de la 001 y después, en un orden definido, los seeders que agreguen las funcionalidades posteriores.
-- **FR-039**: El escenario de la 001 DEBE incluir, al menos, una administradora, personas de staff y padres, todos con datos inventados (nombre, apellidos y rol) y correos de dominios de ejemplo. Las funcionalidades posteriores completan los datos de sus columnas y sus entidades con sus propios seeders.
+- **FR-039**: El escenario de la 001 DEBE incluir exactamente 1 administradora, 4 personas de staff y 20 padres, todos con datos inventados (nombre, apellidos y rol) y correos de dominios de ejemplo. Las funcionalidades posteriores completan los datos de sus columnas y sus entidades con sus propios seeders.
 - **FR-040**: El selector "Entrar como…" DEBE listar los usuarios del escenario agrupados por rol y permitir entrar como cualquiera de ellos sin contraseña, desde escritorio y desde el celular.
 - **FR-041**: El selector "Entrar como…" DEBE estar disponible en una página propia del modo demo. Además, cuando el modo demo está activo, todas las pantallas con sesión DEBEN mostrar un aviso visible "Modo demo" que lleve al selector. El aviso DEBE ser un componente reutilizable, para que la 002 lo incluya en la pantalla de iniciar sesión, y NO DEBE mostrarse ni existir cuando el modo demo está inactivo.
 - **FR-042**: Cada entrada mediante "Entrar como…" DEBE registrarse en la auditoría como inicio de sesión hecho desde el modo demo, y DEBE regenerar el identificador de sesión.
@@ -275,8 +282,19 @@ El otro desarrollador (y su Claude Code) encuentra en `docs/` los manuales de us
 
 - **FR-049**: El sistema DEBE mostrar páginas propias para los errores 403 (acceso denegado), 404 (página inexistente), 419 (sesión vencida) y 500 (falla del sistema), con textos en español que digan qué pasó y cómo seguir.
 - **FR-050**: Con sesión, las páginas 403 y 404 DEBEN mostrarse dentro del layout con el menú del rol; sin sesión, y siempre la 419 y la 500, DEBEN mostrarse con los logotipos y el nombre del programa, sin menú lateral.
-- **FR-051**: Cada página de error DEBE ofrecer un enlace para seguir: a la página inicial del rol si hay sesión, o a la entrada del sistema si no la hay.
+- **FR-051**: Cada página de error DEBE ofrecer un enlace para seguir: a la página inicial del rol si hay sesión, o a la entrada del sistema (FR-053) si no la hay.
 - **FR-052**: Fuera del entorno local, ninguna página de error DEBE mostrar rutas de archivos, consultas, trazas, datos de la petición ni datos personales.
+
+**Entrada del sistema sin sesión**
+
+- **FR-053**: Mientras no exista la pantalla de iniciar sesión (002), la entrada del sistema DEBE ser: con el modo demo activo, el selector "Entrar como…"; sin modo demo, una página provisional sin menú lateral, con los logotipos y el nombre del programa, que diga que el acceso aún no está disponible. Quien abra una pantalla con sesión sin tenerla, y quien cierre sesión, DEBE llegar a esa entrada. La 002 reemplaza ambos destinos por la pantalla de iniciar sesión.
+
+**Accesibilidad**
+
+- **FR-054**: Los textos y las etiquetas de estado del layout y de los componentes comunes DEBEN tener un contraste de nivel AA de WCAG 2.1 (4.5:1 para texto normal y 3:1 para texto grande) respecto a su fondo.
+- **FR-055**: El menú lateral, las ventanas de confirmación y los avisos breves DEBEN poder usarse solo con el teclado, con un foco visible en todo momento. Escape DEBE cerrar el menú móvil y las confirmaciones, y al cerrarse el foco DEBE volver al elemento que los abrió. Los avisos breves NO DEBEN quitarle el foco a la persona, y los lectores de pantalla DEBEN anunciarlos al aparecer.
+- **FR-056**: En el celular, los botones y las opciones del menú DEBEN tener un área táctil de al menos 44 × 44 px.
+- **FR-057**: Cada campo de formulario DEBE tener su etiqueta y su mensaje de error asociados al campo, de modo que un lector de pantalla los anuncie al llegar a él.
 
 ### Entidades clave
 
@@ -299,6 +317,7 @@ El otro desarrollador (y su Claude Code) encuentra en `docs/` los manuales de us
 - **SC-007**: El 100 % de los intentos de editar o borrar un registro de auditoría desde la aplicación se rechazan, y ningún registro contiene el valor de un campo cifrado (verificado por pruebas automáticas).
 - **SC-008**: El otro desarrollador puede crear una pantalla nueva con el layout, una opción de menú y al menos un componente común sin modificar ningún archivo de la 001 salvo la declaración de opciones del menú.
 - **SC-009**: El 100 % de los errores 403, 404, 419 y 500 se muestran con su página propia en español y, fuera de local, sin detalles internos (verificado por pruebas automáticas).
+- **SC-010**: En la página de componentes (FR-030), el 100 % de las combinaciones de texto y fondo cumplen el contraste AA, y una persona puede abrir y cerrar el menú móvil, y confirmar o cancelar una ventana de confirmación usando solo el teclado.
 
 ## Supuestos
 
@@ -311,11 +330,11 @@ El otro desarrollador (y su Claude Code) encuentra en `docs/` los manuales de us
 - El texto del pie del menú para una persona que actúa como suplente lo define la 003.
 - Las sesiones en base de datos, su vencimiento por inactividad, las cookies seguras y el límite de intentos son parte de la 002; la 001 no los configura más allá de lo que trae el proyecto nuevo.
 - Las páginas de error no tienen diseño propio; se arman con el layout, el estado vacío y los botones de la 001, por lo que su aspecto es una adaptación justificada de los diseños existentes (constitución, principio VII).
-- La página provisional de cada rol no tiene diseño; se arma con el layout y el componente de estado vacío.
+- La página provisional de cada rol no tiene diseño; se arma con el layout y el componente de estado vacío. Lo mismo vale para la página provisional de "acceso aún no disponible" (FR-053), que no lleva menú.
 - El aviso "Modo demo" no tiene diseño; se arma con los colores de los avisos informativos o de advertencia de `admin/14_Avisos-y-confirmaciones.png`.
 - El escenario completo de demostración ("unas 20 familias, eventos en cada estado, lista de espera y asistencias") se construye por partes: cada funcionalidad agrega su seeder.
 
 ## Dependencias
 
 - **Logotipos de la UABC y de la FIAD**: los proporciona el equipo en `docs/disenos/logos/uabc.png` y `docs/disenos/logos/fiad.png`. El plan decide a dónde se copian dentro del proyecto. Sin ellos no se puede dar por terminada la historia 2.
-- **002 · Acceso y cuentas**: depende de esta funcionalidad. Parte de la tabla `users` con las columnas de FR-012 e incluye el aviso "Modo demo" (FR-041) en la pantalla de iniciar sesión.
+- **002 · Acceso y cuentas**: depende de esta funcionalidad. Parte de la tabla `users` con las columnas de FR-012, incluye el aviso "Modo demo" (FR-041) en la pantalla de iniciar sesión y reemplaza la entrada provisional del sistema (FR-053) por esa pantalla.
