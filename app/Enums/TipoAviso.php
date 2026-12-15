@@ -1,6 +1,6 @@
 <?php
 
-namespace App\Enums;
+namespace   App\Enums;
 
 /**
  * Tipos de aviso breve de los diseños (admin/14_Avisos-y-confirmaciones.png).
