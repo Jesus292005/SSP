@@ -64,12 +64,14 @@ Las imágenes de referencia de cada funcionalidad están listadas en `docs/disen
 - Proyecto Laravel 13 con Sail (PHP 8.5, MySQL 8.4, Mailpit), Tailwind, Alpine y Vite.
 - HTTPS local con mkcert.
 - Pest, Pint, Larastan y GitHub Actions.
+- Laravel Boost (`boost:install`) con su servidor MCP corriendo a través de Sail.
 - `.claude/settings.json` con la atribución desactivada.
 - Layout común: menú lateral con opciones por rol, encabezado con logotipos, versión móvil del menú.
 - Componentes comunes: botones, campos de formulario, etiquetas de estado, avisos breves, ventanas de confirmación y estados vacíos.
 - Enum `Rol` y el registro de auditoría (tabla y servicio para escribir en él).
 - Modo demo base: comando `demo:preparar` y selector "Entrar como…", solo en local.
 - Estructura de `docs/`, incluidos los manuales de usuario y técnico con su índice.
+- Primera versión de la tabla "Piezas ya disponibles" en `CLAUDE.md`.
 
 **No incluye:** pantallas de negocio.
 **Diseños:** ver la sección 001 de `docs/disenos/indice.md`.

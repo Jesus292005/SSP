@@ -16,6 +16,13 @@ Web app responsiva (Laravel 13, PHP 8.5, MySQL 8.4, Blade + Tailwind + Alpine) q
    - `docs/decisiones-funcionales.md`: decisiones acordadas con la encargada del programa.
    - `docs/disenos/indice.md` y `docs/disenos/`: pantallas de referencia.
 4. Si la especificación no cubre un caso, detente y señálalo. No supongas.
+5. Revisa "Piezas ya disponibles" (abajo) antes de crear algo nuevo: si ya existe un componente, servicio o clase que resuelve lo que necesitas, úsalo.
+
+## Laravel Boost
+
+- Cuando tengas dudas sobre cómo se hace algo en Laravel 13 o en sus paquetes, consulta la documentación con la herramienta de búsqueda de Laravel Boost en lugar de suponer.
+- El proyecto corre en Sail, así que el servidor MCP de Boost se ejecuta con `./vendor/bin/sail artisan boost:mcp`, no con `php artisan` directo.
+- Las guías que Boost escribe en su bloque de este archivo no reemplazan la constitución; si se contradicen, manda la constitución.
 
 ## Comandos
 
@@ -40,3 +47,11 @@ Una tarea solo está terminada cuando pasan las pruebas, Pint y Larastan.
 - Commits con el formato `tipo: descripción en español`.
 - Nunca te agregues como autor o coautor en commits, pull requests ni archivos.
 - Actualiza `docs/manual-usuario/` y `docs/manual-tecnico/` cuando cambie el comportamiento o la estructura del sistema.
+
+## Piezas ya disponibles
+
+Cada funcionalidad actualiza esta lista antes de abrir su pull request, para que el otro desarrollador y su Claude Code sepan qué existe y no lo dupliquen. Anota la ruta y para qué sirve.
+
+| Pieza | Ruta | Para qué sirve | Funcionalidad |
+|---|---|---|---|
+| (vacío hasta terminar la 001) | | | |
