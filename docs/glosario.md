@@ -1,6 +1,6 @@
 # Glosario
 
-**Actualizado:** 2026-12-06
+**Actualizado:** 2026-12-14
 
 Términos del sistema y el nombre con el que aparecen en el código. Las especificaciones, el código y los manuales usan estos términos y no sinónimos.
 
@@ -41,5 +41,7 @@ Términos del sistema y el nombre con el que aparecen en el código. Las especif
 | Lista de asistencia | `ListaAsistencia` | Lista de un evento con el nombre completo y la asistencia de cada menor. |
 | Reporte | `ReporteAsistencia` | Excel completo de la asistencia de un evento. |
 | Avisos | `User::recibe_avisos` | Correos de nuevos eventos; el padre los puede desactivar. |
+| Aviso breve | `<x-avisos-breves>`, flash `aviso`, `TipoAviso` | Mensaje corto en pantalla (éxito, error, advertencia o informativo) que desaparece solo a los 5 segundos. No es un correo ni tiene relación con "Avisos". |
+| Aviso Modo demo | `<x-aviso-modo-demo>` | Franja visible solo con el modo demo activo, con el enlace "Entrar como…". No es un correo ni tiene relación con "Avisos". |
 | Auditoría | `RegistroAuditoria` | Registro de quién hizo qué y cuándo. Solo lo consulta la administradora. |
 | Modo demo | `demo:preparar` | Datos simulados y selector "Entrar como…", solo en local. |

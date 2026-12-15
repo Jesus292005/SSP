@@ -69,7 +69,10 @@ Las imágenes de referencia de cada funcionalidad están listadas en `docs/disen
 - Layout común: menú lateral con opciones por rol, encabezado con logotipos, versión móvil del menú.
 - Componentes comunes: botones, campos de formulario, etiquetas de estado, avisos breves, ventanas de confirmación y estados vacíos.
 - Enum `Rol` y el registro de auditoría (tabla y servicio para escribir en él).
-- Modo demo base: comando `demo:preparar` y selector "Entrar como…", solo en local.
+- Columnas de `users` que le tocan: `nombre`, `apellido_paterno`, `apellido_materno` y `rol`; y quitar `name`. Las demás columnas de `users` las agrega la funcionalidad que les corresponde (002, 003, 004 y 005), según `docs/modelo-de-datos.md`.
+- Modo demo base: comando `demo:preparar`, selector "Entrar como…" y aviso "Modo demo" reutilizable, solo en local.
+- Páginas de error 403, 404, 419 (sesión vencida) y 500, con el layout del sistema, textos en español y sin detalles internos.
+- Página provisional por rol con un estado vacío, hasta que cada funcionalidad cree la pantalla inicial de su rol.
 - Estructura de `docs/`, incluidos los manuales de usuario y técnico con su índice.
 - Primera versión de la tabla "Piezas ya disponibles" en `CLAUDE.md`.
 
@@ -87,6 +90,8 @@ Las imágenes de referencia de cada funcionalidad están listadas en `docs/disen
 - Redirección según el rol al iniciar sesión.
 - "Mi cuenta" para padres: datos de contacto, contraseña y activar o desactivar los avisos.
 - Correos 1 y 2.
+- Columnas de `users` que le tocan: solo `telefono` y `recibe_avisos`. `nombre`, `apellido_paterno`, `apellido_materno` y `rol` ya vienen de la 001, y las columnas de autenticación (`email`, `password`, `email_verified_at`, `remember_token`) ya vienen de Laravel. `google_id` es de la 004; `estado_staff`, `activada_en` y `metodo_activacion` son de la 003; `foto_ruta` es de la 005.
+- La pantalla de iniciar sesión incluye el componente del aviso "Modo demo" que crea la 001.
 
 **No incluye:** Google (004), foto del Tutor 1 (005), eliminar cuenta (005).
 **Diseños:** ver la sección 002 de `docs/disenos/indice.md`.
