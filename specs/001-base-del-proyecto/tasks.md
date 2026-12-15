@@ -91,11 +91,11 @@ description: "Lista de tareas de la funcionalidad 001 · Base del proyecto"
 
 - [X] T030 [US1] Completar `docs/manual-tecnico/instalacion.md`, conservando la sección "Probar desde un celular": requisitos previos (WSL2, Docker Desktop, mkcert en Windows), instalación sin PHP local (quickstart, "Puesta en marcha"), HTTPS local, Mailpit, `APP_PORT` y `FORWARD_DB_PORT`, y uso de Boost con Sail (FR-045).
 - [X] T031 [P] [US1] Escribir `docs/manual-tecnico/calidad.md`: cómo ejecutar Pest, Pint y Larastan, qué hace `calidad.yml` y qué hacer si falla un pull request.
-- [ ] T032 [US1] Ejecutar los escenarios 1 a 5 de `quickstart.md`. Para el escenario 4, abrir un pull request de prueba con un error de formato introducido a propósito, confirmar que la integración continua falla, y después corregirlo o cerrar el pull request.
+- [X] T032 [US1] Ejecutar los escenarios 1 a 5 de `quickstart.md`. Para el escenario 4, abrir un pull request de prueba con un error de formato introducido a propósito, confirmar que la integración continua falla, y después corregirlo o cerrar el pull request.
   - [X] Escenario 1 (2026-12-14): `https://localhost` abre en Chrome de Windows sin advertencia y muestra "El acceso aún no está disponible".
   - [X] Escenario 2 (2026-12-14): el correo de prueba llega a Mailpit.
   - [X] Escenario 3 (2026-12-14): Pest, Pint y Larastan sin errores.
-  - [ ] Escenario 4: pull request de prueba con un error de formato a propósito; la integración continua debe fallar.
+  - [X] Escenario 4 (2026-12-14): PR #6 desde la rama desechable `prueba-ci-falla` con espacios de más en `app/Enums/TipoAviso.php`. El job `calidad` falló en el paso Pint (Pest pasó; Larastan se omitió al fallar el paso anterior). PR cerrado sin unir y rama borrada.
   - [X] Escenario 5 (2026-12-14): `/mcp` muestra `laravel-boost` conectado y `search-docs` responde con la documentación de Laravel 13.
 
 **Punto de control**: la historia 1 se puede demostrar sola (SC-001, SC-002 y SC-003).
@@ -298,7 +298,7 @@ description: "Lista de tareas de la funcionalidad 001 · Base del proyecto"
 - [X] T082 Ejecutar `sail pest`, `sail pint --test` y `sail php vendor/bin/phpstan analyse` y corregir todo lo que falle (SC-003).
 - [ ] T083 Ejecutar todos los escenarios de `quickstart.md`, incluido el 15 (`git diff main -- CLAUDE.md .claude .specify specs docs`: solo cambios esperados).
   - [X] Automáticos o desde la terminal (2026-12-14): 3 (125 pruebas, Pint y Larastan), 7, 8 sin navegador, 10 (staff recibe 403 con su menú y enlace a `/staff`), 11 (`sesion.iniciada` y `sesion.cerrada` con `origen: modo_demo` y rol `staff`), 12 (404 con menú solo con sesión), 13, 14 y 15 (`.claude` y `.specify` sin cambios contra `main`; en `CLAUDE.md` solo la tabla; en `specs` y `docs`, solo los manuales y los ajustes anotados).
-  - [ ] Con navegador o dispositivo, pendientes para el equipo: 4 (error de formato a propósito en un PR), 6 (componentes y accesibilidad), 8 (comparación visual y cronómetro de SC-005), 9 (celulares reales) y J1 a J9 (T056).
+  - [ ] Con navegador o dispositivo, pendientes para el equipo: 6 (componentes y accesibilidad), 8 (comparación visual y cronómetro de SC-005), 9 (celulares reales) y J1 a J9 (T056).
 - [X] T084 Revisar la seguridad: ningún `{!! !!}` con datos de usuario (`grep -rn '{!!' resources/views`), `.env` y `docker/certs/` fuera de git (`git status --ignored`), y `APP_DEBUG` solo en local.
   - Resultado (2026-12-14): ningún `{!!` ni `x-html` en `resources/views`; `.env` y `docker/certs/` ignorados y fuera de git; `APP_DEBUG=true` solo en `.env.example` (local). El selector del demo envía `user_id` por POST con CSRF, nunca en la URL.
 - [ ] T085 Medir SC-001: Rafael, el otro desarrollador, que no participó en la configuración, sigue solo `docs/manual-tecnico/instalacion.md` en su máquina hasta abrir `https://localhost` y ejecutar las tres verificaciones. Anota el tiempo total (debe ser menos de 60 minutos) y cada paso confuso o faltante; el manual se corrige con sus notas y el tiempo se anota en `docs/manual-tecnico/instalacion.md`.
