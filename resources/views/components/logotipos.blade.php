@@ -1,7 +1,7 @@
 @props(['tamano' => 'normal'])
 
 {{-- Logotipos de la UABC y la FIAD sobre recuadros blancos, como en los diseños. --}}
-<div {{ $attributes->class('flex items-center gap-2') }}>
+<div data-componente="logotipos" {{ $attributes->class('flex items-center gap-2') }}>
     @foreach (['uabc' => 'UABC', 'fiad' => 'FIAD'] as $archivo => $nombre)
         <span @class([
             'flex items-center justify-center rounded-lg bg-white',

@@ -262,7 +262,7 @@ description: "Lista de tareas de la funcionalidad 001 · Base del proyecto"
 
 ### Pruebas de la historia 6
 
-- [ ] T074 [P] [US6] Escribir `tests/Feature/Errores/PaginasDeErrorTest.php`, con rutas de prueba registradas en el test que llaman a `abort(403)`, `abort(419)` y lanzan una `RuntimeException` con un mensaje secreto. Verifica:
+- [X] T074 [P] [US6] Escribir `tests/Feature/Errores/PaginasDeErrorTest.php`, con rutas de prueba registradas en el test que llaman a `abort(403)`, `abort(419)` y lanzan una `RuntimeException` con un mensaje secreto. Verifica:
   - la 403 con sesión: menú del rol y enlace a su inicio;
   - la 404 de una URL inexistente, con sesión (menú) y sin sesión (sin menú);
   - la 419: sin menú y con el enlace "Vuelve a entrar" a `entrada`;
@@ -270,9 +270,9 @@ description: "Lista de tareas de la funcionalidad 001 · Base del proyecto"
 
 ### Implementación de la historia 6
 
-- [ ] T075 [P] [US6] Crear `resources/views/errors/403.blade.php` y `resources/views/errors/404.blade.php`: layout `app` si hay usuario y `publico` si no; texto en español; `<x-estado-vacio>` con un enlace al inicio del rol o a `entrada`. Nunca imprimen `$exception->getMessage()`.
-- [ ] T076 [P] [US6] Crear `resources/views/errors/419.blade.php` y `resources/views/errors/500.blade.php` con el layout `publico` y textos en español. La 500 no llama a `auth()` ni consulta la base de datos (FR-050).
-- [ ] T077 [US6] Agregar `Route::fallback()` al final de `routes/web.php`, que responde con `abort(404)` dentro del grupo `web` (research §11).
+- [X] T075 [P] [US6] Crear `resources/views/errors/403.blade.php` y `resources/views/errors/404.blade.php`: layout `app` si hay usuario y `publico` si no; texto en español; `<x-estado-vacio>` con un enlace al inicio del rol o a `entrada`. Nunca imprimen `$exception->getMessage()`.
+- [X] T076 [P] [US6] Crear `resources/views/errors/419.blade.php` y `resources/views/errors/500.blade.php` con el layout `publico` y textos en español. La 500 no llama a `auth()` ni consulta la base de datos (FR-050).
+- [X] T077 [US6] Agregar `Route::fallback()` al final de `routes/web.php`, que responde con `abort(404)` dentro del grupo `web` (research §11).
 
 **Punto de control**: todos los errores muestran su página propia.
 

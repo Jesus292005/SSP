@@ -120,6 +120,7 @@ Fuentes: documentación oficial de Laravel 13 ([Sail](https://laravel.com/docs/1
   - Vistas `resources/views/errors/403.blade.php`, `404`, `419` y `500`. La documentación indica que los genéricos `4xx` y `5xx` no cubren estos códigos, así que cada uno tiene su archivo.
   - La 403 y la 404 usan el layout con menú si hay usuario y el público si no. La 419 y la 500 usan siempre el público (FR-050), y la 500 no consulta la base de datos.
   - Se agrega `Route::fallback()` en `routes/web.php` para que las direcciones inexistentes pasen por el grupo `web` (sesión iniciada) y la 404 pueda mostrar el menú a quien tiene sesión.
+  - Ajuste al implementar: `Route::fallback()` solo registra GET, y un POST a una dirección inexistente daba 405. Se usa `Route::any('{fallbackPlaceholder}')->fallback()` sin la verificación CSRF (`PreventRequestForgery`): la ruta solo responde 404 y no cambia datos, y con la verificación un POST sin token daba 419 en lugar de 404. Las demás rutas conservan la protección.
   - Las vistas nunca imprimen `$exception->getMessage()`, para que fuera de local no se cuele ningún detalle (FR-052).
   - `APP_DEBUG=true` solo en el `.env.example` de local; las pruebas de la 500 fuerzan `app.debug=false`.
 - **Justificación**: es el mecanismo estándar de Laravel; el *fallback* resuelve el caso "404 con sesión" sin código adicional.
