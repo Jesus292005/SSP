@@ -1,6 +1,15 @@
+<!--
+Informe de impacto de sincronización (Sync Impact Report)
+- Cambio de versión: plantilla sin versión → 1.2.1 (se conserva la versión de constitucion.md;
+  migración de formato sin cambios en las reglas)
+- Principios modificados: ninguno (I–VIII se trasladan íntegros)
+- Secciones agregadas: ninguna
+- Secciones eliminadas: ninguna
+- Cambios de forma: "Principios" → "Principios fundamentales"; la línea de versión y fechas
+  pasa del encabezado al final del documento; se quitan los separadores horizontales.
+- TODO pendientes: ninguno
+-->
 # Constitución del sistema "Explorando, creando e innovando en la FIAD"
-
-**Versión:** 1.2.1 · **Ratificada:** 2026-12-05 · **Última enmienda:** 2026-12-06
 
 Este documento define las reglas no negociables del proyecto. Toda especificación, plan, tarea y línea de código debe cumplirlas. Si otro documento las contradice, esta constitución prevalece.
 
@@ -10,9 +19,7 @@ Web app responsiva que sustituye el proceso en papel del programa "Explorando, c
 
 Equipo: dos desarrolladores que trabajan con Claude Code y la metodología Spec-Driven Development (GitHub Spec Kit).
 
----
-
-## Principios
+## Principios fundamentales
 
 ### I. Protección de los datos de menores (no negociable)
 
@@ -64,8 +71,6 @@ Equipo: dos desarrolladores que trabajan con Claude Code y la metodología Spec-
 
 - Cada funcionalidad actualiza el manual de usuario y el manual técnico antes de integrarse a `main`.
 
----
-
 ## Stack tecnológico
 
 | Pieza | Elección |
@@ -91,8 +96,6 @@ Equipo: dos desarrolladores que trabajan con Claude Code y la metodología Spec-
 Cambiar cualquier pieza de esta tabla requiere una enmienda a esta constitución.
 
 **Despliegue:** publicar el sistema no forma parte del alcance actual. Aun así, no se agregan dependencias que exijan procesos permanentes en el servidor (por ejemplo, Redis o workers de colas siempre activos). Si se usan colas, se usa el driver `database`.
-
----
 
 ## Convenciones de código
 
@@ -128,8 +131,6 @@ Ejemplos: `Menor`, `Evento`, `EventoController`, `RegistrarLlegadaRequest`, `Eve
 
 - Se explica el **porqué**, no el qué. No se comenta lo obvio.
 - Las clases de acción, Policies y métodos públicos con reglas no evidentes llevan un bloque PHPDoc en español.
-
----
 
 ## Seguridad
 
@@ -177,8 +178,6 @@ Ejemplos: `Menor`, `Evento`, `EventoController`, `RegistrarLlegadaRequest`, `Eve
 - La suplente tiene los permisos operativos de la administradora, pero no puede nombrar ni quitar suplentes, gestionar cuentas de staff ni consultar el registro de auditoría. La lista exacta está en `docs/permisos.md`.
 - El acceso del staff a datos de menores depende del estado del evento ("en curso") y se comprueba en el servidor.
 
----
-
 ## Registro de auditoría
 
 - El sistema guarda un registro de auditoría con: usuario, rol efectivo (indicando si actuó como suplente), acción, entidad afectada y su identificador, campos modificados, IP y fecha y hora.
@@ -191,8 +190,6 @@ Ejemplos: `Menor`, `Evento`, `EventoController`, `RegistrarLlegadaRequest`, `Eve
 - El registro solo admite inserciones: nadie puede editarlo ni borrarlo desde la aplicación.
 - Quién puede consultarlo y cuánto tiempo se conserva se define en su especificación, junto con el aviso de privacidad.
 
----
-
 ## Pruebas y calidad
 
 - **Unitarias:** clases de acción, enums y reglas de negocio.
@@ -201,15 +198,11 @@ Ejemplos: `Menor`, `Evento`, `EventoController`, `RegistrarLlegadaRequest`, `Eve
 - Antes de cerrar una tarea deben pasar: `pest`, `pint --test` y `larastan`.
 - GitHub Actions ejecuta las tres en cada pull request.
 
----
-
 ## Compatibilidad
 
 - **Navegadores mínimos:** Google Chrome (Android y escritorio) y Safari en iOS, en sus versiones actuales.
 - Las pantallas se prueban en celulares Android y iPhone reales, sobre todo la lectura de QR con la cámara.
 - El diseño se revisa en un ancho de 360 px y en escritorio.
-
----
 
 ## Flujo de trabajo
 
@@ -231,8 +224,6 @@ Ejemplos: `Menor`, `Evento`, `EventoController`, `RegistrarLlegadaRequest`, `Eve
 - Actualiza los manuales cuando la tarea cambia el comportamiento o la estructura del sistema.
 - Nunca se agrega a sí mismo como autor o coautor en commits, pull requests ni archivos.
 
----
-
 ## Documentación
 
 | Documento | Ubicación | Contenido |
@@ -244,8 +235,6 @@ Ejemplos: `Menor`, `Evento`, `EventoController`, `RegistrarLlegadaRequest`, `Eve
 
 Todos los documentos se escriben en Markdown y en español.
 
----
-
 ## Gobernanza
 
 - Esta constitución prevalece sobre especificaciones, planes, tareas y cualquier otro documento.
@@ -255,3 +244,5 @@ Todos los documentos se escriben en Markdown y en español.
   - **menor:** se agrega un principio o sección;
   - **parche:** aclaraciones de redacción.
 - `/speckit.analyze` se ejecuta antes de implementar cada funcionalidad para detectar contradicciones con esta constitución.
+
+**Versión**: 1.2.1 | **Ratificada**: 2026-12-05 | **Última enmienda**: 2026-12-06
