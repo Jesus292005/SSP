@@ -54,16 +54,16 @@ description: "Lista de tareas de la funcionalidad 001 · Base del proyecto"
 
 **⚠️ CRÍTICO**: ninguna historia empieza antes de terminar esta fase.
 
-- [ ] T016 [P] Crear `app/Enums/Rol.php` con los casos y valores de `data-model.md` (`Rol`: `Administradora`, `Staff`, `Padre`) y los métodos `subtituloMenu()`, `descripcion()` y `rutaInicio()` con los textos y rutas de esa tabla.
+- [ ] T016 [P] Crear `app/Enums/Rol.php` con los casos y valores de `data-model.md` (`Rol`: `Administradora`, `Staff`, `Padre`) y los métodos `subtituloMenu()`, `descripcion()` y `rutaInicio()` con los textos y rutas de esa tabla. Crear también `app/Enums/TipoAviso.php` con los casos y valores de `data-model.md` (`TipoAviso`: `Exito`, `Error`, `Advertencia`, `Informativo`) y los métodos `icono()` y `clases()`.
 - [ ] T017 Ajustar `database/migrations/0001_01_01_000000_create_users_table.php` según `data-model.md`: quitar `User.name` y agregar `User.nombre`, `User.apellido_paterno`, `User.apellido_materno` y `User.rol` (con su índice). No agregar ninguna otra columna (FR-012).
 - [ ] T018 Actualizar `app/Models/User.php` según `data-model.md` (`User`): `$table`, `$fillable` explícito, los *casts* (`User.rol` → `Rol`) y los métodos `nombreCompleto()`, `iniciales()` y `rolEfectivo()`.
 - [ ] T019 Actualizar `database/factories/UserFactory.php` según `data-model.md` (`UserFactory`): faker `es_MX`, `safeEmail()`, valores para `User.nombre`, `User.apellido_paterno` y `User.apellido_materno`, y los estados `administradora()`, `staff()` y `padre()` para `User.rol`.
-- [ ] T020 [P] Escribir `tests/Unit/RolTest.php` (exactamente tres casos, sus valores, textos y rutas iniciales) y `tests/Unit/UserTest.php` (`iniciales()` con y sin apellido materno y con acentos, `nombreCompleto()` sin dobles espacios, `rolEfectivo()` igual al valor del rol).
+- [ ] T020 [P] Escribir `tests/Unit/RolTest.php` (exactamente tres casos, sus valores, textos y rutas iniciales), `tests/Unit/TipoAvisoTest.php` (exactamente cuatro casos, sus valores, ícono y clases) y `tests/Unit/UserTest.php` (`iniciales()` con y sin apellido materno y con acentos, `nombreCompleto()` sin dobles espacios, `rolEfectivo()` igual al valor del rol).
 - [ ] T021 Crear `database/migrations/2026_12_15_000000_crear_registros_auditoria_table.php` con las columnas, tipos, nulos e índices de `data-model.md`: `RegistroAuditoria.user_id` (`nullOnDelete`), `RegistroAuditoria.rol_efectivo`, `RegistroAuditoria.accion`, `RegistroAuditoria.entidad_tipo`, `RegistroAuditoria.entidad_id`, `RegistroAuditoria.campos`, `RegistroAuditoria.ip` y `RegistroAuditoria.created_at`, sin `updated_at`.
 - [ ] T022 [P] Crear `app/Excepciones/RegistroAuditoriaInmutable.php` y `app/Excepciones/AuditoriaNoRegistrada.php`, con mensajes genéricos y sin datos personales.
 - [ ] T023 Crear `app/Models/RegistroAuditoria.php` según `data-model.md` (`RegistroAuditoria`): `$table`, `UPDATED_AT = null`, `$fillable`, el cast de `RegistroAuditoria.campos`, la relación `usuario()`, y en `booted()` que `updating` y `deleting` lancen `RegistroAuditoriaInmutable` (FR-035).
 - [ ] T024 Crear `app/Acciones/RegistrarEnAuditoria.php` según `contracts/auditoria.md`: firma `ejecutar()`, validación del formato de `RegistroAuditoria.accion`, campos con cast `encrypted`/`encrypted:*` guardados como nulos en `RegistroAuditoria.campos` (FR-034), `RegistroAuditoria.rol_efectivo` desde `rolEfectivo()`, `RegistroAuditoria.ip` desde la petición, y cualquier falla de inserción relanzada como `AuditoriaNoRegistrada` (FR-032). Con PHPDoc en español.
-- [ ] T025 Registrar en `bootstrap/app.php` el *render* de `AuditoriaNoRegistrada` según `contracts/rutas.md` (sección "Excepción de auditoría"): `back()` con el aviso flash de error genérico, o 500 con JSON.
+- [ ] T025 Registrar en `bootstrap/app.php` el *render* de `AuditoriaNoRegistrada` según `contracts/rutas.md` (sección "Excepción de auditoría"): `back()` con el aviso flash de error genérico (tipo `TipoAviso::Error`), o 500 con JSON.
 - [ ] T026 [P] Definir el Gate `acceder-como-rol` en `app/Providers/AppServiceProvider.php`: recibe el valor de `Rol` como texto y lo compara con `User.rol` (research §9).
 - [ ] T027 [P] Crear `config/demo.php` (`activo` desde `DEMO_ACTIVO` y `seeders` con `DemoUsuariosSeeder`) y `app/Demo/ModoDemo.php` con `estaActivo()` = entorno local y `config('demo.activo')` (research §12).
 - [ ] T028 [P] Escribir `tests/ArquitecturaTest.php` con `arch()` de Pest: sin `dd`, `dump` ni `ray`; las clases de `app/Acciones` tienen un solo método público (`ejecutar`); `app/Enums` solo contiene enums; ningún archivo de `app/` usa la fachada `Log` con datos de usuario (FR-048).
@@ -112,7 +112,8 @@ description: "Lista de tareas de la funcionalidad 001 · Base del proyecto"
 - [ ] T034 [P] [US2] Escribir `tests/Feature/Interfaz/LayoutYMenuTest.php`. Para cada rol verifica:
   - subtítulo y descripción en el menú, iniciales en el avatar y logotipos;
   - con una opción de prueba inyectada en `config('menu.opciones')`, solo la ve el rol indicado y la opción actual lleva `aria-current="page"`;
-  - el botón de menú móvil tiene `aria-controls` y `aria-expanded`, y las opciones tienen las clases de 44 px mínimos (FR-056).
+  - el botón de menú móvil tiene `aria-controls` y `aria-expanded` (enlazado al estado de Alpine), y las opciones tienen las clases de 44 px mínimos (FR-056);
+  - pruebas del HTML del menú móvil (constitución v1.4.0, "Pruebas y calidad"): el panel tiene `id` igual al `aria-controls` del botón y las directivas de Alpine para cerrar con Escape (`x-on:keydown.escape`) y con un clic en el fondo; el botón "X" tiene `aria-label="Cerrar menú"`; existe la referencia (`x-ref`) del botón de menú a la que vuelve el foco; y el panel tiene las clases de transición de entrada y salida desde la izquierda (US2, escenario 3; FR-014, FR-055).
 - [ ] T035 [P] [US2] Escribir `tests/Feature/Acceso/EntradaYCerrarSesionTest.php`:
   - con el modo demo apagado, `/acceso` muestra la página "El acceso aún no está disponible" sin menú;
   - con sesión, `/acceso` redirige al inicio del rol;
@@ -129,11 +130,11 @@ description: "Lista de tareas de la funcionalidad 001 · Base del proyecto"
 - [ ] T041 [US2] Crear `config/menu.php` con la clave `opciones` vacía y un ejemplo comentado del formato (`texto`, `icono`, `ruta`, `roles` e `indicador`), y el componente de clase `app/View/Components/MenuLateral.php` con su vista `resources/views/components/menu-lateral.blade.php`. El componente filtra por rol, resalta la opción actual, muestra el indicador si existe, y en el pie pone el avatar, el nombre, la descripción del rol y el formulario "Cerrar sesión" (FR-016, FR-017).
 - [ ] T042 [US2] Crear `resources/views/components/layouts/app.blade.php`:
   - en escritorio, menú fijo a la izquierda;
-  - en el celular, el encabezado de `M00` (botón de menú, logotipos, nombre y avatar) y el menú deslizable con Alpine, con fondo oscurecido, "X", Escape, foco atrapado mientras está abierto y foco devuelto al botón al cerrar (FR-014, FR-015, FR-055).
+  - en el celular, el encabezado de `M00` (botón de menú, logotipos, nombre y avatar) y el menú deslizable con Alpine, con fondo oscurecido, "X" y Escape; al abrir, el foco pasa a la primera opción del menú, y al cerrar vuelve al botón de menú (FR-014, FR-015, FR-055). No se usa ningún plugin de Alpine para el foco (sería una dependencia nueva).
 - [ ] T043 [P] [US2] Crear `resources/views/components/layouts/publico.blade.php`: logotipos, nombre del programa y contenido centrado, sin menú (FR-050, FR-053).
 - [ ] T044 [US2] Crear `app/Http/Controllers/InicioController.php` (raíz y página provisional por rol) y `resources/views/inicio/provisional.blade.php`, con el layout `app` y `<x-estado-vacio>` (FR-018).
 - [ ] T045 [P] [US2] Crear `app/Http/Controllers/EntradaController.php` y `resources/views/entrada/provisional.blade.php` ("El acceso aún no está disponible", con el layout público). La redirección al selector con el modo demo activo se agrega en T068.
-- [ ] T046 [US2] Crear `app/Http/Controllers/CerrarSesionController.php`, según `contracts/rutas.md` y `contracts/auditoria.md`: registra `sesion.cerrada` con `RegistrarEnAuditoria` dentro de la misma transacción que el cierre, y después hace `Auth::logout()`, `invalidate()`, `regenerateToken()` y redirige a `entrada`.
+- [ ] T046 [US2] Crear la acción `app/Acciones/CerrarSesionDemo.php`, según `contracts/auditoria.md` ("Acciones de sesión del modo demo"): `ejecutar(User $usuario, Session $sesion)` registra `sesion.cerrada` con `RegistrarEnAuditoria` dentro de una transacción y después hace `Auth::logout()`, `invalidate()` y `regenerateToken()`. Con PHPDoc en español. Crear `app/Http/Controllers/CerrarSesionController.php`, que solo llama a esa acción y redirige a `entrada` (`contracts/rutas.md`; controlador delgado según la constitución).
 - [ ] T047 [US2] Definir en `routes/web.php` las rutas `raiz`, `entrada` (con `guest`), `administracion.inicio`, `staff.inicio` y `familias.inicio` (con `auth` y `can:acceder-como-rol,<rol>`) y `cerrar-sesion` (con `auth`), según `contracts/rutas.md`. En `bootstrap/app.php`, configurar `redirectGuestsTo` hacia `entrada` y `redirectUsersTo` hacia el inicio del rol.
 - [ ] T048 [US2] Revisar en Chrome (escritorio y vista de 360 px) y en Safari de iOS que el layout de los tres roles coincide con `admin/M00_Encabezado-movil.png`, `admin/M03b_Menu-abierto.png`, `padres/MP04b_Menu-abierto.png`, `staff/MS01b_Menu-abierto.png` y `staff/S10_Mis-eventos-primera-vez.png`, incluidos los casos límite de nombre largo y sin apellido materno (FR-020, SC-004).
 
@@ -154,7 +155,9 @@ description: "Lista de tareas de la funcionalidad 001 · Base del proyecto"
   - `<x-campo>` con error: `aria-invalid`, `aria-describedby` y el valor anterior conservado (FR-023, FR-057);
   - `<x-confirmacion>`: `role="dialog"`, `aria-modal`, `aria-labelledby`, token CSRF y `@method`, y botón rojo si es destructiva (FR-026);
   - `<x-etiqueta-estado>`: las cinco familias de color (FR-024);
-  - `<x-avisos-breves>`: pinta el flash `aviso` con `aria-live="polite"` y el tipo correcto (FR-025);
+  - `<x-avisos-breves>`: pinta el flash `aviso` con `aria-live="polite"` y el tipo correcto según `TipoAviso` (FR-025);
+  - dos avisos en la misma página (prop `avisos` con dos elementos): se pintan los dos, cada uno como su propio elemento `role="status"` dentro del mismo contenedor de columna, sin superponerse (caso límite "Varios avisos breves seguidos");
+  - pruebas del HTML de los comportamientos de JavaScript (constitución v1.4.0, "Pruebas y calidad"): cada aviso tiene `data-duracion="5000"` y la directiva de Alpine que lo quita al vencer, y el contenedor tiene las clases de posición arriba en el celular (US3, escenario 2); `<x-confirmacion>` tiene las directivas para cerrar con Escape y con un clic fuera, el botón "Cancelar" es `type="button"` y no envía el formulario, y tiene las clases de centrado en escritorio y desde abajo en el celular (US3, escenarios 3, 4 y 9; FR-027);
   - `/desarrollo/componentes`: 200 en local y 404 fuera de local (FR-030).
 
 ### Implementación de la historia 3
@@ -166,10 +169,10 @@ description: "Lista de tareas de la funcionalidad 001 · Base del proyecto"
   - centrada en escritorio y desde abajo en el celular, con la acción arriba y "Cancelar" debajo;
   - Escape, "Cancelar" o un toque fuera la cierran sin enviar, y el foco vuelve al botón que la abrió;
   - el formulario lleva CSRF y `@method` (FR-026, FR-027, FR-055).
-- [ ] T053 [US3] Crear `resources/views/components/avisos-breves.blade.php` con Alpine: pinta el flash `aviso` y escucha el evento `aviso`; los avisos se apilan arriba en el celular y se quitan a los 5 segundos, con `aria-live="polite"` y sin tomar el foco (FR-025, FR-055). Incluirlo en `components/layouts/app.blade.php` y en `components/layouts/publico.blade.php`.
+- [ ] T053 [US3] Crear `resources/views/components/avisos-breves.blade.php` con Alpine: pinta el flash `aviso` (tipo según `TipoAviso`) y la lista opcional `avisos`, y escucha el evento `aviso`; cada aviso lleva `role="status"` y `data-duracion="5000"`; los avisos se apilan arriba en el celular y se quitan a los 5 segundos, con `aria-live="polite"` y sin tomar el foco (FR-025, FR-055). Incluirlo en `components/layouts/app.blade.php` y en `components/layouts/publico.blade.php`.
 - [ ] T054 [US3] Crear `routes/desarrollo.php` (cargado en `bootstrap/app.php` solo si `app()->environment('local')`), `app/Http/Controllers/Desarrollo/ComponentesController.php` y `resources/views/desarrollo/componentes.blade.php`, con todas las variantes de cada componente, incluidos avisos de los cuatro tipos que se disparan con botones y confirmaciones normal y destructiva (FR-030).
 - [ ] T055 [US3] Escribir `docs/manual-tecnico/interfaz.md`: la paleta con sus contrastes, las desviaciones justificadas de los diseños (contraste y pantallas sin diseño), cómo usar cada componente (con enlace a `contracts/componentes.md`) y cómo dejar un aviso breve desde el servidor.
-- [ ] T056 [US3] Ejecutar el escenario 6 de `quickstart.md`: comparar con `admin/14_Avisos-y-confirmaciones.png` y `admin/M14_Avisos-y-confirmaciones.png`, y revisar el uso con teclado, el contraste y las áreas táctiles (SC-004, SC-010).
+- [ ] T056 [US3] Ejecutar el escenario 6 de `quickstart.md`: comparar con `admin/14_Avisos-y-confirmaciones.png` y `admin/M14_Avisos-y-confirmaciones.png`, y revisar el contraste y las áreas táctiles. Seguir la lista de "Verificación manual de comportamientos con JavaScript" de `quickstart.md` y anotar el resultado de cada paso (SC-004, SC-010).
 
 **Punto de control**: componentes completos y verificados.
 
@@ -183,7 +186,7 @@ description: "Lista de tareas de la funcionalidad 001 · Base del proyecto"
 
 ### Pruebas de la historia 4
 
-- [ ] T057 [P] [US4] Escribir `tests/Feature/Demo/ModoDemoDisponibilidadTest.php`. Para las combinaciones `production`+`true`, `local`+`false` y `testing`+`true` (fijando el entorno y la bandera antes de recrear la aplicación con `refreshApplication()`), verifica que:
+- [ ] T057 [P] [US4] Escribir `tests/Feature/Demo/ModoDemoDisponibilidadTest.php`. Para las combinaciones `production`+`true`, `local`+`false` y `testing`+`true` verifica lo siguiente. Mecanismo: en cada caso, antes de llamar a `$this->refreshApplication()`, fijar `APP_ENV` y `DEMO_ACTIVO` con `putenv()` y en `$_ENV` y `$_SERVER`, para que `DemoServiceProvider` decida al arrancar con esos valores; en `afterEach`, restaurar los valores de `phpunit.xml` y volver a arrancar la aplicación:
   - `/demo/entrar-como` da 404;
   - `demo:preparar` no aparece en `Artisan::all()`;
   - `<x-aviso-modo-demo>` no se pinta.
@@ -202,13 +205,13 @@ description: "Lista de tareas de la funcionalidad 001 · Base del proyecto"
 - [ ] T060 [P] [US4] Crear `database/seeders/Demo/DemoUsuariosSeeder.php`: con `UserFactory` crea 1 administradora, 4 staff y 20 padres, con los datos de `User.nombre`, `User.apellido_paterno`, `User.apellido_materno` y `User.rol` de `data-model.md` y una contraseña aleatoria (FR-039).
 - [ ] T061 [US4] Crear `app/Demo/Comandos/PrepararDemo.php` (`demo:preparar`), según `contracts/modo-demo-y-comandos.md`: confirmación o `--force`, `migrate:fresh --force`, los seeders de `config('demo.seeders')` en orden, la tabla de usuarios creados y el código de salida.
 - [ ] T062 [P] [US4] Crear `app/Http/Requests/Demo/EntrarComoRequest.php`: `user_id` obligatorio, entero y existente en `users`.
-- [ ] T063 [US4] Crear `app/Http/Controllers/Demo/EntrarComoController.php` (`mostrar` y `entrar`), según `contracts/rutas.md`: el inicio de sesión y `RegistrarEnAuditoria('sesion.iniciada', …)` van en una sola transacción, seguida de `session()->regenerate()`.
+- [ ] T063 [US4] Crear la acción `app/Acciones/IniciarSesionDemo.php`, según `contracts/auditoria.md` ("Acciones de sesión del modo demo"): `ejecutar(User $usuario, Session $sesion)` hace `Auth::login` y `RegistrarEnAuditoria('sesion.iniciada', …)` en una sola transacción, seguida de `$sesion->regenerate()`. Con PHPDoc en español. Crear `app/Http/Controllers/Demo/EntrarComoController.php` (`mostrar` y `entrar`), según `contracts/rutas.md`: `entrar` recibe `EntrarComoRequest`, solo llama a la acción y redirige al inicio del rol (controlador delgado según la constitución).
 - [ ] T064 [P] [US4] Crear `resources/views/demo/entrar-como.blade.php` con el layout público: usuarios agrupados por rol, cada uno con un formulario con CSRF y `user_id` oculto, y un estado vacío que indica ejecutar `demo:preparar`. Sin datos de menores.
 - [ ] T065 [US4] Crear `routes/demo.php` (`demo.selector` y `demo.entrar`) y `app/Providers/DemoServiceProvider.php`, registrado en `bootstrap/providers.php`. Solo si `ModoDemo::estaActivo()`, el proveedor carga las rutas y registra el comando (research §12).
 - [ ] T066 [P] [US4] Crear `resources/views/components/aviso-modo-demo.blade.php` (franja "Modo demo" con un enlace "Entrar como…" a `demo.selector`; no pinta nada si el modo demo está inactivo) e incluirlo en `components/layouts/app.blade.php` y en `components/layouts/publico.blade.php` (FR-041).
 - [ ] T067 [US4] Escribir `docs/manual-tecnico/modo-demo.md`: cómo activarlo, `demo:preparar`, cómo agregar un seeder a `config/demo.php`, el selector, el aviso para la 002 y las garantías fuera de local.
 - [ ] T068 [US4] Actualizar `app/Http/Controllers/EntradaController.php` para que redirija a `demo.selector` cuando `ModoDemo::estaActivo()` (FR-053).
-- [ ] T069 [US4] Ejecutar los escenarios 7, 8, 9 y 13 de `quickstart.md`. El escenario 9 se hace con celulares reales, y se anota en la sección "Resultado de la prueba en celulares reales" de `docs/manual-tecnico/instalacion.md` qué opción de red funcionó.
+- [ ] T069 [US4] Ejecutar los escenarios 7, 8, 9 y 13 de `quickstart.md`. En los escenarios 7 y 8, medir con cronómetro el tiempo desde ejecutar `demo:preparar` hasta haber entrado con un usuario de cada rol, y anotarlo en `docs/manual-tecnico/modo-demo.md` (debe ser menos de 2 minutos, SC-005). El escenario 9 se hace con celulares reales, y se anota en la sección "Resultado de la prueba en celulares reales" de `docs/manual-tecnico/instalacion.md` qué opción de red funcionó.
 
 **Punto de control**: el modo demo funciona en local y no existe fuera de él.
 
@@ -286,7 +289,8 @@ description: "Lista de tareas de la funcionalidad 001 · Base del proyecto"
 - [ ] T082 Ejecutar `sail pest`, `sail pint --test` y `sail php vendor/bin/phpstan analyse` y corregir todo lo que falle (SC-003).
 - [ ] T083 Ejecutar todos los escenarios de `quickstart.md`, incluido el 15 (`git diff main -- CLAUDE.md .claude .specify specs docs`: solo cambios esperados).
 - [ ] T084 Revisar la seguridad: ningún `{!! !!}` con datos de usuario (`grep -rn '{!!' resources/views`), `.env` y `docker/certs/` fuera de git (`git status --ignored`), y `APP_DEBUG` solo en local.
-- [ ] T085 Actualizar la rama con `main`, volver a correr las tres verificaciones y abrir el pull request hacia `main` (con commits a mano, en formato `tipo: descripción`).
+- [ ] T085 Medir SC-001: Rafael, el otro desarrollador, que no participó en la configuración, sigue solo `docs/manual-tecnico/instalacion.md` en su máquina hasta abrir `https://localhost` y ejecutar las tres verificaciones. Anota el tiempo total (debe ser menos de 60 minutos) y cada paso confuso o faltante; el manual se corrige con sus notas y el tiempo se anota en `docs/manual-tecnico/instalacion.md`.
+- [ ] T086 Actualizar la rama con `main`, volver a correr las tres verificaciones y abrir el pull request hacia `main` (con commits a mano, en formato `tipo: descripción`).
 
 ---
 
@@ -297,7 +301,7 @@ description: "Lista de tareas de la funcionalidad 001 · Base del proyecto"
 - **Fase 1 (Preparación)**: no depende de nada. T002 → T003 → T004 → T005 → T006 → T007 en secuencia. Después, T008 a T015 (T010, T011, T012 y T014 en paralelo después de T009).
 - **Fase 2 (Base común)**: depende de la fase 1 y bloquea todas las historias.
 - **US1 (fase 3)**: depende de las fases 1 y 2.
-- **US2 (fase 4)**: depende de la fase 2. T046 usa la auditoría de la fase 2.
+- **US2 (fase 4)**: depende de la fase 2. T046 (acción `CerrarSesionDemo`) usa la auditoría de la fase 2.
 - **US3 (fase 5)**: depende de US2 (layouts, `<x-boton>` y `<x-estado-vacio>`).
 - **US4 (fase 6)**: depende de US2 (layouts y página del rol) y de la fase 2 (`ModoDemo` y auditoría). T068 modifica el controlador de T045.
 - **US5 (fase 7)**: depende de la fase 2. Puede ir en paralelo con US3 y US4.

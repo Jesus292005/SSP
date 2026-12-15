@@ -18,6 +18,19 @@ Enum respaldado por texto. Es el único catálogo de roles (FR-010).
 - La suplencia **no** es un caso del enum (la calcula la 003).
 - Las funcionalidades 005, 007 y 015 cambian `rutaInicio()` cuando reemplazan la página provisional de su rol (FR-018).
 
+## Enum `TipoAviso` (`app/Enums/TipoAviso.php`)
+
+Enum respaldado por texto con los tipos de aviso breve de los diseños (constitución: catálogos como enum).
+
+| Caso | Valor | Color e ícono |
+|---|---|---|
+| `Exito` | `exito` | Verde, palomita |
+| `Error` | `error` | Rojo, "X" |
+| `Advertencia` | `advertencia` | Ámbar, "!" |
+| `Informativo` | `informativo` | Azul, ícono de información |
+
+- Métodos de presentación: `icono()` (nombre del ícono de `<x-icono>`) y `clases()` (clases de color de la paleta).
+
 ## Tabla `users` (cambios de la 001)
 
 Es la tabla de Laravel. Como el proyecto es nuevo y no tiene datos, la 001 ajusta directamente la migración `create_users_table` del esqueleto, en lugar de crear una migración adicional.
@@ -77,7 +90,7 @@ Solo admite inserciones. No tiene `updated_at`.
 |---|---|---|
 | Opción del menú | `config/menu.php` | `texto`, `icono`, `ruta` (nombre de ruta), `roles` (valores de `Rol`) e `indicador` (opcional). |
 | Escenario demo | `config/demo.php` → `seeders` | Lista ordenada de seeders. La 001 aporta `DemoUsuariosSeeder`: 1 administradora, 4 staff y 20 padres. |
-| Aviso breve | Sesión flash `aviso` | `tipo` (`exito`, `error`, `advertencia` o `informativo`), `titulo` y `texto`. |
+| Aviso breve | Sesión flash `aviso` | `tipo` (valor de `TipoAviso`), `titulo` y `texto`. |
 
 ## Estados y transiciones
 

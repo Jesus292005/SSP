@@ -1,11 +1,11 @@
 <!--
 Informe de impacto de sincronización (Sync Impact Report)
-- Cambio de versión: 1.2.1 → 1.3.0 (MINOR: se agrega una pieza al stack y una regla de
-  precedencia sobre las guías de Laravel Boost)
+- Cambio de versión: 1.3.0 → 1.4.0 (MINOR: se amplía la guía de "Pruebas y calidad" con una regla
+  para los comportamientos que solo ocurren con JavaScript en el navegador)
 - Principios modificados: ninguno
 - Secciones agregadas: ninguna
-- Secciones ampliadas: "Stack tecnológico" (fila "Asistencia para agentes de IA" y párrafo
-  sobre las guías de Boost en CLAUDE.md)
+- Secciones ampliadas: "Pruebas y calidad" (regla de pruebas de HTML y verificación manual
+  documentada para comportamientos de JavaScript; pruebas con navegador solo por enmienda)
 - Secciones eliminadas: ninguna
 - TODO pendientes: ninguno
 -->
@@ -200,6 +200,7 @@ Ejemplos: `Menor`, `Evento`, `EventoController`, `RegistrarLlegadaRequest`, `Eve
 - Las pruebas usan MySQL (el mismo motor que la aplicación) y datos generados con factories.
 - Antes de cerrar una tarea deben pasar: `pest`, `pint --test` y `larastan`.
 - GitHub Actions ejecuta las tres en cada pull request.
+- Los comportamientos que solo ocurren con JavaScript en el navegador (animaciones, foco, temporizadores, teclas) se cubren con pruebas automáticas de su HTML y atributos, y su interacción se verifica a mano con una lista de pasos documentada en el quickstart.md de la funcionalidad. Si una funcionalidad necesita pruebas con navegador, se propone como enmienda.
 
 ## Compatibilidad
 
@@ -248,4 +249,4 @@ Todos los documentos se escriben en Markdown y en español.
   - **parche:** aclaraciones de redacción.
 - `/speckit.analyze` se ejecuta antes de implementar cada funcionalidad para detectar contradicciones con esta constitución.
 
-**Versión**: 1.3.0 | **Ratificada**: 2026-12-05 | **Última enmienda**: 2026-12-14
+**Versión**: 1.4.0 | **Ratificada**: 2026-12-05 | **Última enmienda**: 2026-12-14

@@ -31,14 +31,14 @@ Viven en `resources/views/components/`. Los que tienen lógica de presentación 
 |---|---|---|
 | `<x-etiqueta-estado>` | `color` (`verde`, `ambar`, `rojo`, `azul` o `gris`) | Píldora con el color de la familia indicada (FR-024). El texto va en `$slot` y cada funcionalidad decide qué color usa para su estado. |
 | `<x-estado-vacio>` | `icono`, `titulo`, `texto`, `accion-texto` y `accion-href` (opcionales) | Ícono en un círculo, título, texto y un botón principal opcional (FR-028). |
-| `<x-avisos-breves>` | — (lo incluyen los layouts) | Pinta el flash `aviso` y escucha el evento de navegador `aviso` con `{tipo, titulo, texto}`. Arriba en el celular. Se apilan, cada uno se quita a los 5 segundos, `aria-live="polite"` y no toman el foco (FR-025 y FR-055). |
+| `<x-avisos-breves>` | `avisos` (opcional: lista de avisos para pintar varios a la vez) | Lo incluyen los layouts. Cada aviso es un elemento con `role="status"` y `data-duracion="5000"`, apilado en un contenedor de columna. Pinta el flash `aviso` (tipo según `TipoAviso`) y escucha el evento de navegador `aviso` con `{tipo, titulo, texto}`. Arriba en el celular. Se apilan, cada uno se quita a los 5 segundos, `aria-live="polite"` y no toman el foco (FR-025 y FR-055). |
 | `<x-aviso-modo-demo>` | — | Solo se pinta si `ModoDemo::estaActivo()`: una franja con el texto "Modo demo" y un enlace "Entrar como…" a `demo.selector` (FR-041). La 002 lo incluye en iniciar sesión. |
 
 ## Cómo dejar un aviso breve desde el servidor
 
 ```php
 return redirect()->route('…')->with('aviso', [
-    'tipo' => 'exito',            // exito | error | advertencia | informativo
+    'tipo' => TipoAviso::Exito->value,   // App\Enums\TipoAviso: exito | error | advertencia | informativo
     'titulo' => 'Llegada registrada',
     'texto' => '…',
 ]);

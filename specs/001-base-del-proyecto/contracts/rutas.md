@@ -11,7 +11,7 @@ Todas pasan por el grupo de middleware `web` (sesión y CSRF). Las URLs y los no
 | GET | `/administracion` | `administracion.inicio` | `auth`, `can:acceder-como-rol,administradora` | Página provisional con estado vacío (layout con menú). |
 | GET | `/staff` | `staff.inicio` | `auth`, `can:acceder-como-rol,staff` | Igual que la anterior. |
 | GET | `/familias` | `familias.inicio` | `auth`, `can:acceder-como-rol,padre` | Igual que la anterior. |
-| POST | `/cerrar-sesion` | `cerrar-sesion` | `auth` | Registra `sesion.cerrada` (`campos: {origen: modo_demo}`) en la auditoría, cierra la sesión, la invalida, regenera el token y redirige a `entrada`. **Provisional**: la 002 lo reemplaza por `logout` de Fortify. |
+| POST | `/cerrar-sesion` | `cerrar-sesion` | `auth` | `CerrarSesionController` solo llama a la acción `CerrarSesionDemo` (registra `sesion.cerrada` con `campos: {origen: modo_demo}`, cierra la sesión, la invalida y regenera el token) y redirige a `entrada`. **Provisional**: la 002 lo reemplaza por `logout` de Fortify. |
 | * | (cualquier otra) | — | `Route::fallback` | Página 404 (con menú si hay sesión). |
 
 **Accesos denegados que deben tener prueba** (FR-019):
@@ -30,7 +30,7 @@ Archivo `routes/demo.php`. Se carga **solo** si `ModoDemo::estaActivo()`; en cua
 | Método | URL | Nombre | Middleware | Respuesta |
 |---|---|---|---|---|
 | GET | `/demo/entrar-como` | `demo.selector` | — (con o sin sesión) | Lista de usuarios agrupados por rol: nombre completo, rol y botón "Entrar". Si no hay usuarios, estado vacío con la indicación de ejecutar `demo:preparar`. |
-| POST | `/demo/entrar-como` | `demo.entrar` | — | Cuerpo: `user_id` (obligatorio, debe existir en `users`). Hace `Auth::login`, `session()->regenerate()` y registra `sesion.iniciada` (`campos: {origen: modo_demo}`). Redirige a `Rol::rutaInicio()`. Si el usuario no existe: vuelve al selector con un aviso breve de error. |
+| POST | `/demo/entrar-como` | `demo.entrar` | — | Cuerpo: `user_id` (obligatorio, debe existir en `users`; lo valida `EntrarComoRequest`). `EntrarComoController` solo llama a la acción `IniciarSesionDemo` (`Auth::login` y `sesion.iniciada` con `campos: {origen: modo_demo}` en una transacción, y después `session()->regenerate()`). Redirige a `Rol::rutaInicio()`. Si el usuario no existe: vuelve al selector con un aviso breve de error. |
 
 ## Ruta de desarrollo
 
@@ -53,4 +53,4 @@ Ninguna imprime el mensaje de la excepción ni datos de la petición.
 
 ## Excepción de auditoría
 
-`AuditoriaNoRegistrada`: se renderiza como `back()` con el aviso flash `{tipo: error, titulo: "No se pudo guardar", texto: "Ocurrió un error y no se guardó ningún cambio. Inténtalo de nuevo."}`. Si la petición espera JSON, responde 500 con el mismo texto.
+`AuditoriaNoRegistrada`: se renderiza como `back()` con el aviso flash `{tipo: TipoAviso::Error, titulo: "No se pudo guardar", texto: "Ocurrió un error y no se guardó ningún cambio. Inténtalo de nuevo."}`. Si la petición espera JSON, responde 500 con el mismo texto.

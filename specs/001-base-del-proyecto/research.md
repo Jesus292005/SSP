@@ -2,7 +2,7 @@
 
 **Funcionalidad**: `001-base-del-proyecto` · **Fecha**: 2026-12-14 · **Plan**: [plan.md](plan.md)
 
-El stack y sus versiones los fija la constitución (v1.3.0); aquí no se comparan alternativas a esas piezas. Solo se deciden cómo se instalan, cómo se combinan y los detalles que la especificación deja al plan.
+El stack y sus versiones los fija la constitución (v1.4.0); aquí no se comparan alternativas a esas piezas. Solo se deciden cómo se instalan, cómo se combinan y los detalles que la especificación deja al plan.
 
 Fuentes: documentación oficial de Laravel 13 ([Sail](https://laravel.com/docs/13.x/sail), [Boost](https://laravel.com/docs/13.x/boost), [Instalación](https://laravel.com/docs/13.x/installation) y [Errores](https://laravel.com/docs/13.x/errors)), y pruebas hechas en esta máquina el 2026-12-14: Docker 29.10.1 instalado; sin PHP, Composer ni mkcert en WSL; en Docker Hub existen `laravelsail/php84-composer:latest` y `composer:2`, y **no** existe `laravelsail/php85-composer`.
 
@@ -92,6 +92,7 @@ Fuentes: documentación oficial de Laravel 13 ([Sail](https://laravel.com/docs/1
   - **Solo inserciones** (FR-035): el modelo lanza `RegistroAuditoriaInmutable` en los eventos `updating` y `deleting`. No existe ninguna ruta, controlador ni acción que edite o borre. Una prueba verifica las dos cosas.
   - **Atomicidad** (aclaración 2026-12-14, FR-032): toda acción auditada llama a `RegistrarEnAuditoria` dentro de la misma transacción (`DB::transaction`). Si la inserción falla, la acción lanza `AuditoriaNoRegistrada`, la transacción se revierte y el manejador de excepciones responde con `back()` y un aviso breve de error genérico, sin detalles ni datos personales. Esta convención se documenta en el manual técnico para las funcionalidades siguientes.
   - **Nombres de acción**: `entidad.accion` en español. La 001 registra `sesion.iniciada` y `sesion.cerrada` con `campos = {"origen": "modo_demo"}`.
+  - **`origen` como texto**: `origen` es un dato de contexto dentro de `campos` (JSON libre de cada acción), no un estado ni un catálogo del dominio. Por eso se guarda como texto (`modo_demo`) y no como enum. Si una funcionalidad necesita filtrar o validar orígenes, se propone convertirlo en enum en su especificación.
 - **Justificación**: la constitución pide reglas de negocio en `app/Acciones` y prohíbe abstracciones innecesarias. Una acción con transacción cubre la atomicidad sin colas ni eventos.
 - **Alternativas consideradas**: *triggers* de MySQL que bloqueen `UPDATE` y `DELETE`. Se descartan en la 001 porque con el registro binario activo exigen privilegios especiales al usuario de la base, lo que complica Sail y la integración continua. Además, la constitución pide el bloqueo "desde la aplicación".
 
@@ -110,7 +111,7 @@ Fuentes: documentación oficial de Laravel 13 ([Sail](https://laravel.com/docs/1
 - **Decisión**:
   - `GET /acceso` → `entrada`: con el modo demo activo redirige al selector; sin él, muestra la página provisional "El acceso aún no está disponible" con el layout público.
   - El middleware `auth` manda a los invitados a `entrada` (`redirectGuestsTo` en `bootstrap/app.php`).
-  - `POST /cerrar-sesion` → `cerrar-sesion`: registra `sesion.cerrada` en la auditoría con el mismo servicio (`origen: modo_demo`), cierra la sesión (`Auth::logout`, `invalidate`, `regenerateToken`) y redirige a `entrada`. Ver la indicación del 2026-12-14 en la sección "Indicaciones del equipo" del plan.
+  - `POST /cerrar-sesion` → `cerrar-sesion`: el controlador solo llama a la acción `App\Acciones\CerrarSesionDemo`, que registra `sesion.cerrada` en la auditoría con el mismo servicio (`origen: modo_demo`) y cierra la sesión (`Auth::logout`, `invalidate`, `regenerateToken`). Después, el controlador redirige a `entrada`. Ver la indicación del 2026-12-14 en la sección "Indicaciones del equipo" del plan.
   - La 002 reemplaza las dos rutas: `entrada` por la pantalla de iniciar sesión, y `cerrar-sesion` por el cierre real de Fortify (`logout`), que cambia el enlace del menú.
 
 ## 11. Páginas de error
@@ -131,7 +132,7 @@ Fuentes: documentación oficial de Laravel 13 ([Sail](https://laravel.com/docs/1
   - `App\Providers\DemoServiceProvider`, solo si está activo, carga `routes/demo.php` y registra el comando `demo:preparar`. El comando vive en `app/Demo/Comandos/` (fuera de `app/Console/Commands`, que Laravel descubre solo), así que fuera de local o con el modo demo apagado no existe (FR-037).
   - `demo:preparar` ejecuta `migrate:fresh --force` y después cada seeder de `config('demo.seeders')` en orden, e imprime una tabla con los usuarios creados.
   - `DemoUsuariosSeeder` crea 1 administradora, 4 staff y 20 padres (aclaración 2026-12-14) con *factories*, `APP_FAKER_LOCALE=es_MX` y correos de dominios de ejemplo (`example.com`, `example.org` y `example.net`).
-  - **Selector** `GET /demo/entrar-como`: usuarios agrupados por rol, sin datos de menores. La elección se envía con `POST /demo/entrar-como`, con `user_id` en el cuerpo y no en la URL. Valida que el usuario exista, ejecuta `Auth::login` y `session()->regenerate()`, registra `sesion.iniciada` (`origen: modo_demo`) y redirige a la página del rol (FR-042).
+  - **Selector** `GET /demo/entrar-como`: usuarios agrupados por rol, sin datos de menores. La elección se envía con `POST /demo/entrar-como`, con `user_id` en el cuerpo y no en la URL. El Form Request valida que el usuario exista y el controlador solo llama a la acción `App\Acciones\IniciarSesionDemo`: dentro de una transacción ejecuta `Auth::login` y registra `sesion.iniciada` (`origen: modo_demo`), y después ejecuta `session()->regenerate()`. El controlador redirige a la página del rol (FR-042).
   - **Aviso "Modo demo"**: componente `<x-aviso-modo-demo />`. Se pinta solo si `ModoDemo::estaActivo()`; lo incluyen los dos layouts y la 002 lo pondrá en iniciar sesión.
   - **Página de componentes** (FR-030): `GET /desarrollo/componentes`, registrada solo en el entorno local, con o sin modo demo.
 - **Justificación**: cumple la constitución ("sus rutas y comandos no existen") de forma comprobable con pruebas que cambian el entorno y la configuración.
@@ -139,14 +140,14 @@ Fuentes: documentación oficial de Laravel 13 ([Sail](https://laravel.com/docs/1
 ## 13. Avisos breves y confirmaciones
 
 - **Decisión**:
-  - **Avisos**: el servidor deja `session()->flash('aviso', ['tipo' => …, 'titulo' => …, 'texto' => …])`. El layout los pinta en un contenedor de Alpine con `aria-live="polite"` que los apila y los quita a los 5 segundos (aclaración confirmada). También aceptan un evento de navegador `aviso`, para uso futuro desde Alpine.
+  - **Avisos**: el servidor deja `session()->flash('aviso', ['tipo' => TipoAviso::Exito->value, 'titulo' => …, 'texto' => …])`. Los tipos son el enum `App\Enums\TipoAviso` (`exito`, `error`, `advertencia` e `informativo`), como pide la constitución para los catálogos. En la sesión se guarda el valor de texto, y el componente lo convierte con `TipoAviso::from()`. El componente acepta además una lista opcional `avisos`, para pintar varios a la vez. El layout los pinta en un contenedor de Alpine con `aria-live="polite"` que los apila y los quita a los 5 segundos (aclaración confirmada). También aceptan un evento de navegador `aviso`, para uso futuro desde Alpine.
   - **Confirmaciones**: componente `<x-confirmacion>` que envuelve un formulario con CSRF. Abre un diálogo (`role="dialog"`, `aria-modal`), centrado en escritorio y desde abajo en el celular. Escape, "Cancelar" o un toque fuera lo cierran sin enviar, y el foco vuelve al botón que lo abrió (FR-027 y FR-055).
 - **Justificación**: no requiere bibliotecas extra y funciona aunque la acción la resuelva el servidor con una redirección.
 
 ## 14. Accesibilidad (aclaración 2026-12-14)
 
 - **Decisión**: los colores de `@theme` se eligen y se verifican con una calculadora de contraste (4.5:1 para texto normal y 3:1 para grande). Si un tono del diseño no alcanza, se oscurece lo mínimo y se anota en `docs/manual-tecnico/interfaz.md`. Foco visible con `focus-visible:` en todos los controles. Área táctil de al menos 44 × 44 px (`min-h-11 min-w-11`). Campos con `<label for>`, `aria-describedby` hacia el error y `aria-invalid`.
-- **Verificación**: lista manual en la página de componentes (quickstart, escenario 6), más pruebas de *feature* que comprueban los atributos ARIA en el HTML de los componentes.
+- **Verificación** (constitución v1.4.0, "Pruebas y calidad"): pruebas automáticas del HTML y los atributos de los componentes (ARIA, directivas de Alpine para Escape y clic fuera, `data-duracion` de los avisos), más la lista de pasos manual de quickstart ("Verificación manual de comportamientos con JavaScript"). No se usan pruebas con navegador.
 
 ## 15. Documentación
 

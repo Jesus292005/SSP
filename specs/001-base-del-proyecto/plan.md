@@ -52,7 +52,7 @@ Sobre esa base se construyen:
 
 **Escala/alcance**: 25 usuarios de demostración en 3 roles. Unas 10 vistas y unos 12 componentes Blade.
 
-## Revisión de la constitución
+## Revisión de la constitución (v1.4.0)
 
 *Compuerta: se revisa antes de la fase 0 y otra vez después del diseño de la fase 1.*
 
@@ -63,11 +63,11 @@ Sobre esa base se construyen:
 | III. Especificación antes que código | `spec.md` aclarada; este plan; después `tasks.md`. | ✅ |
 | IV. Código en español y simple | Nombres en español (`RegistrarEnAuditoria`, `ModoDemo`, `MenuLateral` y rutas `/administracion`, `/cerrar-sesion`). Lo de Laravel se queda en inglés. Sin capas extra. | ✅ |
 | V. Laravel primero, dependencias mínimas | Solo paquetes de la constitución. Fuentes e íconos como archivos propios, sin paquetes. Nginx es una imagen de Docker solo de desarrollo (ver Complejidad). | ✅ (justificado) |
-| VI. Pruebas obligatorias | Cada escenario de aceptación tiene una prueba (ver el resumen en quickstart). Pest, Pint y Larastan en local y en integración continua. | ✅ |
+| VI. Pruebas obligatorias | Cada escenario de aceptación tiene una prueba (ver el resumen en quickstart). Los comportamientos de JavaScript se prueban por su HTML y atributos y se verifican a mano con la lista de quickstart (regla de "Pruebas y calidad", v1.4.0). Pest, Pint y Larastan en local y en integración continua. | ✅ |
 | VII. Fiel a los diseños, primero el celular | Componentes y layout basados en `M00`, `M03b`, `MP04b`, `MS01b` y `14`/`M14`. Revisión en 360 px. Desviaciones (contraste y pantallas sin diseño) justificadas en la especificación y en `interfaz.md`. | ✅ |
 | VIII. Documentación continua | Manual técnico y manual de usuario con índice; tabla "Piezas ya disponibles". | ✅ |
 | Stack tecnológico | Las piezas y versiones de la tabla de la constitución. | ✅ |
-| Convenciones | Tablas en plural español (`registros_auditoria`); `$table` y `$fillable` explícitos; enum `Rol`; acciones en `app/Acciones` con un solo método público. | ✅ |
+| Convenciones | Tablas en plural español (`registros_auditoria`); `$table` y `$fillable` explícitos; enums `Rol` y `TipoAviso`; acciones en `app/Acciones` con un solo método público; controladores delgados (`EntrarComoController` y `CerrarSesionController` solo llaman a `IniciarSesionDemo` y `CerrarSesionDemo`). | ✅ |
 | Seguridad: datos y transporte | HTTPS local con mkcert. `APP_DEBUG` solo en local. Escape `{{ }}` en todos los componentes. `.env` y certificados fuera de git. | ✅ |
 | Modo demo | Comando y selector solo con `APP_ENV=local` y la bandera activa, con prueba automática. | ✅ |
 | Auditoría | Los campos que pide la constitución; solo inserciones; campos cifrados sin valor. | ✅ |
@@ -114,18 +114,23 @@ phpunit.xml                            # MySQL, base testing
 .env.example                           # APP_ENV=local, DEMO_ACTIVO, TRUSTED_PROXIES, APP_FAKER_LOCALE=es_MX
 
 app/
-├── Acciones/RegistrarEnAuditoria.php
+├── Acciones/
+│   ├── RegistrarEnAuditoria.php
+│   ├── IniciarSesionDemo.php           # login + auditoría (lo usa EntrarComoController)
+│   └── CerrarSesionDemo.php            # auditoría + logout (lo usa CerrarSesionController)
 ├── Demo/
 │   ├── ModoDemo.php
 │   └── Comandos/PrepararDemo.php      # demo:preparar
-├── Enums/Rol.php
+├── Enums/
+│   ├── Rol.php
+│   └── TipoAviso.php
 ├── Excepciones/
 │   ├── AuditoriaNoRegistrada.php
 │   └── RegistroAuditoriaInmutable.php
 ├── Http/Controllers/
 │   ├── InicioController.php           # raíz y páginas provisionales por rol
 │   ├── EntradaController.php          # entrada provisional (FR-053)
-│   ├── CerrarSesionController.php     # provisional, lo reemplaza la 002
+│   ├── CerrarSesionController.php     # provisional, solo llama a CerrarSesionDemo; lo reemplaza la 002
 │   ├── Demo/EntrarComoController.php
 │   └── Desarrollo/ComponentesController.php
 ├── Http/Requests/Demo/EntrarComoRequest.php
@@ -178,6 +183,8 @@ tests/
 │   ├── Acceso/PaginasProvisionalesTest.php
 │   ├── Acceso/EntradaYCerrarSesionTest.php
 │   ├── Auditoria/RegistrarEnAuditoriaTest.php
+│   ├── Auditoria/AtomicidadTest.php
+│   ├── Entorno/ConfiguracionDelRepositorioTest.php
 │   ├── Demo/ModoDemoDisponibilidadTest.php
 │   ├── Demo/EntrarComoTest.php
 │   ├── Demo/PrepararDemoTest.php
@@ -186,7 +193,9 @@ tests/
 │   └── Interfaz/ComponentesTest.php
 ├── Unit/
 │   ├── RolTest.php
+│   ├── TipoAvisoTest.php
 │   └── UserTest.php                   # iniciales, nombreCompleto
+├── Fixtures/ModeloConCifrado.php      # modelo de prueba con un cast encrypted
 └── ArquitecturaTest.php
 
 docs/manual-tecnico/{indice,instalacion,arquitectura,interfaz,auditoria,modo-demo,calidad,dependencias}.md

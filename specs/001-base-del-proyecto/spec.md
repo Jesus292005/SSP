@@ -8,7 +8,7 @@
 
 **Entrada**: Descripción del usuario: "Funcionalidad 001-base-del-proyecto. Antes de escribir, lee CLAUDE.md, la sección 001 de docs/funcionalidades.md y los documentos de docs/ que apliquen. Las pantallas de referencia están en docs/disenos/ según la sección 001 de docs/disenos/indice.md. Escribe en español y limítate al alcance de la 001. Lo que no esté definido márcalo para aclarar; no supongas."
 
-**Fuentes**: constitución v1.3.0; `docs/funcionalidades.md` (sección 001); `docs/disenos/indice.md` (sección 001); `docs/permisos.md`; `docs/glosario.md`; `docs/modelo-de-datos.md` (tabla `registros_auditoria`); `docs/decisiones-funcionales.md` (secciones "Auditoría", "Demos" e "Interfaz y código").
+**Fuentes**: constitución v1.4.0; `docs/funcionalidades.md` (sección 001); `docs/disenos/indice.md` (sección 001); `docs/permisos.md`; `docs/glosario.md`; `docs/modelo-de-datos.md` (tabla `registros_auditoria`); `docs/decisiones-funcionales.md` (secciones "Auditoría", "Demos" e "Interfaz y código").
 
 ## Contexto y alcance
 
@@ -216,7 +216,7 @@ El otro desarrollador (y su Claude Code) encuentra en `docs/` los manuales de us
 - **FR-006**: Las pruebas DEBEN ejecutarse contra el mismo motor de base de datos que usa la aplicación.
 - **FR-007**: El servidor de documentación para agentes de IA (Laravel Boost) DEBE estar instalado como dependencia de desarrollo y ejecutarse a través del entorno local, y sus guías en `CLAUDE.md` DEBEN quedar dentro de su propio bloque, sin reemplazar las reglas del proyecto.
 - **FR-008**: El repositorio DEBE conservar la configuración compartida de Claude Code que desactiva la atribución en commits y pull requests (ya existe en `.claude/settings.json`; la 001 verifica que se mantiene).
-- **FR-009**: `APP_DEBUG` DEBE estar activo solo en el entorno local, y fuera de él las respuestas de error NO DEBEN mostrar detalles internos (ver FR-049 a FR-052).
+- **FR-009**: `APP_DEBUG` DEBE estar activo solo en el entorno local.
 
 **Roles**
 
@@ -234,7 +234,7 @@ El otro desarrollador (y su Claude Code) encuentra en `docs/` los manuales de us
 - **FR-018**: Al entrar, cada rol DEBE ver una página provisional propia con un estado vacío dentro del layout. El menú DEBE mostrar solo las opciones que ya existen; en la 001 no hay opciones de negocio, y cada funcionalidad agrega la suya. Las funcionalidades que crean la pantalla inicial de cada rol ("Inicio" en la 015, "Mis hijos" en la 005 y "Mis eventos" en la 007) reemplazan la página provisional de ese rol.
 - **FR-019**: Que una opción no aparezca en el menú NO DEBE ser la única protección: toda ruta con sesión DEBE estar autorizada en el servidor según el rol, y cada ruta protegida que cree la 001 DEBE tener pruebas que demuestren que los roles sin permiso no pueden acceder.
 - **FR-020**: El layout DEBE verse correctamente en un ancho de 360 px y en escritorio, en Chrome (Android y escritorio) y Safari en iOS.
-- **FR-021**: "Cerrar sesión" DEBE aparecer en el menú de los tres roles; su comportamiento completo (invalidar la sesión, auditoría del cierre) lo define la 002. En la 001 DEBE, al menos, terminar la sesión abierta con el modo demo y llevar a la entrada del sistema (FR-053).
+- **FR-021**: "Cerrar sesión" DEBE aparecer en el menú de los tres roles. En la 001 DEBE terminar la sesión abierta con el modo demo (invalidarla y regenerar el token), registrar en la auditoría `sesion.cerrada` con `origen: modo_demo` mediante el mismo servicio de auditoría, y llevar a la entrada del sistema (FR-053). La 002 reemplaza este cierre por el cierre de sesión real, con su propia auditoría.
 
 **Componentes comunes**
 
@@ -263,7 +263,7 @@ El otro desarrollador (y su Claude Code) encuentra en `docs/` los manuales de us
 - **FR-038**: El comando `demo:preparar` DEBE borrar la base de datos y llenarla con el escenario simulado, ejecutando primero los datos de la 001 y después, en un orden definido, los seeders que agreguen las funcionalidades posteriores.
 - **FR-039**: El escenario de la 001 DEBE incluir exactamente 1 administradora, 4 personas de staff y 20 padres, todos con datos inventados (nombre, apellidos y rol) y correos de dominios de ejemplo. Las funcionalidades posteriores completan los datos de sus columnas y sus entidades con sus propios seeders.
 - **FR-040**: El selector "Entrar como…" DEBE listar los usuarios del escenario agrupados por rol y permitir entrar como cualquiera de ellos sin contraseña, desde escritorio y desde el celular.
-- **FR-041**: El selector "Entrar como…" DEBE estar disponible en una página propia del modo demo. Además, cuando el modo demo está activo, todas las pantallas con sesión DEBEN mostrar un aviso visible "Modo demo" que lleve al selector. El aviso DEBE ser un componente reutilizable, para que la 002 lo incluya en la pantalla de iniciar sesión, y NO DEBE mostrarse ni existir cuando el modo demo está inactivo.
+- **FR-041**: El selector "Entrar como…" DEBE estar disponible en una página propia del modo demo. Además, cuando el modo demo está activo, todas las pantallas con sesión DEBEN mostrar un aviso visible "Modo demo" que lleve al selector. El aviso DEBE ser un componente reutilizable, para que la 002 lo incluya en la pantalla de iniciar sesión, y NO DEBE mostrarse cuando el modo demo está inactivo.
 - **FR-042**: Cada entrada mediante "Entrar como…" DEBE registrarse en la auditoría como inicio de sesión hecho desde el modo demo, y DEBE regenerar el identificador de sesión.
 - **FR-043**: DEBE existir una prueba automática que demuestre que el modo demo no está disponible fuera del entorno local ni con el modo demo desactivado.
 
@@ -292,7 +292,7 @@ El otro desarrollador (y su Claude Code) encuentra en `docs/` los manuales de us
 **Accesibilidad**
 
 - **FR-054**: Los textos y las etiquetas de estado del layout y de los componentes comunes DEBEN tener un contraste de nivel AA de WCAG 2.1 (4.5:1 para texto normal y 3:1 para texto grande) respecto a su fondo.
-- **FR-055**: El menú lateral, las ventanas de confirmación y los avisos breves DEBEN poder usarse solo con el teclado, con un foco visible en todo momento. Escape DEBE cerrar el menú móvil y las confirmaciones, y al cerrarse el foco DEBE volver al elemento que los abrió. Los avisos breves NO DEBEN quitarle el foco a la persona, y los lectores de pantalla DEBEN anunciarlos al aparecer.
+- **FR-055**: El menú lateral, las ventanas de confirmación y los avisos breves DEBEN poder usarse solo con el teclado, con un foco visible en todo momento. Escape DEBE cerrar el menú móvil y las confirmaciones, y al cerrarse el foco DEBE volver al elemento que los abrió. Los avisos breves NO DEBEN quitarle el foco a la persona, y los lectores de pantalla DEBEN anunciarlos al aparecer. Según la constitución (v1.4.0, "Pruebas y calidad"), estos comportamientos de JavaScript (animación del menú, foco, temporizador de los avisos, Escape) se cubren con pruebas automáticas de su HTML y atributos, y su interacción se verifica a mano con la lista de pasos de `quickstart.md`.
 - **FR-056**: En el celular, los botones y las opciones del menú DEBEN tener un área táctil de al menos 44 × 44 px.
 - **FR-057**: Cada campo de formulario DEBE tener su etiqueta y su mensaje de error asociados al campo, de modo que un lector de pantalla los anuncie al llegar a él.
 
@@ -332,6 +332,7 @@ El otro desarrollador (y su Claude Code) encuentra en `docs/` los manuales de us
 - Las páginas de error no tienen diseño propio; se arman con el layout, el estado vacío y los botones de la 001, por lo que su aspecto es una adaptación justificada de los diseños existentes (constitución, principio VII).
 - La página provisional de cada rol no tiene diseño; se arma con el layout y el componente de estado vacío. Lo mismo vale para la página provisional de "acceso aún no disponible" (FR-053), que no lleva menú.
 - El aviso "Modo demo" no tiene diseño; se arma con los colores de los avisos informativos o de advertencia de `admin/14_Avisos-y-confirmaciones.png`.
+- Los criterios de aceptación que dependen de JavaScript en el navegador (historia 2, escenario 3; historia 3, escenarios 2, 3, 4 y 9; FR-027 y FR-055) se verifican con pruebas automáticas del HTML y los atributos de los componentes, más la lista de pasos manual de `quickstart.md`, como permite la constitución v1.4.0. La 001 no usa pruebas con navegador.
 - El escenario completo de demostración ("unas 20 familias, eventos en cada estado, lista de espera y asistencias") se construye por partes: cada funcionalidad agrega su seeder.
 
 ## Dependencias
