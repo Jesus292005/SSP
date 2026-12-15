@@ -2,30 +2,34 @@
 
 namespace Database\Factories;
 
+use App\Enums\Rol;
 use App\Models\User;
 use Illuminate\Database\Eloquent\Factories\Factory;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Str;
 
 /**
+ * Usuarios simulados con nombres en español de México y correos de dominios de ejemplo.
+ *
  * @extends Factory<User>
  */
 class UserFactory extends Factory
 {
     /**
-     * The current password being used by the factory.
+     * Contraseña compartida por los usuarios generados, para no calcular el hash cada vez.
      */
     protected static ?string $password;
 
     /**
-     * Define the model's default state.
-     *
      * @return array<string, mixed>
      */
     public function definition(): array
     {
         return [
-            'name' => fake()->name(),
+            'nombre' => fake('es_MX')->firstName(),
+            'apellido_paterno' => fake('es_MX')->lastName(),
+            'apellido_materno' => fake('es_MX')->lastName(),
+            'rol' => Rol::Padre,
             'email' => fake()->unique()->safeEmail(),
             'email_verified_at' => now(),
             'password' => static::$password ??= Hash::make('password'),
@@ -33,13 +37,28 @@ class UserFactory extends Factory
         ];
     }
 
-    /**
-     * Indicate that the model's email address should be unverified.
-     */
+    public function administradora(): static
+    {
+        return $this->state(fn (array $attributes) => ['rol' => Rol::Administradora]);
+    }
+
+    public function staff(): static
+    {
+        return $this->state(fn (array $attributes) => ['rol' => Rol::Staff]);
+    }
+
+    public function padre(): static
+    {
+        return $this->state(fn (array $attributes) => ['rol' => Rol::Padre]);
+    }
+
+    public function sinApellidoMaterno(): static
+    {
+        return $this->state(fn (array $attributes) => ['apellido_materno' => null]);
+    }
+
     public function unverified(): static
     {
-        return $this->state(fn (array $attributes) => [
-            'email_verified_at' => null,
-        ]);
+        return $this->state(fn (array $attributes) => ['email_verified_at' => null]);
     }
 }

@@ -2,7 +2,9 @@
 
 namespace App\Providers;
 
+use App\Models\User;
 use Illuminate\Http\Middleware\TrustProxies;
+use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\ServiceProvider;
 
 class AppServiceProvider extends ServiceProvider
@@ -21,6 +23,16 @@ class AppServiceProvider extends ServiceProvider
     public function boot(): void
     {
         $this->configurarProxiesDeConfianza();
+        $this->definirGates();
+    }
+
+    /**
+     * Gate de las páginas de cada rol (research §9). Se usa en las rutas con
+     * `can:acceder-como-rol,<rol>`; el rol llega como texto (valor del enum Rol).
+     */
+    private function definirGates(): void
+    {
+        Gate::define('acceder-como-rol', fn (User $usuario, string $rol): bool => $usuario->rol->value === $rol);
     }
 
     /**
