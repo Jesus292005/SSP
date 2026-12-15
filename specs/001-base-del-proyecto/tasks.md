@@ -80,7 +80,7 @@ description: "Lista de tareas de la funcionalidad 001 · Base del proyecto"
 
 ### Pruebas de la historia 1
 
-- [ ] T029 [P] [US1] Escribir `tests/Feature/Entorno/ConfiguracionDelRepositorioTest.php`. Verifica que:
+- [X] T029 [P] [US1] Escribir `tests/Feature/Entorno/ConfiguracionDelRepositorioTest.php`. Verifica que:
   - `.claude/settings.json` tiene `attribution.commit` y `attribution.pr` vacíos (FR-008);
   - `.gitignore` contiene `*:Zone.Identifier` y `docker/certs/`;
   - `.mcp.json` registra `laravel-boost` con `./vendor/bin/sail` y `artisan boost:mcp`;
@@ -89,8 +89,8 @@ description: "Lista de tareas de la funcionalidad 001 · Base del proyecto"
 
 ### Implementación de la historia 1
 
-- [ ] T030 [US1] Completar `docs/manual-tecnico/instalacion.md`, conservando la sección "Probar desde un celular": requisitos previos (WSL2, Docker Desktop, mkcert en Windows), instalación sin PHP local (quickstart, "Puesta en marcha"), HTTPS local, Mailpit, `APP_PORT` y `FORWARD_DB_PORT`, y uso de Boost con Sail (FR-045).
-- [ ] T031 [P] [US1] Escribir `docs/manual-tecnico/calidad.md`: cómo ejecutar Pest, Pint y Larastan, qué hace `calidad.yml` y qué hacer si falla un pull request.
+- [X] T030 [US1] Completar `docs/manual-tecnico/instalacion.md`, conservando la sección "Probar desde un celular": requisitos previos (WSL2, Docker Desktop, mkcert en Windows), instalación sin PHP local (quickstart, "Puesta en marcha"), HTTPS local, Mailpit, `APP_PORT` y `FORWARD_DB_PORT`, y uso de Boost con Sail (FR-045).
+- [X] T031 [P] [US1] Escribir `docs/manual-tecnico/calidad.md`: cómo ejecutar Pest, Pint y Larastan, qué hace `calidad.yml` y qué hacer si falla un pull request.
 - [ ] T032 [US1] Ejecutar los escenarios 1 a 5 de `quickstart.md`. Para el escenario 4, abrir un pull request de prueba con un error de formato introducido a propósito, confirmar que la integración continua falla, y después corregirlo o cerrar el pull request.
 
 **Punto de control**: la historia 1 se puede demostrar sola (SC-001, SC-002 y SC-003).
