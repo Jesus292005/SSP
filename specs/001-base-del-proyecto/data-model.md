@@ -29,7 +29,7 @@ Enum respaldado por texto con los tipos de aviso breve de los diseños (constitu
 | `Advertencia` | `advertencia` | Ámbar, "!" |
 | `Informativo` | `informativo` | Azul, ícono de información |
 
-- Métodos de presentación: `icono()` (nombre del ícono de `<x-icono>`) y `clases()` (clases de color de la paleta).
+- Métodos de presentación: `icono()` (nombre del ícono de `<x-icono>`), `clases()` (colores del círculo del ícono) y `borde()` (color del borde de la tarjeta; en los diseños solo el error y la advertencia lo colorean).
 
 ## Tabla `users` (cambios de la 001)
 

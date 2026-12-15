@@ -155,7 +155,7 @@ description: "Lista de tareas de la funcionalidad 001 · Base del proyecto"
 
 ### Pruebas de la historia 3
 
-- [ ] T049 [P] [US3] Escribir `tests/Feature/Interfaz/ComponentesTest.php`, renderizando los componentes con `Blade::render`. Verifica:
+- [X] T049 [P] [US3] Escribir `tests/Feature/Interfaz/ComponentesTest.php`, renderizando los componentes con `Blade::render`. Verifica:
   - texto con `<script>` impreso escapado en todos los componentes (FR-029);
   - `<x-campo>` con error: `aria-invalid`, `aria-describedby` y el valor anterior conservado (FR-023, FR-057);
   - `<x-confirmacion>`: `role="dialog"`, `aria-modal`, `aria-labelledby`, token CSRF y `@method`, y botón rojo si es destructiva (FR-026);
@@ -167,16 +167,16 @@ description: "Lista de tareas de la funcionalidad 001 · Base del proyecto"
 
 ### Implementación de la historia 3
 
-- [ ] T050 [P] [US3] Crear `resources/views/components/campo.blade.php` según `contracts/componentes.md`: etiqueta asociada, `old()`, error junto al campo, `aria-invalid` y `aria-describedby`.
-- [ ] T051 [P] [US3] Crear `resources/views/components/etiqueta-estado.blade.php` con las cinco familias de color (`verde`, `ambar`, `rojo`, `azul` y `gris`) de la paleta.
-- [ ] T052 [P] [US3] Crear `resources/views/components/confirmacion.blade.php` con Alpine:
+- [X] T050 [P] [US3] Crear `resources/views/components/campo.blade.php` según `contracts/componentes.md`: etiqueta asociada, `old()`, error junto al campo, `aria-invalid` y `aria-describedby`.
+- [X] T051 [P] [US3] Crear `resources/views/components/etiqueta-estado.blade.php` con las cinco familias de color (`verde`, `ambar`, `rojo`, `azul` y `gris`) de la paleta.
+- [X] T052 [P] [US3] Crear `resources/views/components/confirmacion.blade.php` con Alpine:
   - se abre con el evento `abrir-confirmacion`;
   - centrada en escritorio y desde abajo en el celular, con la acción arriba y "Cancelar" debajo;
   - Escape, "Cancelar" o un toque fuera la cierran sin enviar, y el foco vuelve al botón que la abrió;
   - el formulario lleva CSRF y `@method` (FR-026, FR-027, FR-055).
-- [ ] T053 [US3] Crear `resources/views/components/avisos-breves.blade.php` con Alpine: pinta el flash `aviso` (tipo según `TipoAviso`) y la lista opcional `avisos`, y escucha el evento `aviso`; cada aviso lleva `role="status"` y `data-duracion="5000"`; los avisos se apilan arriba en el celular y se quitan a los 5 segundos, con `aria-live="polite"` y sin tomar el foco (FR-025, FR-055). Incluirlo en `components/layouts/app.blade.php` y en `components/layouts/publico.blade.php`.
-- [ ] T054 [US3] Crear `routes/desarrollo.php` (cargado en `bootstrap/app.php` solo si `app()->environment('local')`), `app/Http/Controllers/Desarrollo/ComponentesController.php` y `resources/views/desarrollo/componentes.blade.php`, con todas las variantes de cada componente, incluidos avisos de los cuatro tipos que se disparan con botones y confirmaciones normal y destructiva (FR-030).
-- [ ] T055 [US3] Escribir `docs/manual-tecnico/interfaz.md`: la paleta con sus contrastes, las desviaciones justificadas de los diseños (contraste y pantallas sin diseño), cómo usar cada componente (con enlace a `contracts/componentes.md`) y cómo dejar un aviso breve desde el servidor.
+- [X] T053 [US3] Crear `resources/views/components/avisos-breves.blade.php` con Alpine: pinta el flash `aviso` (tipo según `TipoAviso`) y la lista opcional `avisos`, y escucha el evento `aviso`; cada aviso lleva `role="status"` y `data-duracion="5000"`; los avisos se apilan arriba en el celular y se quitan a los 5 segundos, con `aria-live="polite"` y sin tomar el foco (FR-025, FR-055). Incluirlo en `components/layouts/app.blade.php` y en `components/layouts/publico.blade.php`.
+- [X] T054 [US3] Crear `routes/desarrollo.php` (cargado en `bootstrap/app.php` solo si `app()->environment('local')`), `app/Http/Controllers/Desarrollo/ComponentesController.php` y `resources/views/desarrollo/componentes.blade.php`, con todas las variantes de cada componente, incluidos avisos de los cuatro tipos que se disparan con botones y confirmaciones normal y destructiva (FR-030).
+- [X] T055 [US3] Escribir `docs/manual-tecnico/interfaz.md`: la paleta con sus contrastes, las desviaciones justificadas de los diseños (contraste y pantallas sin diseño), cómo usar cada componente (con enlace a `contracts/componentes.md`) y cómo dejar un aviso breve desde el servidor.
 - [ ] T056 [US3] Ejecutar el escenario 6 de `quickstart.md`: comparar con `admin/14_Avisos-y-confirmaciones.png` y `admin/M14_Avisos-y-confirmaciones.png`, y revisar el contraste y las áreas táctiles. Seguir la lista de "Verificación manual de comportamientos con JavaScript" de `quickstart.md` y anotar el resultado de cada paso (SC-004, SC-010).
 
 **Punto de control**: componentes completos y verificados.

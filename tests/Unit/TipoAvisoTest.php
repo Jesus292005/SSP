@@ -8,14 +8,13 @@ it('tiene exactamente cuatro tipos de aviso con sus valores', function () {
         ->toBe(['exito', 'error', 'advertencia', 'informativo']);
 });
 
-it('da el ícono y las clases de color de cada tipo', function (TipoAviso $tipo, string $icono, string $color) {
+it('da el ícono, las clases del círculo y el borde de cada tipo', function (TipoAviso $tipo, string $icono, string $color, string $borde) {
     expect($tipo->icono())->toBe($icono)
-        ->and($tipo->clases())->toContain("border-{$color}")
-        ->toContain("bg-{$color}-suave")
-        ->toContain("text-{$color}-oscuro");
+        ->and($tipo->clases())->toBe("bg-{$color}-suave text-{$color}-oscuro")
+        ->and($tipo->borde())->toBe($borde);
 })->with([
-    'éxito' => [TipoAviso::Exito, 'palomita', 'exito'],
-    'error' => [TipoAviso::Error, 'cerrar', 'error'],
-    'advertencia' => [TipoAviso::Advertencia, 'alerta', 'advertencia'],
-    'informativo' => [TipoAviso::Informativo, 'info', 'informativo'],
+    'éxito' => [TipoAviso::Exito, 'palomita', 'exito', 'border-borde'],
+    'error' => [TipoAviso::Error, 'cerrar', 'error', 'border-error-suave'],
+    'advertencia' => [TipoAviso::Advertencia, 'alerta', 'advertencia', 'border-advertencia'],
+    'informativo' => [TipoAviso::Informativo, 'info', 'informativo', 'border-borde'],
 ]);

@@ -1,0 +1,69 @@
+<?php
+
+namespace App\View\Components;
+
+use Closure;
+use Illuminate\Contracts\View\View;
+use Illuminate\Support\Str;
+use Illuminate\Support\ViewErrorBag;
+use Illuminate\View\Component;
+
+/**
+ * Campo de formulario con su etiqueta, ayuda y error (FR-023, FR-057).
+ *
+ * Conserva el valor anterior con old() y conecta el error al campo con aria-invalid y
+ * aria-describedby, para que los lectores de pantalla lo anuncien.
+ */
+class Campo extends Component
+{
+    public string $id;
+
+    public ?string $error;
+
+    public ?string $valorActual;
+
+    public function __construct(
+        public string $nombre,
+        public string $etiqueta,
+        public string $tipo = 'text',
+        public ?string $valor = null,
+        public ?string $ayuda = null,
+        public bool $requerido = false,
+    ) {
+        // "datos[nombre]" se valida y se recupera con old() como "datos.nombre".
+        $clave = str_replace(['[', ']'], ['.', ''], $nombre);
+
+        $this->id = 'campo-'.Str::slug(str_replace('.', '-', $clave));
+        $this->error = $this->primerError($clave);
+        $this->valorActual = $tipo === 'password' ? null : old($clave, $valor);
+    }
+
+    public function render(): View|Closure|string
+    {
+        return view('components.campo');
+    }
+
+    /**
+     * Ids de los textos que describen el campo (ayuda y error), para aria-describedby.
+     */
+    public function describidoPor(): ?string
+    {
+        $ids = array_filter([
+            $this->ayuda !== null ? "{$this->id}-ayuda" : null,
+            $this->error !== null ? "{$this->id}-error" : null,
+        ]);
+
+        return $ids === [] ? null : implode(' ', $ids);
+    }
+
+    private function primerError(string $clave): ?string
+    {
+        $errores = view()->shared('errors');
+
+        if (! $errores instanceof ViewErrorBag) {
+            return null;
+        }
+
+        return $errores->first($clave) ?: null;
+    }
+}

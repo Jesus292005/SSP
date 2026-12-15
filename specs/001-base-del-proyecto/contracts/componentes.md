@@ -7,7 +7,7 @@ Viven en `resources/views/components/`. Los que tienen lógica de presentación 
 | Componente | Props | Uso |
 |---|---|---|
 | `<x-layouts.app>` | `titulo` (string) | Pantallas con sesión: menú lateral (fijo en escritorio, deslizable en el celular), encabezado móvil, contenedor de avisos breves y aviso "Modo demo". Contenido en `$slot`. |
-| `<x-layouts.publico>` | `titulo` (string) | Sin sesión, páginas de error 419 y 500, y entrada provisional: logotipos, nombre del programa y contenido centrado. Incluye el aviso "Modo demo" y los avisos breves. |
+| `<x-layouts.publico>` | `titulo` (string), `ancho` (`normal` o `amplio`; por defecto `normal`) | Sin sesión, páginas de error 419 y 500, y entrada provisional: logotipos, nombre del programa y contenido centrado. Incluye el aviso "Modo demo" y los avisos breves. |
 
 ## Navegación
 
