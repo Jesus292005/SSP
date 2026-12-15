@@ -295,9 +295,12 @@ description: "Lista de tareas de la funcionalidad 001 · Base del proyecto"
 
 ## Fase 10: Cierre y verificaciones transversales
 
-- [ ] T082 Ejecutar `sail pest`, `sail pint --test` y `sail php vendor/bin/phpstan analyse` y corregir todo lo que falle (SC-003).
+- [X] T082 Ejecutar `sail pest`, `sail pint --test` y `sail php vendor/bin/phpstan analyse` y corregir todo lo que falle (SC-003).
 - [ ] T083 Ejecutar todos los escenarios de `quickstart.md`, incluido el 15 (`git diff main -- CLAUDE.md .claude .specify specs docs`: solo cambios esperados).
-- [ ] T084 Revisar la seguridad: ningún `{!! !!}` con datos de usuario (`grep -rn '{!!' resources/views`), `.env` y `docker/certs/` fuera de git (`git status --ignored`), y `APP_DEBUG` solo en local.
+  - [X] Automáticos o desde la terminal (2026-12-14): 3 (125 pruebas, Pint y Larastan), 7, 8 sin navegador, 10 (staff recibe 403 con su menú y enlace a `/staff`), 11 (`sesion.iniciada` y `sesion.cerrada` con `origen: modo_demo` y rol `staff`), 12 (404 con menú solo con sesión), 13, 14 y 15 (`.claude` y `.specify` sin cambios contra `main`; en `CLAUDE.md` solo la tabla; en `specs` y `docs`, solo los manuales y los ajustes anotados).
+  - [ ] Con navegador o dispositivo, pendientes para el equipo: 4 (error de formato a propósito en un PR), 6 (componentes y accesibilidad), 8 (comparación visual y cronómetro de SC-005), 9 (celulares reales) y J1 a J9 (T056).
+- [X] T084 Revisar la seguridad: ningún `{!! !!}` con datos de usuario (`grep -rn '{!!' resources/views`), `.env` y `docker/certs/` fuera de git (`git status --ignored`), y `APP_DEBUG` solo en local.
+  - Resultado (2026-12-14): ningún `{!!` ni `x-html` en `resources/views`; `.env` y `docker/certs/` ignorados y fuera de git; `APP_DEBUG=true` solo en `.env.example` (local). El selector del demo envía `user_id` por POST con CSRF, nunca en la URL.
 - [ ] T085 Medir SC-001: Rafael, el otro desarrollador, que no participó en la configuración, sigue solo `docs/manual-tecnico/instalacion.md` en su máquina hasta abrir `https://localhost` y ejecutar las tres verificaciones. Anota el tiempo total (debe ser menos de 60 minutos) y cada paso confuso o faltante; el manual se corrige con sus notas y el tiempo se anota en `docs/manual-tecnico/instalacion.md`.
 - [ ] T086 Actualizar la rama con `main`, volver a correr las tres verificaciones y abrir el pull request hacia `main` (con commits a mano, en formato `tipo: descripción`).
 
