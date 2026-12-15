@@ -234,21 +234,21 @@ description: "Lista de tareas de la funcionalidad 001 · Base del proyecto"
 
 ### Pruebas de la historia 5
 
-- [ ] T070 [P] [US5] Escribir `tests/Feature/Auditoria/RegistrarEnAuditoriaTest.php`:
+- [X] T070 [P] [US5] Escribir `tests/Feature/Auditoria/RegistrarEnAuditoriaTest.php`:
   - guarda usuario, rol efectivo, acción, entidad e identificador, campos, IP y fecha (FR-031);
   - sin usuario guarda `user_id` y `rol_efectivo` nulos;
   - un modelo de prueba con un cast `encrypted` (en `tests/Fixtures/ModeloConCifrado.php`, con una tabla creada en la prueba) guarda solo el nombre del campo cifrado (FR-034);
   - `update` y `delete` sobre un registro lanzan `RegistroAuditoriaInmutable` (FR-035);
   - una acción con un formato inválido lanza `InvalidArgumentException`.
-- [ ] T071 [P] [US5] Escribir `tests/Feature/Auditoria/AtomicidadTest.php`:
+- [X] T071 [P] [US5] Escribir `tests/Feature/Auditoria/AtomicidadTest.php`:
   - forzar una falla al guardar el registro (con un listener `RegistroAuditoria::creating` que lanza una excepción);
   - una operación de prueba dentro de `DB::transaction` que modifica un `User` y audita: se revierte el cambio al `User` y se lanza `AuditoriaNoRegistrada`;
   - con una ruta de prueba registrada en el test, la respuesta es `back()` con el aviso de error genérico de `contracts/rutas.md`, sin detalles (FR-032).
 
 ### Implementación de la historia 5
 
-- [ ] T072 [US5] Escribir `docs/manual-tecnico/auditoria.md`: cómo llamar a `RegistrarEnAuditoria` dentro de la misma transacción (con un ejemplo), el formato de las acciones, el manejo de los campos cifrados, el rol efectivo y la extensión de la 003, y el catálogo de acciones con `sesion.iniciada` y `sesion.cerrada`, que reemplazará la 002 (FR-036).
-- [ ] T073 [US5] Revisar que ninguna parte de `app/` escribe datos personales en `storage/logs` (buscar `Log::` y `logger(`) y que `AuditoriaNoRegistrada` no expone detalles (FR-048).
+- [X] T072 [US5] Escribir `docs/manual-tecnico/auditoria.md`: cómo llamar a `RegistrarEnAuditoria` dentro de la misma transacción (con un ejemplo), el formato de las acciones, el manejo de los campos cifrados, el rol efectivo y la extensión de la 003, y el catálogo de acciones con `sesion.iniciada` y `sesion.cerrada`, que reemplazará la 002 (FR-036).
+- [X] T073 [US5] Revisar que ninguna parte de `app/` escribe datos personales en `storage/logs` (buscar `Log::` y `logger(`) y que `AuditoriaNoRegistrada` no expone detalles (FR-048).
 
 **Punto de control**: la auditoría queda probada y documentada para las demás funcionalidades.
 
