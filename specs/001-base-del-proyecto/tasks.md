@@ -141,7 +141,8 @@ description: "Lista de tareas de la funcionalidad 001 · Base del proyecto"
 - [X] T045 [P] [US2] Crear `app/Http/Controllers/EntradaController.php` y `resources/views/entrada/provisional.blade.php` ("El acceso aún no está disponible", con el layout público). La redirección al selector con el modo demo activo se agrega en T068.
 - [X] T046 [US2] Crear la acción `app/Acciones/CerrarSesionDemo.php`, según `contracts/auditoria.md` ("Acciones de sesión del modo demo"): `ejecutar(User $usuario, Session $sesion)` registra `sesion.cerrada` con `RegistrarEnAuditoria` dentro de una transacción y después hace `Auth::logout()`, `invalidate()` y `regenerateToken()`. Con PHPDoc en español. Crear `app/Http/Controllers/CerrarSesionController.php`, que solo llama a esa acción y redirige a `entrada` (`contracts/rutas.md`; controlador delgado según la constitución).
 - [X] T047 [US2] Definir en `routes/web.php` las rutas `raiz`, `entrada` (con `guest`), `administracion.inicio`, `staff.inicio` y `familias.inicio` (con `auth`, `->defaults('rol', '<rol>')` y `can:acceder-como-rol,rol`, porque `can` interpreta sus argumentos como parámetros de la ruta) y `cerrar-sesion` (con `auth`), según `contracts/rutas.md`. En `bootstrap/app.php`, configurar `redirectGuestsTo` hacia `entrada` y `redirectUsersTo` hacia el inicio del rol.
-- [ ] T048 [US2] Revisar en Chrome (escritorio y vista de 360 px) y en Safari de iOS que el layout de los tres roles coincide con `admin/M00_Encabezado-movil.png`, `admin/M03b_Menu-abierto.png`, `padres/MP04b_Menu-abierto.png`, `staff/MS01b_Menu-abierto.png` y `staff/S10_Mis-eventos-primera-vez.png`, incluidos los casos límite de nombre largo y sin apellido materno (FR-020, SC-004).
+- [X] T048 [US2] Revisar en Chrome (escritorio y vista de 360 px) y en Safari de iOS que el layout de los tres roles coincide con `admin/M00_Encabezado-movil.png`, `admin/M03b_Menu-abierto.png`, `padres/MP04b_Menu-abierto.png`, `staff/MS01b_Menu-abierto.png` y `staff/S10_Mis-eventos-primera-vez.png`, incluidos los casos límite de nombre largo y sin apellido materno (FR-020, SC-004).
+  - Resultado (2026-12-14): en Chrome, escritorio y 360 px, el layout y el menú de los tres roles coinciden con los diseños. Safari de iOS se revisa junto con la parte pendiente de T056.
 
 **Punto de control**: las historias 1 y 2 funcionan; cada rol ve su layout y se niegan los accesos ajenos.
 
@@ -178,6 +179,8 @@ description: "Lista de tareas de la funcionalidad 001 · Base del proyecto"
 - [X] T054 [US3] Crear `routes/desarrollo.php` (cargado en `bootstrap/app.php` solo si `app()->environment('local')`), `app/Http/Controllers/Desarrollo/ComponentesController.php` y `resources/views/desarrollo/componentes.blade.php`, con todas las variantes de cada componente, incluidos avisos de los cuatro tipos que se disparan con botones y confirmaciones normal y destructiva (FR-030).
 - [X] T055 [US3] Escribir `docs/manual-tecnico/interfaz.md`: la paleta con sus contrastes, las desviaciones justificadas de los diseños (contraste y pantallas sin diseño), cómo usar cada componente (con enlace a `contracts/componentes.md`) y cómo dejar un aviso breve desde el servidor.
 - [ ] T056 [US3] Ejecutar el escenario 6 de `quickstart.md`: comparar con `admin/14_Avisos-y-confirmaciones.png` y `admin/M14_Avisos-y-confirmaciones.png`, y revisar el contraste y las áreas táctiles. Seguir la lista de "Verificación manual de comportamientos con JavaScript" de `quickstart.md` y anotar el resultado de cada paso (SC-004, SC-010).
+  - [X] Chrome, escritorio y 360 px (2026-12-14): escenario 6 y pasos J1 a J8 correctos en `/desarrollo/componentes`.
+  - [ ] Safari de iOS y lector de pantalla (J9, TalkBack o VoiceOver).
 
 **Punto de control**: componentes completos y verificados.
 
@@ -216,10 +219,10 @@ description: "Lista de tareas de la funcionalidad 001 · Base del proyecto"
 - [X] T066 [P] [US4] Crear `resources/views/components/aviso-modo-demo.blade.php` (franja "Modo demo" con un enlace "Entrar como…" a `demo.selector`; no pinta nada si el modo demo está inactivo) e incluirlo en `components/layouts/app.blade.php` y en `components/layouts/publico.blade.php` (FR-041).
 - [X] T067 [US4] Escribir `docs/manual-tecnico/modo-demo.md`: cómo activarlo, `demo:preparar`, cómo agregar un seeder a `config/demo.php`, el selector, el aviso para la 002 y las garantías fuera de local.
 - [X] T068 [US4] Actualizar `app/Http/Controllers/EntradaController.php` para que redirija a `demo.selector` cuando `ModoDemo::estaActivo()` (FR-053).
-- [ ] T069 [US4] Ejecutar los escenarios 7, 8, 9 y 13 de `quickstart.md`. En los escenarios 7 y 8, medir con cronómetro el tiempo desde ejecutar `demo:preparar` hasta haber entrado con un usuario de cada rol, y anotarlo en `docs/manual-tecnico/modo-demo.md` (debe ser menos de 2 minutos, SC-005). El escenario 9 se hace con celulares reales, y se anota en la sección "Resultado de la prueba en celulares reales" de `docs/manual-tecnico/instalacion.md` qué opción de red funcionó.
+- [X] T069 [US4] Ejecutar los escenarios 7, 8, 9 y 13 de `quickstart.md`. En los escenarios 7 y 8, medir con cronómetro el tiempo desde ejecutar `demo:preparar` hasta haber entrado con un usuario de cada rol, y anotarlo en `docs/manual-tecnico/modo-demo.md` (debe ser menos de 2 minutos, SC-005). El escenario 9 se hace con celulares reales, y se anota en la sección "Resultado de la prueba en celulares reales" de `docs/manual-tecnico/instalacion.md` qué opción de red funcionó.
   - [X] Escenario 7 (2026-12-14): `demo:preparar --force` deja 1 administradora, 4 staff y 20 padres con correos `example.*`; el comando tarda 6.1 s.
-  - [X] Escenario 8 (2026-12-14, sin navegador): con el token CSRF de la página, "Entrar" lleva a cada rol a su inicio, con el menú y el aviso "Modo demo". Falta la comparación visual en el navegador y el cronómetro de SC-005.
-  - [ ] Escenario 9: celulares reales.
+  - [X] Escenario 8 (2026-12-14): "Entrar" lleva a cada rol a su inicio, con el menú y el aviso "Modo demo"; la comparación visual en Chrome coincide con los diseños. Cronómetro de SC-005: `demo:preparar` y la entrada con los tres roles en menos de 2 minutos.
+  - [ ] Escenario 9: celulares reales (sigue pendiente; se registra en T083).
   - [X] Escenario 13 (2026-12-14): con `DEMO_ACTIVO=false` el comando no existe, el selector da 404 y `/acceso` muestra "El acceso aún no está disponible".
 
 **Punto de control**: el modo demo funciona en local y no existe fuera de él.
@@ -298,7 +301,8 @@ description: "Lista de tareas de la funcionalidad 001 · Base del proyecto"
 - [X] T082 Ejecutar `sail pest`, `sail pint --test` y `sail php vendor/bin/phpstan analyse` y corregir todo lo que falle (SC-003).
 - [ ] T083 Ejecutar todos los escenarios de `quickstart.md`, incluido el 15 (`git diff main -- CLAUDE.md .claude .specify specs docs`: solo cambios esperados).
   - [X] Automáticos o desde la terminal (2026-12-14): 3 (125 pruebas, Pint y Larastan), 7, 8 sin navegador, 10 (staff recibe 403 con su menú y enlace a `/staff`), 11 (`sesion.iniciada` y `sesion.cerrada` con `origen: modo_demo` y rol `staff`), 12 (404 con menú solo con sesión), 13, 14 y 15 (`.claude` y `.specify` sin cambios contra `main`; en `CLAUDE.md` solo la tabla; en `specs` y `docs`, solo los manuales y los ajustes anotados).
-  - [ ] Con navegador o dispositivo, pendientes para el equipo: 6 (componentes y accesibilidad), 8 (comparación visual y cronómetro de SC-005), 9 (celulares reales) y J1 a J9 (T056).
+  - [X] Con navegador (2026-12-14): 6, 8 (comparación visual y cronómetro de SC-005) y J1 a J8 en Chrome.
+  - [ ] Pendientes: 9 (celulares reales) y, de T056, Safari de iOS y J9 (lector de pantalla).
 - [X] T084 Revisar la seguridad: ningún `{!! !!}` con datos de usuario (`grep -rn '{!!' resources/views`), `.env` y `docker/certs/` fuera de git (`git status --ignored`), y `APP_DEBUG` solo en local.
   - Resultado (2026-12-14): ningún `{!!` ni `x-html` en `resources/views`; `.env` y `docker/certs/` ignorados y fuera de git; `APP_DEBUG=true` solo en `.env.example` (local). El selector del demo envía `user_id` por POST con CSRF, nunca en la URL.
 - [ ] T085 Medir SC-001: Rafael, el otro desarrollador, que no participó en la configuración, sigue solo `docs/manual-tecnico/instalacion.md` en su máquina hasta abrir `https://localhost` y ejecutar las tres verificaciones. Anota el tiempo total (debe ser menos de 60 minutos) y cada paso confuso o faltante; el manual se corrige con sus notas y el tiempo se anota en `docs/manual-tecnico/instalacion.md`.

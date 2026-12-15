@@ -61,13 +61,13 @@ Corre en cada pull request y en cada push a `main`:
 2. Instala PHP 8.5 con `shivammathur/setup-php`.
 3. `composer install`, `npm ci` y `npm run build`.
 4. Copia `.env.example` a `.env` y genera la clave.
-5. Ejecuta Pest, Pint (`--test`) y Larastan.
+5. Ejecuta Pest, Pint (`--test`) y Larastan. Los tres corren aunque falle alguno de los anteriores, para ver todos los errores en una sola ejecución; el job falla si cualquiera falló.
 
 Un pull request no se integra si alguno de los tres pasos falla.
 
 ## Si falla un pull request
 
-1. En GitHub, abre la pestaña **Checks** del pull request, entra al flujo **Calidad** y busca el paso en rojo.
+1. En GitHub, abre la pestaña **Checks** del pull request, entra al flujo **Calidad** y busca los pasos en rojo (puede haber más de uno).
 2. Reprodúcelo en local con el mismo comando (tabla de arriba).
 3. Casos frecuentes:
    - **Pint**: ejecuta `./vendor/bin/sail pint`, revisa el cambio y haz commit.
