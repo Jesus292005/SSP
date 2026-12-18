@@ -24,11 +24,11 @@ Todo va dentro del grupo `Route::middleware(['auth', 'cache.headers:private;no_s
 | POST | `/administracion/staff` | `administracion.staff.invitar` | igual y `can:invitar,App\Models\User` | `StaffController@invitar` (`InvitarStaffRequest`, bolsa de errores `invitar` → `InvitarStaff`) | `redirect()->route('administracion.staff')` con un aviso de éxito. Error de validación: regresa con la ventana abierta. |
 | GET | `/administracion/staff/{cuenta}/editar` | `administracion.staff.editar` | `can:editar,cuenta` | `StaffController@editar` | Vista `administracion/staff/editar`, con el correo editable solo si la invitación no se aceptó y "Enviar correo para restablecer la contraseña" si la cuenta está activa. |
 | PUT | `/administracion/staff/{cuenta}` | `administracion.staff.actualizar` | `can:editar,cuenta` | `StaffController@actualizar` (`EditarCuentaDeStaffRequest` → `EditarCuentaDeStaff`) | A `administracion.staff` con un aviso de éxito. Si cambió el correo de una invitación: aviso "Enviamos la invitación al correo nuevo". El correo de una cuenta activa o desactivada se ignora (FR-014a). |
-| POST | `/administracion/staff/{cuenta}/reenviar-invitacion` | `administracion.staff.reenviar-invitacion` | `can:reenviarInvitacion,cuenta` | `StaffController@reenviarInvitacion` → `ReenviarInvitacion` | `back()` con un aviso de éxito. |
+| POST | `/administracion/staff/{cuenta}/reenviar-invitacion` | `administracion.staff.reenviar-invitacion` | `can:reenviarInvitacion,cuenta` y `throttle:envios-de-la-administradora` | `StaffController@reenviarInvitacion` → `ReenviarInvitacion` | `back()` con un aviso de éxito. Al superar el límite: `back()` con el aviso de advertencia de la 002, sin enviar nada. |
 | DELETE | `/administracion/staff/{cuenta}/invitacion` | `administracion.staff.cancelar-invitacion` | `can:cancelarInvitacion,cuenta` | `StaffController@cancelarInvitacion` → `CancelarInvitacion` | A `administracion.staff` con un aviso de éxito. |
 | PUT | `/administracion/staff/{cuenta}/desactivar` | `administracion.staff.desactivar` | `can:desactivar,cuenta` | `StaffController@desactivar` → `DesactivarCuentaDeStaff` | `back()` con un aviso de éxito. |
 | PUT | `/administracion/staff/{cuenta}/reactivar` | `administracion.staff.reactivar` | `can:reactivar,cuenta` | `StaffController@reactivar` → `ReactivarCuentaDeStaff` | `back()` con un aviso de éxito. |
-| POST | `/administracion/staff/{cuenta}/restablecer-contrasena` | `administracion.staff.restablecer-contrasena` | `can:enviarRestablecimiento,cuenta` | `StaffController@enviarRestablecimiento` → `EnviarRestablecimientoDeContrasena` | `back()` con un aviso de éxito. |
+| POST | `/administracion/staff/{cuenta}/restablecer-contrasena` | `administracion.staff.restablecer-contrasena` | `can:enviarRestablecimiento,cuenta` y `throttle:envios-de-la-administradora` | `StaffController@enviarRestablecimiento` → `EnviarRestablecimientoDeContrasena` | `back()` con un aviso de éxito. Al superar el límite: `back()` con el aviso de advertencia de la 002, sin enviar nada. |
 | GET | `/administracion/staff/{cuenta}/permisos-de-administradora` | `administracion.staff.suplencias.crear` | `can:darPermisosDeAdministradora,cuenta` | `Administracion\SuplenciaController@crear` | Vista `administracion/staff/dar-permisos`, con los campos de inicio y fin (`datetime-local`). |
 | POST | `/administracion/staff/{cuenta}/permisos-de-administradora` | `administracion.staff.suplencias.guardar` | igual | `SuplenciaController@guardar` (`DarPermisosDeAdministradoraRequest` → `DarPermisosDeAdministradora`) | A `administracion.staff` con un aviso de éxito. Error o cruce de periodos: regresa con el error junto al campo. |
 | DELETE | `/administracion/suplencias/{suplencia}` | `administracion.suplencias.quitar` | `can:quitar,suplencia` | `SuplenciaController@quitar` → `QuitarSuplencia` | `back()` con un aviso de éxito. |
@@ -39,7 +39,11 @@ Todas las rutas de `/administracion/...` llevan además `->defaults('rol', 'admi
 
 ## Falla de un correo
 
-Si falla el envío del correo 2, 3 o 10 en una ruta `administracion.staff.*` o `administracion.suplencias.*`, el `render` de `TransportExceptionInterface` en `bootstrap/app.php` responde `back()->withInput()` con el aviso de error "No pudimos enviar el correo. No se guardó ningún cambio; inténtalo de nuevo." La acción ya revirtió todo (research §6).
+Si falla el envío del correo 2, 3 o 10 en una ruta `administracion.staff.*` o `administracion.suplencias.*`, el `render` de `TransportExceptionInterface` en `bootstrap/app.php` responde `back()->withInput()` con el aviso de error "No pudimos enviar el correo. No se guardó ningún cambio; inténtalo de nuevo." La acción ya revirtió todo (research §6). En `administracion.staff.invitar` agrega el valor *flash* `abrir_invitar`, y la ventana "Invitar staff" se vuelve a abrir con lo escrito.
+
+## Límite de envíos de la administradora
+
+`administracion.staff.reenviar-invitacion` y `administracion.staff.restablecer-contrasena` comparten el limitador `envios-de-la-administradora`: 30 envíos por hora por administradora, con el aviso de advertencia de la 002 (S-04 cambiado el 2026-12-18; research §4). Cambiar el correo de una invitación en "Editar" no cuenta.
 
 ## Menú (`config/menu.php`)
 

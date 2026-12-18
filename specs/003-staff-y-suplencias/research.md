@@ -68,11 +68,12 @@ Los valores de `roles` de `config/menu.php` pasan a ser los de `RolEfectivo`. La
 
 - `User::sendPasswordResetNotification()` se sobrescribe: no envía nada si la cuenta es staff y su estado no es `activa` (S-08). Fortify sigue respondiendo lo mismo de siempre (`RespuestaEnlaceDeRecuperacion`). El *broker* crea el token, pero nadie lo recibe.
 - Al desactivar, se borran los tokens de `password_reset_tokens` de esa cuenta, para que un enlace enviado antes no sirva después.
-- El correo de restablecer contraseña que envía la administradora (FR-015) usa `Password::broker()->createToken($cuenta)` y `$cuenta->sendPasswordResetNotification($token)`. Así se salta el límite de 60 s del *broker* (`auth.passwords.users.throttle`), como acordó S-04, y se usa el mismo correo 2 y el mismo enlace con el correo cifrado de la 002.
+- El correo de restablecer contraseña que envía la administradora (FR-015) usa `Password::broker()->createToken($cuenta)` y `$cuenta->sendPasswordResetNotification($token)`. Así no aplica el límite de 60 s del *broker* (`auth.passwords.users.throttle`), que impediría dos envíos seguidos, y se usa el mismo correo 2 y el mismo enlace con el correo cifrado de la 002.
+- **Límite de envíos de la administradora** (constitución, "Cuentas y contraseñas"; S-04 cambiado el 2026-12-18): limitador con nombre `envios-de-la-administradora` en `AppServiceProvider`, igual que los de la 002: `Limit::perHour(30)->by('envios-de-la-administradora|'.$request->user()?->getAuthIdentifier())->response($avisoDeEspera)`. Se aplica con `throttle:envios-de-la-administradora` a `administracion.staff.reenviar-invitacion` y `administracion.staff.restablecer-contrasena`, así que las dos rutas comparten el contador. Cambiar el correo de una invitación en "Editar" no cuenta: no es un reenvío y exige un correo nuevo y único cada vez.
 
 **Alternativas descartadas**:
 - Un `UserProvider` propio que no encuentre esas cuentas: cambiaría también el inicio de sesión y la configuración de `auth`.
-- `sendResetLink()` desde la acción de la administradora: aplica el límite de 60 s, que contradice S-04.
+- `sendResetLink()` desde la acción de la administradora: aplica el límite de 60 s del *broker*, que impide enviar dos correos seguidos. El límite de la administradora lo da su propio limitador.
 
 ## §5. Enlace de invitación
 
@@ -80,10 +81,13 @@ Los valores de `roles` de `config/menu.php` pasan a ser los de `RolEfectivo`. La
 
 - El token es `Str::random(64)`. En `invitaciones_staff.token_hash` se guarda solo `hash('sha256', $token)` (único).
 - El enlace es `URL::temporarySignedRoute('staff.activar', expira_en, ['token' => $token])`: va **firmado y vence**, como exige la constitución, y no lleva datos personales.
-- `ActivarController` revisa en orden la firma (incluido el vencimiento), la invitación por su huella, que `usada_en` sea nulo, que `expira_en` no haya pasado y que la cuenta siga en `invitacion_enviada`. Cualquier falla muestra la vista `staff/enlace-no-valido` (diseño `S09`) con código 200, **sin** usar el middleware `signed`, que respondería 403.
+- `ActivarCuentaController` revisa en orden la firma (incluido el vencimiento), la invitación por su huella, que `usada_en` sea nulo, que `expira_en` no haya pasado y que la cuenta siga en `invitacion_enviada`. Cualquier falla muestra la vista `staff/enlace-no-valido` (diseño `S09`) con código 200, **sin** usar el middleware `signed`, que respondería 403.
 - **Un solo enlace válido por cuenta**: al reenviar o al cambiar el correo se borran las invitaciones sin usar de esa cuenta antes de crear la nueva (S-03). La fecha "Enviada el…" de la lista es el `created_at` de la invitación vigente.
-- **Cancelar** elimina la cuenta, y sus invitaciones se borran en cascada (FK `cascadeOnDelete`).
-- **Concurrencia**: activar bloquea la fila de la invitación (`lockForUpdate`) dentro de la transacción y vuelve a revisar `usada_en`. Cancelar y editar bloquean la fila de la cuenta. Si una cancelación gana, la activación ya no encuentra la invitación y muestra "Este enlace ya no es válido".
+- **Cancelar** elimina la cuenta, y sus invitaciones se borran en cascada (FK `cascadeOnDelete`). También borra las filas de `password_reset_tokens` de su correo: el *broker* pudo crear una si alguien usó "¿Olvidaste tu contraseña?" con ese correo, aunque no la envíe (§4).
+- **Concurrencia**: todas las acciones bloquean las filas en el mismo orden, primero la cuenta y después sus invitaciones, para que MySQL no detecte un bloqueo mutuo (error 1213) y responda con un error 500.
+  - Activar busca la invitación por su huella sin bloquear, bloquea la cuenta (`lockForUpdate`), después bloquea la invitación y vuelve a revisar `usada_en`, `expira_en` y el estado de la cuenta.
+  - Cancelar, reenviar y editar bloquean la cuenta antes de borrar o crear invitaciones, y vuelven a revisar el estado.
+  - Si gana una cancelación, la activación ya no encuentra la cuenta ni la invitación y muestra "Este enlace ya no es válido". Si gana la activación, la cancelación encuentra la cuenta activa y se rechaza con 403.
 - **Con sesión iniciada** (S-16): las rutas de activación no usan `guest`, porque `guest` redirigiría sin aviso. El controlador redirige a `$usuario->rutaInicio()` con un aviso informativo y no toca la invitación.
 - **Límite**: `throttle:10,1` por IP en GET y POST, para frenar intentos de adivinar tokens. Se responde con el aviso de advertencia de la 002.
 
@@ -97,7 +101,7 @@ Los valores de `roles` de `config/menu.php` pasan a ser los de `RolEfectivo`. La
 
 - Dos *Mailables*: `App\Mail\InvitacionDeStaff` (correo 3, "Te invitaron como staff del programa") y `App\Mail\NombramientoDeSuplente` (correo 10, "Tienes permisos de administradora"). Usan `correos.layout` y `correos.boton` de la 002 y se envían de forma síncrona (sin *workers*).
 - **El envío va dentro de la transacción**, al final de la acción. Si el servidor de correo falla, se revierte todo (cuenta, invitación, suplencia o token y su auditoría), y el estado queda igual que antes, listo para reintentar (FR-031).
-- `bootstrap/app.php` ya registra la falla con un texto fijo. Se agrega un `render` para las rutas `administracion.staff.*` y `administracion.suplencias.*`, que hace `back()->withInput()` con el aviso de error "No pudimos enviar el correo. No se guardó ningún cambio; inténtalo de nuevo."
+- `bootstrap/app.php` ya registra la falla con un texto fijo. Se agrega un `render` para las rutas `administracion.staff.*` y `administracion.suplencias.*`, que hace `back()->withInput()` con el aviso de error "No pudimos enviar el correo. No se guardó ningún cambio; inténtalo de nuevo." En `administracion.staff.invitar` agrega además el valor *flash* `abrir_invitar`, para que la ventana "Invitar staff" se vuelva a abrir con lo escrito.
 - Invitar **no** dispara el evento `Registered` (aviso de la 002): se crea la cuenta con `User::create()` y se envía el *Mailable* directamente. Una prueba confirma que no se envía `VerifyEmail`.
 
 **Por qué**: el riesgo contrario (que el correo salga y luego falle el `commit`) es muy poco probable, y su efecto es un enlace que lleva a "Este enlace ya no es válido". Sin el envío dentro de la transacción, el correo 10 no tendría forma de reenviarse.
