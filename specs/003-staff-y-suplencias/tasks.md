@@ -335,7 +335,7 @@ description: "Lista de tareas de la funcionalidad 003 · Staff y suplencias"
 
   Marcar como resueltos los avisos para la 003 y la fila de la zona horaria. Agregar los avisos para la 004, la 007 y de la 006 a la 016 del plan (punto de atención 7).
 - [X] T065 Revisar con `grep -rn` que ningún archivo de `app/`, `routes/` ni `resources/views/` usa `Log`, `logger()` ni `{!! !!}` con datos de usuario, ni pone un correo o un nombre en una URL, y que ninguna migración nueva usa `useCurrent()`. Ejecutar `sail pest`, `sail pint --test` y `sail php vendor/bin/phpstan analyse` completos, sin errores.
-- [ ] T066 Seguir la verificación a mano de `specs/003-staff-y-suplencias/quickstart.md`: historias 1 a 5, y la revisión visual y de JavaScript en 360 px y escritorio, Android y iPhone. Anotar el resultado en la descripción del pull request, junto con la lista de piezas de la 001 y la 002 que cambiaron (T013, T014, T017, T019, T051 y T060).
+- [ ] T066 Seguir la verificación a mano de `specs/003-staff-y-suplencias/quickstart.md`: historias 1 a 5, y la revisión visual y de JavaScript en 360 px y escritorio, Android y iPhone. Anotar el resultado en la descripción del pull request, junto con la lista de piezas de la 001 y la 002 que cambiaron (T013, T014, T017, T019, T051 y T060). *Resultado (2026-12-18): Chrome en escritorio y en 360 px, correcto (invitar, lista, reenviar y cancelar, editar, suplencias y revisión visual). Pendientes: Android, iPhone y los campos de fecha y hora en el celular.*
 
 ---
 
