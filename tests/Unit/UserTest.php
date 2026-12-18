@@ -40,3 +40,18 @@ it('devuelve como rol efectivo el valor de su rol', function (Rol $rol) {
 
     expect($usuario->rolEfectivo())->toBe($rol->value);
 })->with(Rol::cases());
+
+it('sabe si la cuenta tiene contraseña', function () {
+    expect(User::factory()->make()->tieneContrasena())->toBeTrue()
+        ->and(User::factory()->sinContrasena()->make()->tieneContrasena())->toBeFalse();
+});
+
+it('tiene los avisos activados por defecto aunque no se indiquen', function () {
+    $usuario = new User(['nombre' => 'Ana', 'apellido_paterno' => 'Ruiz', 'email' => 'ana@example.com']);
+
+    expect($usuario->recibe_avisos)->toBeTrue();
+});
+
+it('crea padres con un teléfono de 10 dígitos', function () {
+    expect(User::factory()->padre()->make()->telefono)->toMatch('/^\d{10}$/');
+});

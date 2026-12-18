@@ -2,6 +2,7 @@
 
 namespace App\Providers;
 
+use App\Enums\Rol;
 use App\Models\User;
 use Illuminate\Http\Middleware\TrustProxies;
 use Illuminate\Support\Facades\Gate;
@@ -33,6 +34,10 @@ class AppServiceProvider extends ServiceProvider
     private function definirGates(): void
     {
         Gate::define('acceder-como-rol', fn (User $usuario, string $rol): bool => $usuario->rol->value === $rol);
+
+        // Solo los padres verifican su correo (002, FR-018). Protege las rutas de verificación y
+        // "Corregir mi correo" (specs/002-acceso-y-cuentas/contracts/rutas.md).
+        Gate::define('verificar-correo-propio', fn (User $usuario): bool => $usuario->rol === Rol::Padre);
     }
 
     /**

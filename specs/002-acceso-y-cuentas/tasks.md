@@ -24,25 +24,25 @@ description: "Lista de tareas de la funcionalidad 002 · Acceso y cuentas"
 
 **Propósito**: instalar Fortify, confirmar sus firmas y dejar la configuración de sesión y autenticación (research §1, §2, §6 y §8).
 
-- [ ] T001 Verificar que estás en la rama `002-acceso-y-cuentas` con el árbol limpio. Ejecutar `sail up -d` y `sail composer install`, y comprobar que el servidor MCP de Boost responde (`sail artisan boost:mcp`).
-- [ ] T002 Instalar Fortify con `sail composer require laravel/fortify` y publicar su configuración y su proveedor con `sail artisan fortify:install --no-interaction`. Borrar lo que el instalador cree y la 002 no usa: `app/Actions/Fortify/*`, la migración de dos factores si existe y las vistas de ejemplo. Registrar `App\Providers\FortifyServiceProvider` en `bootstrap/providers.php`. **Nota**: los nombres de clases y métodos que se usan aquí y en el resto de las tareas vienen de research.md, escrito sin consultar la documentación (aviso al inicio de ese documento); T003 los confirma.
-- [ ] T003 Con `search-docs` de Boost (paquete `laravel/fortify`), confirmar estas firmas:
+- [X] T001 Verificar que estás en la rama `002-acceso-y-cuentas` con el árbol limpio. Ejecutar `sail up -d` y `sail composer install`, y comprobar que el servidor MCP de Boost responde (`sail artisan boost:mcp`).
+- [X] T002 Instalar Fortify con `sail composer require laravel/fortify` y publicar su configuración y su proveedor con `sail artisan fortify:install --no-interaction`. Borrar lo que el instalador cree y la 002 no usa: `app/Actions/Fortify/*`, la migración de dos factores si existe y las vistas de ejemplo. Registrar `App\Providers\FortifyServiceProvider` en `bootstrap/providers.php`. **Nota**: los nombres de clases y métodos que se usan aquí y en el resto de las tareas vienen de research.md, escrito sin consultar la documentación (aviso al inicio de ese documento); T003 los confirma.
+- [X] T003 Con `search-docs` de Boost (paquete `laravel/fortify`), confirmar estas firmas:
   - `Fortify::ignoreRoutes()`, `Fortify::authenticateUsing()`, `Fortify::loginView()`, `Fortify::requestPasswordResetLinkView()` y `Fortify::verifyEmailView()`;
   - los contratos `LoginResponse`, `SuccessfulPasswordResetLinkRequestResponse` y `FailedPasswordResetLinkRequestResponse`;
   - las claves `limiters` y `lowercase_usernames` de `config/fortify.php`;
   - el nombre de ruta `login.store`.
 
   Confirmar también las de Laravel: `ResetPassword::createUrlUsing()` y `toMailUsing()`, `VerifyEmail::toMailUsing()`, `Password::broker()->tokenExists()` y `cache.headers` con `no_store`. Si algo no coincide, detenerse y corregir `specs/002-acceso-y-cuentas/research.md` y los contratos antes de seguir (constitución, principio III).
-- [ ] T004 [P] Configurar `config/fortify.php`:
+- [X] T004 [P] Configurar `config/fortify.php`:
   - `guard` en `web`;
   - `lowercase_usernames` en `true`;
-  - `limiters.login` en `login`;
+  - `limiters.login` en `null` (research §7, verificado en T003);
   - `views` en `true`;
   - `features` solo con `Features::resetPasswords()` y `Features::emailVerification()`.
-- [ ] T005 [P] Ajustar `config/session.php`: `lifetime` de 60 por defecto, `secure` en `true` por defecto, `http_only` en `true` y `same_site` en `lax`. En `.env.example`, poner `SESSION_LIFETIME=60` y `SESSION_SECURE_COOKIE=true` con un comentario que cite la constitución ("Sesiones"). Actualizar el `.env` local.
-- [ ] T006 [P] Ajustar `config/auth.php`: `verification.expire` en 1440 (24 horas). Confirmar `passwords.users.expire` en 60 y `throttle` en 60 (research §4 y §7).
-- [ ] T007 [P] Crear `lang/es/auth.php` con `failed` ("El correo o la contraseña no son correctos.") y `throttle` ("Demasiados intentos. Intenta de nuevo en :seconds segundos."). Crear `lang/es/passwords.php` con los estados del broker, en español y con el texto que no revela si el correo existe.
-- [ ] T008 [P] Crear `lang/es/validation.php` solo con las reglas que usa la 002: `required`, `string`, `max`, `email`, `unique`, `digits`, `confirmed`, `min`, `boolean`, `current_password` y `required_if`. Agregar sus `attributes` en español: `nombre`, `apellido_paterno`, `apellido_materno`, `email` (correo electrónico), `telefono`, `password` (contraseña), `contrasena_actual` y `recibe_avisos` (research §13).
+- [X] T005 [P] Ajustar `config/session.php`: `lifetime` de 60 por defecto, `secure` en `true` por defecto, `http_only` en `true` y `same_site` en `lax`. En `.env.example`, poner `SESSION_LIFETIME=60` y `SESSION_SECURE_COOKIE=true` con un comentario que cite la constitución ("Sesiones"). Actualizar el `.env` local.
+- [X] T006 [P] Ajustar `config/auth.php`: `verification.expire` en 1440 (24 horas). Confirmar `passwords.users.expire` en 60 y `throttle` en 60 (research §4 y §7).
+- [X] T007 [P] Crear `lang/es/auth.php` con `failed` ("El correo o la contraseña no son correctos.") y `throttle` ("Demasiados intentos. Intenta de nuevo en :seconds segundos."). Crear `lang/es/passwords.php` con los estados del broker, en español y con el texto que no revela si el correo existe.
+- [X] T008 [P] Crear `lang/es/validation.php` solo con las reglas que usa la 002: `required`, `string`, `max`, `email`, `unique`, `digits`, `confirmed`, `min`, `boolean`, `current_password` y `required_if`. Agregar sus `attributes` en español: `nombre`, `apellido_paterno`, `apellido_materno`, `email` (correo electrónico), `telefono`, `password` (contraseña), `contrasena_actual` y `recibe_avisos` (research §13).
 
 **Punto de control**: Fortify instalado, firmas confirmadas y configuración lista.
 
@@ -54,21 +54,21 @@ description: "Lista de tareas de la funcionalidad 002 · Acceso y cuentas"
 
 **⚠️ Ninguna historia empieza antes de terminar esta fase.**
 
-- [ ] T009 Crear la migración `database/migrations/2026_12_17_000000_agregar_contacto_y_avisos_a_users_table.php` según data-model.md: agrega `User.telefono` y `User.recibe_avisos` y hace nula `User.password`. Su `down()` debe negarse con un mensaje claro si hay contraseñas nulas. No tocar la migración de la 001. Ejecutar `sail artisan migrate`.
-- [ ] T010 Actualizar `app/Models/User.php` según data-model.md, "Modelo `User`": implementar `MustVerifyEmail`, agregar `User.telefono` y `User.recibe_avisos` a `$fillable` y `casts()`, completar el PHPDoc (incluido `User.password` nulo) y agregar el método `tieneContrasena(): bool`.
-- [ ] T011 [P] Actualizar `database/factories/UserFactory.php`. En `definition()`, agregar `User.telefono` (10 dígitos que empiezan con `646`) y `User.recibe_avisos` (`true`). Agregar los estados `sinContrasena()` y `sinAvisos()`. Es una pieza de la 001: avisar en el pull request.
-- [ ] T012 [P] Ampliar `tests/Unit/UserTest.php` con `tieneContrasena()` (con y sin contraseña) y con el valor por defecto de `recibe_avisos` al crear sin indicarlo.
-- [ ] T013 [P] Ampliar `<x-campo>` en `app/View/Components/Campo.php` y `resources/views/components/campo.blade.php`. Agregar la propiedad opcional `autocompletar` (atributo `autocomplete`) y el *slot* opcional `junto_a_etiqueta`, que se pinta a la derecha de la etiqueta (research §14). Los usos actuales no deben cambiar. Es una pieza de la 001: avisar en el pull request.
-- [ ] T014 [P] Crear el ícono `resources/views/components/iconos/flecha-izquierda.blade.php` (Lucide `arrow-left`, con la misma estructura que los demás íconos).
-- [ ] T015 [P] Ampliar `tests/Feature/Interfaz/ComponentesTest.php`: `<x-campo>` pinta `autocomplete` y el *slot* `junto_a_etiqueta` solo cuando se pasan, y `<x-icono nombre="flecha-izquierda">` se pinta.
-- [ ] T016 Crear `resources/views/components/layouts/acceso.blade.php` (research §14), con las props `titulo` y un *slot*:
+- [X] T009 Crear la migración `database/migrations/2026_12_17_000000_agregar_contacto_y_avisos_a_users_table.php` según data-model.md: agrega `User.telefono` y `User.recibe_avisos` y hace nula `User.password`. Su `down()` debe negarse con un mensaje claro si hay contraseñas nulas. No tocar la migración de la 001. Ejecutar `sail artisan migrate`.
+- [X] T010 Actualizar `app/Models/User.php` según data-model.md, "Modelo `User`": implementar `MustVerifyEmail`, agregar `User.telefono` y `User.recibe_avisos` a `$fillable` y `casts()`, completar el PHPDoc (incluido `User.password` nulo) y agregar el método `tieneContrasena(): bool`.
+- [X] T011 [P] Actualizar `database/factories/UserFactory.php`. En `definition()`, agregar `User.telefono` (10 dígitos que empiezan con `646`) y `User.recibe_avisos` (`true`). Agregar los estados `sinContrasena()` y `sinAvisos()`. Es una pieza de la 001: avisar en el pull request.
+- [X] T012 [P] Ampliar `tests/Unit/UserTest.php` con `tieneContrasena()` (con y sin contraseña) y con el valor por defecto de `recibe_avisos` al crear sin indicarlo.
+- [X] T013 [P] Ampliar `<x-campo>` en `app/View/Components/Campo.php` y `resources/views/components/campo.blade.php`. Agregar la propiedad opcional `autocompletar` (atributo `autocomplete`) y el *slot* opcional `junto_a_etiqueta`, que se pinta a la derecha de la etiqueta (research §14). Los usos actuales no deben cambiar. Es una pieza de la 001: avisar en el pull request.
+- [X] T014 [P] Crear el ícono `resources/views/components/iconos/flecha-izquierda.blade.php` (Lucide `arrow-left`, con la misma estructura que los demás íconos).
+- [X] T015 [P] Ampliar `tests/Feature/Interfaz/ComponentesTest.php`: `<x-campo>` pinta `autocomplete` y el *slot* `junto_a_etiqueta` solo cuando se pasan, y `<x-icono nombre="flecha-izquierda">` se pinta.
+- [X] T016 Crear `resources/views/components/layouts/acceso.blade.php` (research §14), con las props `titulo` y un *slot*:
   - **Escritorio**: panel verde izquierdo con `<x-logotipos>`, "FIAD · UABC ENSENADA", el título "Explorando, creando e innovando en la FIAD" y la descripción; contenido a la derecha.
   - **Celular**: franja verde arriba con lo mismo.
   - Incluye `<x-avisos-breves />` y `<x-aviso-modo-demo />`.
   - Se compara con `admin/01_Iniciar-sesion.png` y `staff/MS00_Iniciar-sesion.png`.
-- [ ] T017 [P] Crear el layout de correo `resources/views/correos/layout.blade.php` y el botón `resources/views/correos/boton.blade.php` (contracts/correos-y-comando.md): logotipos incrustados con `$message->embed()`, estilos en línea y la firma "Programa Explorando, creando e innovando en la FIAD".
-- [ ] T018 Crear `app/Providers/FortifyServiceProvider.php` con `Fortify::ignoreRoutes()` en `register()`. Agregar en `boot()` el limitador `login` (5 por minuto por `correo|IP`, research §7). En `app/Providers/AppServiceProvider.php`, definir el Gate `verificar-correo-propio` (solo `Rol::Padre`; contracts/rutas.md). Las vistas, `authenticateUsing` y las respuestas las agregan las historias.
-- [ ] T019 Prueba de humo en `tests/Feature/Acceso/ConfiguracionDeAccesoTest.php`. Comprueba que Fortify no registra sus rutas en inglés (`/login`, `/register`, `/forgot-password` y `/user/profile-information` dan 404) y que `users` tiene `telefono`, `recibe_avisos` y `password` nula.
+- [X] T017 [P] Crear el layout de correo `resources/views/correos/layout.blade.php` y el botón `resources/views/correos/boton.blade.php` (contracts/correos-y-comando.md): logotipos incrustados con `$message->embed()`, estilos en línea y la firma "Programa Explorando, creando e innovando en la FIAD".
+- [X] T018 Crear `app/Providers/FortifyServiceProvider.php` con `Fortify::ignoreRoutes()` en `register()`. El límite de inicio de sesión lo da el `LoginRateLimiter` de Fortify (research §7); no hace falta definir un limitador propio. En `app/Providers/AppServiceProvider.php`, definir el Gate `verificar-correo-propio` (solo `Rol::Padre`; contracts/rutas.md). Las vistas, `authenticateUsing` y las respuestas las agregan las historias.
+- [X] T019 Prueba de humo en `tests/Feature/Acceso/ConfiguracionDeAccesoTest.php`. Comprueba que Fortify no registra sus rutas en inglés (`/login`, `/register`, `/forgot-password` y `/user/profile-information` dan 404) y que `users` tiene `telefono`, `recibe_avisos` y `password` nula.
 
 **Punto de control**: base lista; las historias pueden empezar.
 

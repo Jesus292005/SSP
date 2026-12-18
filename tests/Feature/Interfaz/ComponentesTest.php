@@ -68,6 +68,28 @@ it('no marca el campo como inválido si no tiene error', function () {
         ->toContain('aria-describedby="campo-nombre-ayuda"');
 });
 
+it('agrega autocomplete y el contenido junto a la etiqueta solo cuando se piden (002)', function () {
+    compartirErrores([]);
+
+    $conExtras = Blade::render(<<<'BLADE'
+        <x-campo nombre="password" etiqueta="Contraseña" tipo="password" autocompletar="current-password">
+            <x-slot:junto_a_etiqueta><a href="/recuperar">¿Olvidaste tu contraseña?</a></x-slot:junto_a_etiqueta>
+        </x-campo>
+        BLADE);
+    $sinExtras = Blade::render('<x-campo nombre="nombre" etiqueta="Nombre" />');
+
+    expect($conExtras)
+        ->toContain('autocomplete="current-password"')
+        ->toContain('<a href="/recuperar">¿Olvidaste tu contraseña?</a>')
+        ->and($sinExtras)
+        ->not->toContain('autocomplete=')
+        ->not->toContain('recuperar');
+});
+
+it('pinta el ícono de flecha a la izquierda (002)', function () {
+    expect(Blade::render('<x-icono nombre="flecha-izquierda" />'))->toContain('M19 12H5');
+});
+
 it('arma la confirmación como diálogo con CSRF, método y botón rojo si es destructiva', function () {
     $html = Blade::render('<x-confirmacion id="desactivar" titulo="¿Desactivar la cuenta?" texto="Podrás reactivarla." accion="/cuentas/1" metodo="DELETE" boton="Desactivar" destructiva />');
 

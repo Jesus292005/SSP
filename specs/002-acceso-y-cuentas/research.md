@@ -4,7 +4,9 @@
 
 Cada sección registra una decisión, por qué se tomó y qué alternativas se descartaron. No quedan puntos "NEEDS CLARIFICATION".
 
-> **Nota de verificación**: el servidor MCP de Laravel Boost no estaba disponible al escribir este documento, porque esta copia del repositorio todavía no tiene `vendor/`. Las firmas de Fortify citadas aquí (`Fortify::ignoreRoutes()`, `Fortify::authenticateUsing()`, `Fortify::loginView()` y las demás vistas, los contratos de respuesta y las claves `limiters` y `lowercase_usernames` de `config/fortify.php`) son las de Fortify 1.x. La primera tarea de implementación las confirma con `search-docs` de Boost después de instalar el paquete. Si alguna cambió, se ajusta este documento antes de seguir (constitución, principio III).
+> **Verificado el 2026-12-17 (T003)** contra el código de `laravel/fortify` v1.45.0 y de Laravel 13 instalados en `vendor/`: las firmas citadas existen como se describen. Dos ajustes: el límite de inicio de sesión se configura con `limiters.login` en `null` (§7), y Fortify ofrece `paths` para cambiar las direcciones, pero se mantiene `ignoreRoutes()` porque la 002 no usa la mayoría de sus rutas (§2).
+>
+> **Nota original**: el servidor MCP de Laravel Boost no estaba disponible al escribir este documento, porque esta copia del repositorio todavía no tiene `vendor/`. Las firmas de Fortify citadas aquí (`Fortify::ignoreRoutes()`, `Fortify::authenticateUsing()`, `Fortify::loginView()` y las demás vistas, los contratos de respuesta y las claves `limiters` y `lowercase_usernames` de `config/fortify.php`) son las de Fortify 1.x. La primera tarea de implementación las confirma con `search-docs` de Boost después de instalar el paquete. Si alguna cambió, se ajusta este documento antes de seguir (constitución, principio III).
 
 ## §1. Cómo se usa Fortify
 
@@ -104,12 +106,14 @@ El controlador propio `NuevaContrasenaController@mostrar` descifra `cuenta`. Si 
 
 | Límite | Dónde | Valor | Respuesta al rebasarlo |
 |---|---|---|---|
-| `login` (limitador de Fortify) | `FortifyServiceProvider` | 5 por minuto por `correo|IP` | Fortify responde con un error de validación y el texto `auth.throttle` en español, con los segundos de espera (escenario 4 de la historia 1). |
+| Inicio de sesión (`LoginRateLimiter` de Fortify) | `config/fortify.php`: `limiters.login` en `null` | 5 intentos **fallidos** por minuto por correo (o cuenta) e IP; un inicio correcto limpia el contador | Fortify responde con un error de validación y el texto `auth.throttle` en español, con los segundos de espera (escenario 4 de la historia 1). |
 | Enlace de recuperación por correo | Broker (`config/auth.php`: `throttle` 60) | 1 por minuto | La misma respuesta que un envío correcto (§5). |
 | `recuperar-contrasena` (`RateLimiter::for`) | Ruta `password.email` | 6 por hora por IP | `back()` con un aviso de advertencia ("Espera unos minutos antes de volver a intentarlo"), igual para cualquier correo. |
 | `reenviar-verificacion` (`RateLimiter::for`) | Ruta `verification.send` | 1 por minuto y 6 por hora por cuenta | `back()` con un aviso de advertencia. |
 
 **Por qué estas respuestas**: los limitadores con `->response()` evitan la página 429, que la 001 no tiene en español.
+
+**Por qué `limiters.login` en `null`** (verificado en T003): si `limiters.login` tiene un nombre, Fortify quita su paso `EnsureLoginIsNotThrottled` y espera que la ruta lleve el middleware `throttle:login`, que solo existe en sus rutas propias (aquí se usan `ignoreRoutes()`). Con `null`, el paso se queda en la *pipeline* y usa `LoginRateLimiter`: cuenta solo los intentos fallidos, bloquea a partir del quinto durante 60 segundos y responde con `auth.throttle`. Es exactamente FR-003.
 
 ## §8. Vencimiento de la sesión, cookies y cierre de otras sesiones
 
