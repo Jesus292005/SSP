@@ -28,6 +28,16 @@ class StaffPolicy
         return $this->esAdministradora($usuario);
     }
 
+    public function reenviarInvitacion(User $usuario, User $cuenta): Response
+    {
+        return $this->decidirSobreCuenta($usuario, $cuenta, $cuenta->estado_staff === EstadoCuentaStaff::InvitacionEnviada);
+    }
+
+    public function cancelarInvitacion(User $usuario, User $cuenta): Response
+    {
+        return $this->decidirSobreCuenta($usuario, $cuenta, $cuenta->estado_staff === EstadoCuentaStaff::InvitacionEnviada);
+    }
+
     public function darPermisosDeAdministradora(User $usuario, User $cuenta): Response
     {
         return $this->decidirSobreCuenta($usuario, $cuenta, $cuenta->estado_staff === EstadoCuentaStaff::Activa);

@@ -2,7 +2,9 @@
 
 namespace App\Http\Controllers\Administracion;
 
+use App\Acciones\CancelarInvitacion;
 use App\Acciones\InvitarStaff;
+use App\Acciones\ReenviarInvitacion;
 use App\Enums\EstadoCuentaStaff;
 use App\Enums\Rol;
 use App\Enums\TipoAviso;
@@ -66,6 +68,34 @@ class StaffController extends Controller
             'tipo' => TipoAviso::Exito->value,
             'titulo' => 'Invitación enviada',
             'texto' => 'Le enviamos un correo para que active su cuenta.',
+        ]);
+    }
+
+    public function reenviarInvitacion(Request $request, User $cuenta, ReenviarInvitacion $reenviarInvitacion): RedirectResponse
+    {
+        /** @var User $administradora */
+        $administradora = $request->user();
+
+        $reenviarInvitacion->ejecutar($administradora, $cuenta);
+
+        return back()->with('aviso', [
+            'tipo' => TipoAviso::Exito->value,
+            'titulo' => 'Invitación reenviada',
+            'texto' => 'El enlace anterior ya no sirve.',
+        ]);
+    }
+
+    public function cancelarInvitacion(Request $request, User $cuenta, CancelarInvitacion $cancelarInvitacion): RedirectResponse
+    {
+        /** @var User $administradora */
+        $administradora = $request->user();
+
+        $cancelarInvitacion->ejecutar($administradora, $cuenta);
+
+        return redirect()->route('administracion.staff')->with('aviso', [
+            'tipo' => TipoAviso::Exito->value,
+            'titulo' => 'Invitación cancelada',
+            'texto' => 'Su enlace ya no sirve. Puedes volver a invitar ese correo.',
         ]);
     }
 

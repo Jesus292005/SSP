@@ -222,7 +222,7 @@ description: "Lista de tareas de la funcionalidad 003 · Staff y suplencias"
 
 ### Pruebas de la historia 3
 
-- [ ] T043 [P] [US3] Crear `tests/Feature/Staff/ReenviarYCancelarInvitacionTest.php` con lo que lista quickstart (historia 3):
+- [X] T043 [P] [US3] Crear `tests/Feature/Staff/ReenviarYCancelarInvitacionTest.php` con lo que lista quickstart (historia 3):
   - los botones "Reenviar invitación" y "Cancelar invitación" solo en las filas con la invitación sin aceptar;
   - reenviar: correo 3 nuevo, el enlace anterior deja de servir, la fecha cambia, `invitacion.reenviada` y también con la invitación vencida;
   - cancelar: cuenta e invitaciones borradas, el enlace lleva a "no válido", el correo se puede invitar de nuevo e `invitacion.cancelada` sin nombre ni correo;
@@ -233,16 +233,16 @@ description: "Lista de tareas de la funcionalidad 003 · Staff y suplencias"
 
 ### Implementación de la historia 3
 
-- [ ] T044 [US3] Agregar `StaffPolicy::reenviarInvitacion` y `StaffPolicy::cancelarInvitacion` (solo la administradora, con la cuenta en `invitacion_enviada`; research §9).
-- [ ] T045 [P] [US3] Crear la acción `app/Acciones/ReenviarInvitacion.php`. Dentro de una `DB::transaction`, bloquear la cuenta (research §5, "Concurrencia"), volver a revisar que siga en `invitacion_enviada`, borrar sus invitaciones sin usar, generar el token y guardar la nueva invitación con `InvitacionStaff::huella()` (T025), registrar `invitacion.reenviada` y, al final, enviar `InvitacionDeStaff`. Hacerla reutilizable desde `EditarCuentaDeStaff` (T053). El envío va dentro de `LimitarEnviosDeLaAdministradora` (research §4). Crear en esta tarea esa acción, `app/Acciones/LimitarEnviosDeLaAdministradora.php` (`RateLimiter::attempt()` con la clave `envios-de-la-administradora|<id>`, 30 intentos y 3600 s), y la excepción `app/Excepciones/LimiteDeEnviosAlcanzado.php`, con `render()` que responde `back()->withInput()` con el aviso de advertencia de la 002. Las usan T053 (a través de esta acción) y T054.
-- [ ] T046 [P] [US3] Crear la acción `app/Acciones/CancelarInvitacion.php`. En una `DB::transaction`:
+- [X] T044 [US3] Agregar `StaffPolicy::reenviarInvitacion` y `StaffPolicy::cancelarInvitacion` (solo la administradora, con la cuenta en `invitacion_enviada`; research §9).
+- [X] T045 [P] [US3] Crear la acción `app/Acciones/ReenviarInvitacion.php`. Dentro de una `DB::transaction`, bloquear la cuenta (research §5, "Concurrencia"), volver a revisar que siga en `invitacion_enviada`, borrar sus invitaciones sin usar, generar el token y guardar la nueva invitación con `InvitacionStaff::huella()` (T025), registrar `invitacion.reenviada` y, al final, enviar `InvitacionDeStaff`. Hacerla reutilizable desde `EditarCuentaDeStaff` (T053). El envío va dentro de `LimitarEnviosDeLaAdministradora` (research §4). Crear en esta tarea esa acción, `app/Acciones/LimitarEnviosDeLaAdministradora.php` (`RateLimiter::attempt()` con la clave `envios-de-la-administradora|<id>`, 30 intentos y 3600 s), y la excepción `app/Excepciones/LimiteDeEnviosAlcanzado.php`, con `render()` que responde `back()->withInput()` con el aviso de advertencia de la 002. Las usan T053 (a través de esta acción) y T054.
+- [X] T046 [P] [US3] Crear la acción `app/Acciones/CancelarInvitacion.php`. En una `DB::transaction`:
   - bloquear la cuenta (research §5, "Concurrencia") y comprobar que sigue en `invitacion_enviada`; si una activación ganó, lanzar `AuthorizationException` (403);
   - registrar `invitacion.cancelada` **antes** de borrar (con el id de la cuenta y `campos` nulo);
   - borrar las filas de `password_reset_tokens` de su correo (research §5);
   - borrar la cuenta, que borra sus invitaciones en cascada (data-model.md `InvitacionStaff.user_id`).
 
   No envía correo.
-- [ ] T047 [US3] Agregar `StaffController@reenviarInvitacion` y `StaffController@cancelarInvitacion`, y las rutas `administracion.staff.reenviar-invitacion` y `administracion.staff.cancelar-invitacion` en `routes/web.php` (contracts/rutas.md). En las filas de `resources/views/administracion/staff/index.blade.php`, agregar "Reenviar invitación" (formulario POST) y "Cancelar invitación" (`<x-confirmacion destructiva>`), cada uno con su `@can`.
+- [X] T047 [US3] Agregar `StaffController@reenviarInvitacion` y `StaffController@cancelarInvitacion`, y las rutas `administracion.staff.reenviar-invitacion` y `administracion.staff.cancelar-invitacion` en `routes/web.php` (contracts/rutas.md). En las filas de `resources/views/administracion/staff/index.blade.php`, agregar "Reenviar invitación" (formulario POST) y "Cancelar invitación" (`<x-confirmacion destructiva>`), cada uno con su `@can`.
 
 **Punto de control**: T043 en verde.
 

@@ -125,6 +125,16 @@ Route::middleware(['auth', 'cache.headers:private;no_store'])->group(function ()
                 ->middleware('can:invitar,App\Models\User')
                 ->name('administracion.staff.invitar');
 
+            Route::post('/{cuenta}/reenviar-invitacion', 'reenviarInvitacion')
+                ->defaults('rol', 'administradora')
+                ->middleware('can:reenviarInvitacion,cuenta')
+                ->name('administracion.staff.reenviar-invitacion');
+
+            Route::delete('/{cuenta}/invitacion', 'cancelarInvitacion')
+                ->defaults('rol', 'administradora')
+                ->middleware('can:cancelarInvitacion,cuenta')
+                ->name('administracion.staff.cancelar-invitacion');
+
             Route::controller(SuplenciaController::class)->group(function () {
                 Route::get('/{cuenta}/permisos-de-administradora', 'crear')
                     ->defaults('rol', 'administradora')
