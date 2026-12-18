@@ -86,11 +86,11 @@ Para trabajar en la interfaz con recarga automática, en lugar de `npm run build
 
 Para apagar todo: `./vendor/bin/sail down` (los datos de MySQL se conservan en un volumen de Docker).
 
-La sesión usa `SESSION_LIFETIME=60` y `SESSION_SECURE_COOKIE=true` (constitución, "Sesiones"). Con la cookie `Secure`, el navegador solo la envía por HTTPS o a `localhost`: para probar desde otro equipo o un celular usa `https://` (ver abajo).
+La sesión vence a los 60 minutos de inactividad (constitución, "Sesiones"). El valor está fijo en `config/session.php` y no se lee del `.env`: `SESSION_LIFETIME` no tiene efecto. El `.env` sí lleva `SESSION_SECURE_COOKIE=true`. Con la cookie `Secure`, el navegador solo la envía por HTTPS o a `localhost`: para probar desde otro equipo o un celular usa `https://` (ver abajo).
 
 ### Zona horaria
 
-Todas las fechas se guardan y se muestran en `America/Tijuana` (`APP_TIMEZONE` en `.env`; es también el valor por defecto de `config/app.php`). La sesión de MySQL se queda en UTC a propósito: así las columnas guardan exactamente la hora local que manda la aplicación.
+Todas las fechas se guardan y se muestran en `America/Tijuana`. **El `.env` debe tener `APP_TIMEZONE=America/Tijuana`** (ya viene en `.env.example`; agrégala si tu `.env` es anterior a la 003). `config/app.php` usa el mismo valor por defecto, pero si el `.env` trae otra zona, manda la del `.env`. La sesión de MySQL se queda en UTC a propósito: así las columnas guardan exactamente la hora local que manda la aplicación.
 
 - **Convención**: las migraciones no usan valores por defecto de la base para fechas (`useCurrent()`, `CURRENT_TIMESTAMP`); las acciones guardan `now()`. `tests/Feature/Entorno/ZonaHorariaTest.php` lo comprueba.
 - **Datos locales anteriores a la 003**: se guardaron en UTC. No se migran: regenera la base con `./vendor/bin/sail artisan migrate:fresh` (o `demo:preparar`).

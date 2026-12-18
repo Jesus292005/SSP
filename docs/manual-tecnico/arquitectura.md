@@ -99,7 +99,7 @@ Los limitadores propios están en `AppServiceProvider` y responden con un aviso 
 
 ### Sesión
 
-- `SESSION_LIFETIME=60`, `SESSION_SECURE_COOKIE=true`, `http_only` y `same_site=lax`; *driver* `database`.
+- 60 minutos de inactividad, fijos en `config/session.php` (no se leen de `SESSION_LIFETIME`); `SESSION_SECURE_COOKIE=true`, `http_only` y `same_site=lax`; *driver* `database`.
 - La cookie `sesion_previa` (valor `1`, sin datos personales) la pone y la quita el *listener* `MarcarSesionPrevia` en `Login` y `Logout`. Si quien llega sin sesión la trae, `redirectGuestsTo` agrega el aviso "Tu sesión venció por inactividad" y la borra.
 - El grupo con sesión lleva `cache.headers:private;no_store`: "atrás" después de cerrar sesión no muestra páginas con datos.
 - `CerrarOtrasSesiones` borra filas de `sessions`: todas al restablecer la contraseña y todas menos la actual al cambiarla en "Mi cuenta".
