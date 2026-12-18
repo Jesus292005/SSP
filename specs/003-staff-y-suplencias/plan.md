@@ -59,7 +59,7 @@ La 003 crea las cuentas reales de staff y la suplencia. Entrega:
 **Escala y alcance**:
 - 6 pantallas: lista de staff (con la ventana "Invitar staff" y el apartado de suplencias), editar, dar permisos, activar cuenta, cuenta activada y enlace no válido.
 - 2 correos nuevos y el 2 reutilizado.
-- 10 acciones nuevas.
+- 11 acciones nuevas (10 operaciones y `LimitarEnviosDeLaAdministradora`).
 - 15 rutas.
 - 2 Policies.
 - 4 enums.
@@ -79,7 +79,7 @@ La 003 crea las cuentas reales de staff y la suplencia. Entrega:
 | VI. Pruebas obligatorias | Cada escenario de aceptación tiene una prueba (tabla en quickstart), incluidas las de no regresión de la 001 y la 002 con el Gate cambiado y la prueba de la zona horaria. Las ventanas y el foco se verifican a mano (quickstart). | ✅ |
 | VII. Fiel a los diseños, primero el celular | Pantallas según `11`, `12`, `S07`, `S08` y `S09`, en celular y escritorio. Diferencias justificadas en FR-037: nombre en tres campos, sin Google, sin asignación de eventos, "Cancelar invitación" y el apartado de suplencias. | ✅ |
 | VIII. Documentación continua | Manual de usuario (`administradora.md` y `staff.md`) y manual técnico (`arquitectura.md` con el rol efectivo y la hora ambigua, `auditoria.md`, `instalacion.md` con `APP_TIMEZONE` y datos en UTC, `modo-demo.md` e `interfaz.md`). `docs/glosario.md` (rol efectivo e invitación) y "Piezas ya disponibles" en `CLAUDE.md`. | ✅ |
-| Seguridad: cuentas y contraseñas | Contraseña de 8 caracteres o más con el hash por defecto. La invitación va firmada, vence en 7 días, sirve una sola vez y guarda solo la huella del token. La recuperación no revela cuentas y no envía el correo a staff inactiva. "Reenviar invitación" y "Enviar correo para restablecer la contraseña" comparten un límite de 30 envíos por hora por administradora (S-04 cambiado el 2026-12-18; research §4). | ✅ |
+| Seguridad: cuentas y contraseñas | Contraseña de 8 caracteres o más con el hash por defecto. La invitación va firmada, vence en 7 días, sirve una sola vez y guarda solo la huella del token. La recuperación no revela cuentas y no envía el correo a staff inactiva. "Reenviar invitación", "Enviar correo para restablecer la contraseña" y el cambio de correo de una invitación comparten un límite de 30 envíos por hora por administradora (S-04 cambiado el 2026-12-18; research §4). | ✅ |
 | Permisos efectivos | `rolEfectivo()` se calcula en cada petición. La suplencia vence sola. La suplente no nombra suplentes, no gestiona staff y no ve la auditoría (Policies con `RolEfectivo::Administradora`). | ✅ |
 | Auditoría | Cuentas de staff, invitaciones, suplencias otorgadas y revocadas, y el intento con una cuenta desactivada, todo en la misma transacción. `rol_efectivo = suplente` cuando aplica (contracts/auditoria.md). | ✅ |
 | Modo demo | `DemoStaffSeeder` al final de `demo.seeders`, con una suplente vigente, una invitación sin aceptar y una cuenta desactivada. "Entrar como…" solo muestra staff activa. | ✅ |
@@ -135,6 +135,7 @@ app/
 │   ├── ReactivarCuentaDeStaff.php          ＋
 │   ├── DarPermisosDeAdministradora.php     ＋
 │   ├── QuitarSuplencia.php                 ＋
+│   ├── LimitarEnviosDeLaAdministradora.php ＋ límite de 30 envíos por hora (research §4)
 │   ├── IniciarSesion.php                   ～ cuenta desactivada → sesion.fallida con motivo y CuentaDesactivada
 │   └── RegistrarEnAuditoria.php            ～ rolEfectivo()->value
 ├── Enums/
@@ -143,6 +144,7 @@ app/
 │   ├── MetodoActivacion.php                ＋
 │   └── EstadoSuplencia.php                 ＋
 ├── Excepciones/CuentaDesactivada.php       ＋
+├── Excepciones/LimiteDeEnviosAlcanzado.php ＋ con render() del aviso de advertencia
 ├── Mail/
 │   ├── InvitacionDeStaff.php               ＋ correo 3
 │   └── NombramientoDeSuplente.php          ＋ correo 10
@@ -174,7 +176,7 @@ app/
 │   ├── MenuLateral.php                     ～ filtra por rolEfectivo()
 │   └── PaginaError.php                     ～ rutaInicio()
 └── Providers/
-    ├── AppServiceProvider.php              ～ Gate acceder-como-rol por rol efectivo; Gate::policy(User, StaffPolicy); limitador envios-de-la-administradora
+    ├── AppServiceProvider.php              ～ Gate acceder-como-rol por rol efectivo; Gate::policy(User, StaffPolicy)
     └── FortifyServiceProvider.php          ～ authenticateUsing convierte CuentaDesactivada en ValidationException
 
 database/

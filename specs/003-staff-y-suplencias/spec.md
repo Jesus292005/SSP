@@ -46,6 +46,7 @@ Hasta la 002, las cuentas de staff solo existen en el modo demo. Con la 003, la 
 ### Sesión 2026-12-18
 
 - P: La constitución ("Cuentas y contraseñas") pide un límite de intentos en la recuperación de contraseña y en el reenvío de correos. ¿Cómo se aplica a "Reenviar invitación" y "Enviar correo para restablecer la contraseña" (revisión de S-04)? → R: Con un límite de 30 envíos por hora por administradora, compartido por las dos acciones, y con el aviso de advertencia de la 002 al superarlo.
+- P: ¿Cuenta dentro de ese límite el cambio de correo de una invitación en "Editar"? → R: Sí, porque envía un correo 3 a una dirección nueva cada vez. Un cambio solo de nombre no cuenta.
 
 ## Escenarios de usuario y pruebas *(obligatorio)*
 
@@ -200,7 +201,7 @@ Cuando la administradora se va a ausentar, nombra suplente a una persona de staf
 **Edición, desactivación y reactivación**
 
 - **FR-014**: Solo la administradora DEBE poder editar cuentas de staff: nombre(s), apellido paterno y apellido materno (opcional) de cualquier cuenta de staff.
-- **FR-014a**: El correo DEBE poder cambiarse solo en cuentas con la invitación sin aceptar, con las reglas de FR-002. Al cambiarlo, el sistema envía un correo 3 nuevo a la dirección nueva con un enlace de 7 días y deja sin efecto los enlaces anteriores (como en FR-005). El correo de una cuenta activa o desactivada NO DEBE poder cambiarse.
+- **FR-014a**: El correo DEBE poder cambiarse solo en cuentas con la invitación sin aceptar, con las reglas de FR-002. Al cambiarlo, el sistema envía un correo 3 nuevo a la dirección nueva con un enlace de 7 días y deja sin efecto los enlaces anteriores (como en FR-005). Ese envío cuenta dentro del límite de FR-005: al superarlo no se guarda ningún cambio y la administradora ve el aviso de advertencia de la 002. El correo de una cuenta activa o desactivada NO DEBE poder cambiarse.
 - **FR-015**: Desde "Editar" de una cuenta activa, la administradora DEBE poder enviar a la persona el correo 2 de la 002 (enlace de 60 minutos, un solo uso, que deja sin efecto los anteriores). No aplica el límite de 60 segundos entre correos 2 de la 002; aplica un límite de 30 envíos por hora por administradora que comparte con FR-005.
 - **FR-016**: "Desactivar" DEBE pedir confirmación, estar disponible solo para cuentas activas y dejar la cuenta en "Desactivada", guardando la fecha de desactivación (`desactivada_en`) y cerrando en ese momento todas sus sesiones abiertas.
 - **FR-017**: Una cuenta desactivada NO DEBE poder iniciar sesión (con contraseña ni, cuando exista, con Google) ni recibir el correo 2; el sistema DEBE comprobarlo en cada inicio de sesión. Si la contraseña es correcta, ve "Tu cuenta está desactivada. Comunícate con la administradora del programa."; si no, el mensaje genérico de la 002. "¿Olvidaste tu contraseña?" responde lo mismo que siempre, pero no envía el correo.
@@ -279,7 +280,7 @@ Los supuestos S-01 a S-17 que no venían de los documentos se confirmaron el 202
 - **S-01**: no se pide teléfono al invitar staff (FR-001).
 - **S-02** (cambiado el 2026-12-17): una invitación sin aceptar no se desactiva, pero la administradora la puede cancelar con "Cancelar invitación": se anulan sus enlaces, se elimina la cuenta, que nunca se activó, y queda en la auditoría como `invitacion.cancelada`. Un correo mal escrito se corrige en "Editar" (FR-008a, FR-013 y FR-014a).
 - **S-03**: reenviar una invitación deja sin efecto la anterior (FR-005).
-- **S-04** (cambiado el 2026-12-18): "Reenviar invitación" y "Enviar correo para restablecer la contraseña" comparten un límite de 30 envíos por hora por administradora, con el aviso de advertencia de la 002 (FR-005 y FR-015).
+- **S-04** (cambiado el 2026-12-18): "Reenviar invitación" y "Enviar correo para restablecer la contraseña" comparten un límite de 30 envíos por hora por administradora, que también cuenta el cambio de correo de una invitación en "Editar", con el aviso de advertencia de la 002 (FR-005, FR-014a y FR-015).
 - **S-05**: al desactivar se cierran las sesiones abiertas de la cuenta (FR-016).
 - **S-06**: desactivar, reactivar y quitar una suplencia no envían correo (FR-031a).
 - **S-07**: mensaje propio para la cuenta desactivada con contraseña correcta (FR-017).

@@ -228,13 +228,13 @@ description: "Lista de tareas de la funcionalidad 003 · Staff y suplencias"
   - cancelar: cuenta e invitaciones borradas, el enlace lleva a "no válido", el correo se puede invitar de nuevo e `invitacion.cancelada` sin nombre ni correo;
   - 403 por estado (cuentas activas o desactivadas) y por rol (suplente, staff y padre), y `login` sin sesión;
   - una falla de transporte al reenviar no borra la invitación anterior;
-  - el límite `envios-de-la-administradora`: con 30 envíos en la última hora (reenvíos y correos de restablecer, contados juntos), el siguiente reenvío no envía nada, no cambia la invitación y regresa con el aviso de advertencia; con `travel()` de una hora vuelve a funcionar; el contador es de cada administradora;
+  - el límite `envios-de-la-administradora`: con 30 envíos en la última hora (reenvíos y correos de restablecer, contados juntos), el siguiente reenvío no envía nada, no cambia la invitación y regresa con el aviso de advertencia; con `travel()` de una hora vuelve a funcionar; el contador es de cada administradora; un reenvío cuyo correo falla no cuenta;
   - cancelar borra las filas de `password_reset_tokens` de su correo.
 
 ### Implementación de la historia 3
 
 - [ ] T044 [US3] Agregar `StaffPolicy::reenviarInvitacion` y `StaffPolicy::cancelarInvitacion` (solo la administradora, con la cuenta en `invitacion_enviada`; research §9).
-- [ ] T045 [P] [US3] Crear la acción `app/Acciones/ReenviarInvitacion.php`. Dentro de una `DB::transaction`, bloquear la cuenta (research §5, "Concurrencia"), volver a revisar que siga en `invitacion_enviada`, borrar sus invitaciones sin usar, generar el token y guardar la nueva invitación con `InvitacionStaff::huella()` (T025), registrar `invitacion.reenviada` y, al final, enviar `InvitacionDeStaff`. Hacerla reutilizable desde `EditarCuentaDeStaff` (T053). La acción no limita los envíos. En `app/Providers/AppServiceProvider.php`, definir el limitador `envios-de-la-administradora` de research §4 (30 por hora por administradora, con `$avisoDeEspera` de la 002); lo usan T047 y T057.
+- [ ] T045 [P] [US3] Crear la acción `app/Acciones/ReenviarInvitacion.php`. Dentro de una `DB::transaction`, bloquear la cuenta (research §5, "Concurrencia"), volver a revisar que siga en `invitacion_enviada`, borrar sus invitaciones sin usar, generar el token y guardar la nueva invitación con `InvitacionStaff::huella()` (T025), registrar `invitacion.reenviada` y, al final, enviar `InvitacionDeStaff`. Hacerla reutilizable desde `EditarCuentaDeStaff` (T053). El envío va dentro de `LimitarEnviosDeLaAdministradora` (research §4). Crear en esta tarea esa acción, `app/Acciones/LimitarEnviosDeLaAdministradora.php` (`RateLimiter::attempt()` con la clave `envios-de-la-administradora|<id>`, 30 intentos y 3600 s), y la excepción `app/Excepciones/LimiteDeEnviosAlcanzado.php`, con `render()` que responde `back()->withInput()` con el aviso de advertencia de la 002. Las usan T053 (a través de esta acción) y T054.
 - [ ] T046 [P] [US3] Crear la acción `app/Acciones/CancelarInvitacion.php`. En una `DB::transaction`:
   - bloquear la cuenta (research §5, "Concurrencia") y comprobar que sigue en `invitacion_enviada`; si una activación ganó, lanzar `AuthorizationException` (403);
   - registrar `invitacion.cancelada` **antes** de borrar (con el id de la cuenta y `campos` nulo);
@@ -242,7 +242,7 @@ description: "Lista de tareas de la funcionalidad 003 · Staff y suplencias"
   - borrar la cuenta, que borra sus invitaciones en cascada (data-model.md `InvitacionStaff.user_id`).
 
   No envía correo.
-- [ ] T047 [US3] Agregar `StaffController@reenviarInvitacion` y `StaffController@cancelarInvitacion`, y las rutas `administracion.staff.reenviar-invitacion` (con `throttle:envios-de-la-administradora`) y `administracion.staff.cancelar-invitacion` en `routes/web.php` (contracts/rutas.md). En las filas de `resources/views/administracion/staff/index.blade.php`, agregar "Reenviar invitación" (formulario POST) y "Cancelar invitación" (`<x-confirmacion destructiva>`), cada uno con su `@can`.
+- [ ] T047 [US3] Agregar `StaffController@reenviarInvitacion` y `StaffController@cancelarInvitacion`, y las rutas `administracion.staff.reenviar-invitacion` y `administracion.staff.cancelar-invitacion` en `routes/web.php` (contracts/rutas.md). En las filas de `resources/views/administracion/staff/index.blade.php`, agregar "Reenviar invitación" (formulario POST) y "Cancelar invitación" (`<x-confirmacion destructiva>`), cada uno con su `@can`.
 
 **Punto de control**: T043 en verde.
 
@@ -262,7 +262,7 @@ description: "Lista de tareas de la funcionalidad 003 · Staff y suplencias"
   - el correo de una invitación: correo 3 al correo nuevo, enlace anterior anulado, `correo.cambiado` e `invitacion.reenviada` sin correos, y el correo repetido se rechaza;
   - el correo de una cuenta activa o desactivada no cambia aunque se envíe;
   - enviar el correo 2 dos veces seguidas (sin el límite de 60 s), `contrasena.restablecimiento_enviado` y 403 si la cuenta no está activa;
-  - el límite `envios-de-la-administradora`: el envío 31 de la hora, contando también los reenvíos de invitación, no envía nada y regresa con el aviso de advertencia; cambiar el correo de una invitación no cuenta;
+  - el límite `envios-de-la-administradora`: el envío 31 de la hora, contando también los reenvíos de invitación, no envía nada y regresa con el aviso de advertencia; cambiar el correo de una invitación cuenta dentro del límite (con el límite alcanzado no se guarda nada, tampoco el nombre, y sale el aviso de advertencia), y un cambio solo de nombre no cuenta;
   - 403 para suplente, staff y padre, `login` sin sesión y 404 con `{cuenta}` de una administradora o un padre;
   - una falla de transporte al cambiar el correo no guarda nada.
 - [ ] T049 [P] [US4] Crear `tests/Feature/Staff/DesactivarYReactivarTest.php` con lo que lista quickstart (historia 4):
@@ -286,17 +286,17 @@ description: "Lista de tareas de la funcionalidad 003 · Staff y suplencias"
 - [ ] T052 [US4] Agregar a `app/Policies/StaffPolicy.php` `editar` (solo la administradora, cualquier estado), `enviarRestablecimiento` y `desactivar` (con la cuenta activa) y `reactivar` (con la cuenta desactivada), según research §9.
 - [ ] T053 [US4] Crear la acción `app/Acciones/EditarCuentaDeStaff.php`. Dentro de una `DB::transaction` con la cuenta bloqueada:
   - guardar nombre y apellidos y registrar `cuenta.editada` con los nombres de los campos que cambiaron (sin cambios no se registra);
-  - si la cuenta está en `invitacion_enviada` y el correo cambió: guardarlo, registrar `correo.cambiado` y llamar a `ReenviarInvitacion` (T045).
+  - si la cuenta está en `invitacion_enviada` y el correo cambió: guardarlo, registrar `correo.cambiado` y llamar a `ReenviarInvitacion` (T045), que aplica el límite de envíos (research §4). Si se superó, la excepción revierte también el cambio de nombre.
 
   Devuelve si cambió el correo, para elegir el aviso.
-- [ ] T054 [P] [US4] Crear la acción `app/Acciones/EnviarRestablecimientoDeContrasena.php`: en una `DB::transaction`, `Password::broker()->createToken($cuenta)`, registrar `contrasena.restablecimiento_enviado` y `$cuenta->sendPasswordResetNotification($token)` (research §4). La acción no limita los envíos: el límite lo pone la ruta con `envios-de-la-administradora` (T045 y T057).
+- [ ] T054 [P] [US4] Crear la acción `app/Acciones/EnviarRestablecimientoDeContrasena.php`: en una `DB::transaction`, `Password::broker()->createToken($cuenta)`, registrar `contrasena.restablecimiento_enviado` y `$cuenta->sendPasswordResetNotification($token)` (research §4). El envío va dentro de `LimitarEnviosDeLaAdministradora` (T045), que comparte el contador con los reenvíos.
 - [ ] T055 [P] [US4] Crear la acción `app/Acciones/DesactivarCuentaDeStaff.php`. Dentro de una `DB::transaction` con la cuenta bloqueada:
   - guardar data-model.md `User.estado_staff` (`desactivada`) y `User.desactivada_en`;
   - revocar cada suplencia programada o vigente (data-model.md `Suplencia.revocada_en` y `Suplencia.revocada_por`) y registrar un `suplencia.revocada` por cada una, con motivo `cuenta_desactivada`;
   - borrar sus filas de `password_reset_tokens`;
   - llamar a `CerrarOtrasSesiones($cuenta, null)` y registrar `cuenta.desactivada` con `sesiones_cerradas`.
 - [ ] T056 [P] [US4] Crear la acción `app/Acciones/ReactivarCuentaDeStaff.php`: en una `DB::transaction`, devolver data-model.md `User.estado_staff` a `activa`, dejar nulo `User.desactivada_en` (conserva `User.activada_en` y `User.metodo_activacion`) y registrar `cuenta.reactivada`.
-- [ ] T057 [US4] Agregar a `StaffController` `editar`, `actualizar`, `desactivar`, `reactivar` y `enviarRestablecimiento`, con sus rutas en `routes/web.php` (contracts/rutas.md). `administracion.staff.restablecer-contrasena` lleva `throttle:envios-de-la-administradora` (T045), que comparte el contador con "Reenviar invitación". Al actualizar, el aviso es "Enviamos la invitación al correo nuevo" si cambió el correo.
+- [ ] T057 [US4] Agregar a `StaffController` `editar`, `actualizar`, `desactivar`, `reactivar` y `enviarRestablecimiento`, con sus rutas en `routes/web.php` (contracts/rutas.md). Al actualizar, el aviso es "Enviamos la invitación al correo nuevo" si cambió el correo.
 - [ ] T058 [US4] Crear `resources/views/administracion/staff/editar.blade.php` con `<x-layouts.app>`:
   - los campos de nombre;
   - el correo, editable solo en una invitación sin aceptar; en las otras cuentas se muestra sin poder cambiarlo;
@@ -330,7 +330,7 @@ description: "Lista de tareas de la funcionalidad 003 · Staff y suplencias"
   - los correos 3 y 10;
   - las *factories* y sus estados;
   - el `render` de `TransportExceptionInterface` y el valor *flash* `abrir_invitar`;
-  - el limitador `envios-de-la-administradora` (agregarlo a la fila "Limitadores");
+  - la acción `LimitarEnviosDeLaAdministradora` y la excepción `LimiteDeEnviosAlcanzado` (mencionarlas también en la fila "Limitadores");
   - `DemoStaffSeeder`.
 
   Marcar como resueltos los avisos para la 003 y la fila de la zona horaria. Agregar los avisos para la 004, la 007 y de la 006 a la 016 del plan (punto de atención 7).
