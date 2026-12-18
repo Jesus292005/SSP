@@ -105,6 +105,7 @@ Cada funcionalidad actualiza esta lista antes de abrir su pull request, para que
 | Traducciones | `lang/es/` | `auth.php`, `passwords.php` y `validation.php`, solo con los mensajes y atributos que se usan. Cada funcionalidad agrega los suyos. | 002 |
 | Form Requests de contacto | `app/Http/Requests/Acceso/NormalizaContacto.php` | *Trait* que pasa el correo a minúsculas sin espacios y quita espacios y guiones del teléfono, con el mensaje propio de correo repetido. | 002 |
 | `DemoAccesoSeeder` | `database/seeders/Demo/DemoAccesoSeeder.php` | Un padre con el correo sin verificar, para mostrar "Revisa tu correo". | 002 |
+| Zona horaria `America/Tijuana` | `config/app.php` (`APP_TIMEZONE`) y `docs/modelo-de-datos.md` ("Convenciones") | Todas las fechas se guardan y se muestran en `America/Tijuana`, sin convertir a UTC. Decisión global del 2026-12-17: la 003 la configura (hasta entonces `config/app.php` sigue en `UTC`). | 003 |
 
 **Avisos para la 003 (staff y suplencia):**
 

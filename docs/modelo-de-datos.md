@@ -1,6 +1,6 @@
 # Modelo de datos
 
-**Actualizado:** 2026-12-06
+**Actualizado:** 2026-12-17
 
 Fuentes: constitución, "Decisiones funcionales" y los campos de los diseños (formato de consentimiento).
 
@@ -12,6 +12,7 @@ Fuentes: constitución, "Decisiones funcionales" y los campos de los diseños (f
 - (cifrado) = columna cifrada con el cast `encrypted`. No se usa para buscar, filtrar ni ordenar.
 - Los nombres de personas se guardan en tres columnas: `nombre`, `apellido_paterno` y `apellido_materno` (este último opcional). El contacto de emergencia es la excepción: un solo campo de nombre completo.
 - La edad no se guarda; se calcula a partir de la fecha de nacimiento.
+- **Zona horaria:** la aplicación usa `America/Tijuana` (variable `APP_TIMEZONE`). Todas las fechas y horas se guardan y se muestran en esa zona, sin convertir a UTC. Decisión global del 2026-12-17, configurada por la 003.
 
 ## Relaciones
 
@@ -45,6 +46,7 @@ Tabla de Laravel. Guarda a la administradora, al staff y a los padres (Tutor 1).
 | `estado_staff` | enum `EstadoCuentaStaff` | sí | Solo staff: `invitacion_enviada`, `activa`, `desactivada`. |
 | `activada_en` | timestamp | sí | Solo staff. |
 | `metodo_activacion` | enum | sí | Solo staff: `contrasena`, `google`. |
+| `desactivada_en` | timestamp | sí | Solo staff: cuándo se desactivó la cuenta; se borra al reactivarla. Lo agrega la 003. |
 | `recibe_avisos` | boolean | no | Padres; por defecto `true`. Controla el correo "Nuevo evento". |
 | `foto_ruta` | string | sí | Foto del Tutor 1, en el disco privado. |
 
