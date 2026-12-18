@@ -5,9 +5,12 @@ use App\Http\Controllers\Acceso\CorregirCorreoController;
 use App\Http\Controllers\Acceso\NuevaContrasenaController;
 use App\Http\Controllers\Acceso\RegistroController;
 use App\Http\Controllers\Acceso\VerificarCorreoController;
+use App\Http\Controllers\Administracion\StaffController;
 use App\Http\Controllers\CerrarSesionController;
 use App\Http\Controllers\Familias\MiCuentaController;
 use App\Http\Controllers\InicioController;
+use App\Http\Controllers\Staff\ActivarCuentaController;
+use App\Http\Controllers\Staff\CuentaActivadaController;
 use Illuminate\Foundation\Http\Middleware\PreventRequestForgery;
 use Illuminate\Support\Facades\Route;
 use Laravel\Fortify\Http\Controllers\AuthenticatedSessionController;
@@ -47,6 +50,14 @@ Route::middleware('guest')->group(function () {
     Route::post('/restablecer-contrasena', [NuevaContrasenaController::class, 'guardar'])->name('password.update');
 });
 
+// Activar la cuenta de staff desde el correo 3 (003; research §5). Sin `guest`: con una sesión
+// iniciada el controlador avisa "Cierra sesión para activar otra cuenta". La firma la revisa el
+// controlador para mostrar "Este enlace ya no es válido" en lugar de un 403.
+Route::middleware('throttle:activar-cuenta')->controller(ActivarCuentaController::class)->group(function () {
+    Route::get('/activar-cuenta/{token}', 'mostrar')->name('staff.activar');
+    Route::post('/activar-cuenta/{token}', 'guardar')->name('staff.activar.guardar');
+});
+
 // Con sesión. El navegador no guarda estas páginas: "atrás" después de cerrar sesión no
 // muestra datos (FR-006; research §8).
 Route::middleware(['auth', 'cache.headers:private;no_store'])->group(function () {
@@ -59,6 +70,11 @@ Route::middleware(['auth', 'cache.headers:private;no_store'])->group(function ()
         ->defaults('rol', 'staff')
         ->middleware('can:acceder-como-rol,rol')
         ->name('staff.inicio');
+
+    Route::get('/staff/cuenta-activada', CuentaActivadaController::class)
+        ->defaults('rol', 'staff')
+        ->middleware('can:acceder-como-rol,rol')
+        ->name('staff.cuenta-activada');
 
     Route::get('/familias', [InicioController::class, 'provisional'])
         ->defaults('rol', 'padre')
@@ -91,6 +107,23 @@ Route::middleware(['auth', 'cache.headers:private;no_store'])->group(function ()
             ->middleware('throttle:6,1')
             ->name('verification.verify');
     });
+
+    // Sección "Staff" (003; contracts/rutas.md). El Gate deja pasar a la suplente; cada acción
+    // exclusiva de la administradora lleva además su método de StaffPolicy o SuplenciaPolicy.
+    Route::middleware('can:acceder-como-rol,rol')
+        ->prefix('/administracion/staff')
+        ->controller(StaffController::class)
+        ->group(function () {
+            Route::get('/', 'index')
+                ->defaults('rol', 'administradora')
+                ->middleware('can:verLista,App\Models\User')
+                ->name('administracion.staff');
+
+            Route::post('/', 'invitar')
+                ->defaults('rol', 'administradora')
+                ->middleware('can:invitar,App\Models\User')
+                ->name('administracion.staff.invitar');
+        });
 
     Route::post('/cerrar-sesion', CerrarSesionController::class)->name('cerrar-sesion');
 });

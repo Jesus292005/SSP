@@ -25,20 +25,20 @@ description: "Lista de tareas de la funcionalidad 003 · Staff y suplencias"
 
 **Propósito**: confirmar con Boost las firmas del framework, configurar la zona horaria y preparar las traducciones (research §8 y la nota al inicio de research.md).
 
-- [ ] T001 Verificar que estás en la rama `003-staff-y-suplencias` con el árbol limpio. Ejecutar `sail up -d` y comprobar que el servidor MCP de Boost responde (`sail artisan boost:mcp`). Ejecutar `sail pest` completo como línea base: todo debe pasar antes de empezar.
-- [ ] T002 Con `search-docs` de Boost, confirmar las firmas que research.md revisó en `vendor/` sin Boost:
+- [X] T001 Verificar que estás en la rama `003-staff-y-suplencias` con el árbol limpio. Ejecutar `sail up -d` y comprobar que el servidor MCP de Boost responde (`sail artisan boost:mcp`). Ejecutar `sail pest` completo como línea base: todo debe pasar antes de empezar.
+- [X] T002 Con `search-docs` de Boost, confirmar las firmas que research.md revisó en `vendor/` sin Boost:
   - la opción `timezone` de la conexión de MySQL (`MySqlConnector`);
   - `PasswordBroker::createToken()` y `sendResetLink()`, y la clave `auth.passwords.users.throttle`;
   - `failed_at` en `DatabaseUuidFailedJobProvider`;
   - `URL::temporarySignedRoute()`.
 
   Confirmar también las que usan las tareas siguientes: `Request::hasValidSignature()`, `Gate::policy()`, `Response::denyAsNotFound()`, `HasOne::latestOfMany()`, `lockForUpdate()`, `Carbon::translatedFormat()`, `$exceptions->render()` con `TransportExceptionInterface`, `envelope()` y `content()` de un *Mailable*, las comprobaciones de `Mail::fake()` y `travelTo()`. Si algo no coincide, detenerse y corregir `specs/003-staff-y-suplencias/research.md` y los contratos antes de seguir (constitución, principio III). Al terminar, cambiar la nota del inicio de research.md para decir que las firmas ya se confirmaron con Boost.
-- [ ] T003 [P] Configurar la zona horaria (research §8). En `config/app.php`: `'timezone' => env('APP_TIMEZONE', 'America/Tijuana')`. En `.env.example`: `APP_TIMEZONE=America/Tijuana`, con un comentario que remita a la convención de `docs/modelo-de-datos.md`. Actualizar el `.env` local y regenerar la base local con `sail artisan migrate:fresh`. No configurar la zona en la conexión de MySQL.
-- [ ] T004 [P] Crear `tests/Feature/Entorno/ZonaHorariaTest.php` con las tres comprobaciones de research §8:
+- [X] T003 [P] Configurar la zona horaria (research §8). En `config/app.php`: `'timezone' => env('APP_TIMEZONE', 'America/Tijuana')`. En `.env.example`: `APP_TIMEZONE=America/Tijuana`, con un comentario que remita a la convención de `docs/modelo-de-datos.md`. Actualizar el `.env` local y regenerar la base local con `sail artisan migrate:fresh`. No configurar la zona en la conexión de MySQL.
+- [X] T004 [P] Crear `tests/Feature/Entorno/ZonaHorariaTest.php` con las tres comprobaciones de research §8:
   - `config('app.timezone')` y `date_default_timezone_get()` valen `America/Tijuana`;
   - con `travelTo()` en una hora local conocida, un registro hecho con `RegistrarEnAuditoria` guarda ese mismo texto de hora en `registros_auditoria.created_at` (consulta cruda con `DB::selectOne`);
   - solo las dos migraciones que ya existen contienen `useCurrent()`.
-- [ ] T005 [P] Ampliar `lang/es/auth.php` con `desactivada` ("Tu cuenta está desactivada. Comunícate con la administradora del programa."). Ampliar `lang/es/validation.php` solo con lo que usa la 003 y todavía no está: las reglas `date`, `after` y `after_or_equal` (la usa `inicio` en T036), los atributos `inicio` ("inicio") y `fin` ("fin"), y el mensaje propio `custom.inicio.cruce` ("Esta persona ya tiene permisos de administradora en parte de ese periodo.").
+- [X] T005 [P] Ampliar `lang/es/auth.php` con `desactivada` ("Tu cuenta está desactivada. Comunícate con la administradora del programa."). Ampliar `lang/es/validation.php` solo con lo que usa la 003 y todavía no está: las reglas `date`, `after` y `after_or_equal` (la usa `inicio` en T036), los atributos `inicio` ("inicio") y `fin` ("fin"), y el mensaje propio `custom.inicio.cruce` ("Esta persona ya tiene permisos de administradora en parte de ese periodo.").
 
 **Punto de control**: firmas confirmadas, zona horaria activa y su prueba en verde.
 
@@ -50,18 +50,18 @@ description: "Lista de tareas de la funcionalidad 003 · Staff y suplencias"
 
 **⚠️ Ninguna historia empieza antes de terminar esta fase.**
 
-- [ ] T006 Crear la migración `database/migrations/2026_12_18_000000_agregar_cuenta_de_staff_a_users_table.php` con las columnas de data-model.md `User.estado_staff`, `User.activada_en`, `User.metodo_activacion` y `User.desactivada_en`. Su `up()` deja en `activa` las filas que ya existan con `rol = staff`, y su `down()` borra las cuatro columnas. No tocar las migraciones de la 001 ni de la 002.
-- [ ] T007 [P] Crear la migración `database/migrations/2026_12_18_000001_crear_invitaciones_staff_table.php` con las columnas de data-model.md `InvitacionStaff.user_id`, `InvitacionStaff.token_hash`, `InvitacionStaff.expira_en`, `InvitacionStaff.usada_en` e `InvitacionStaff.enviada_por`, más las marcas de tiempo. Sin `useCurrent()`.
-- [ ] T008 [P] Crear la migración `database/migrations/2026_12_18_000002_crear_suplencias_table.php` con las columnas de data-model.md `Suplencia.user_id`, `Suplencia.inicio`, `Suplencia.fin`, `Suplencia.otorgada_por`, `Suplencia.revocada_en` y `Suplencia.revocada_por`, las marcas de tiempo y el índice `(user_id, fin)`. Sin `useCurrent()`. Después de T006 a T008, ejecutar `sail artisan migrate`.
-- [ ] T009 [P] Crear los enums `app/Enums/EstadoCuentaStaff.php`, `app/Enums/MetodoActivacion.php` y `app/Enums/EstadoSuplencia.php`, con los casos y métodos de data-model.md ("Enums nuevos").
-- [ ] T010 [P] Crear el enum `app/Enums/RolEfectivo.php` (data-model.md, "Enums nuevos"; research §1): `desde(Rol)`, `subtituloMenu()`, `descripcion()` y `rutaInicio()`. Para la administradora, el staff y los padres, reutiliza los métodos equivalentes de `App\Enums\Rol`. Para la suplente: el subtítulo de la administradora, la descripción "Suplente" y la ruta `administracion.inicio`.
-- [ ] T011 [P] Crear las pruebas unitarias `tests/Unit/RolEfectivoTest.php` (`desde()` para cada `Rol` y los tres métodos para los cuatro casos) y `tests/Unit/EstadoCuentaStaffTest.php` (etiquetas, colores y `orden()`).
-- [ ] T012 Crear los modelos `app/Models/InvitacionStaff.php` y `app/Models/Suplencia.php`, con `$table`, `$fillable`, `casts()`, relaciones (`user`, `enviadaPor`, `otorgadaPor` y `revocadaPor`) y PHPDoc, según data-model.md, columnas de `InvitacionStaff.*` y `Suplencia.*`. Métodos: `InvitacionStaff::estaVencida()`, y en `Suplencia`, `estado(): EstadoSuplencia` (en el orden de la tabla "Estado calculado"), los *scopes* `vigentes()` y `programadasOVigentes()`, y `periodoParaMostrar()` (fechas con `translatedFormat`, research §10).
-- [ ] T013 Actualizar `app/Models/User.php` (data-model.md, "`users` (columnas nuevas)"). Agregar `User.estado_staff`, `User.activada_en`, `User.metodo_activacion` y `User.desactivada_en` a `$fillable` y `casts()`, completar el PHPDoc y agregar `suplencias()`, `invitacionVigente()` (`latestOfMany` sobre las invitaciones sin usar), `esStaffActiva()` y `fechaDeEstadoParaMostrar()` con los tres textos de data-model.md, incluido "· venció". `rolEfectivo()` y `rutaInicio()` se cambian en T017. Es una pieza de la 001 y la 002: avisar en el pull request.
-- [ ] T014 [P] Actualizar `database/factories/UserFactory.php` (data-model.md, "*Factory*"): `staff()` deja la cuenta `activa`, con `activada_en` y `metodo_activacion`. Agregar los estados `invitado()` y `desactivado()`. Crear `database/factories/InvitacionStaffFactory.php` (estados `vencida()` y `usada()`, y una constante pública con el token conocido cuya huella guarda `definition()`) y `database/factories/SuplenciaFactory.php` (estados `programada()`, `vigente()`, `vencida()` y `revocada()`). Agregar `HasFactory` a los dos modelos nuevos. `UserFactory` es una pieza de la 001 y la 002: avisar en el pull request.
-- [ ] T015 [P] Crear `tests/Unit/EstadoSuplenciaTest.php`: `Suplencia::estado()` con `travelTo()` en los límites exactos (un segundo antes del inicio, en el inicio, un segundo antes del fin y en el fin), una revocada que sigue en su periodo, y etiquetas y colores del enum. Ampliar `tests/Unit/UserTest.php` con `esStaffActiva()` y `fechaDeEstadoParaMostrar()` en los tres estados y con la invitación vencida.
-- [ ] T016 Crear `tests/Feature/Staff/RolEfectivoTest.php` con los casos de contracts/rol-efectivo.md ("Pruebas nuevas"), para suplencias programadas, vigentes, vencidas y revocadas: páginas por rol efectivo, inicio de sesión con la página intentada, pie del menú "Suplente", vencimiento con `travel()` en la misma sesión, `rol_efectivo` en la auditoría y una cuenta desactivada con una suplencia vigente que no es suplente. Que la opción "Staff" aparezca en el menú se comprueba en la US2 (T034). Las pruebas deben fallar.
-- [ ] T017 Pasar todo el sistema al rol efectivo, **en una sola tarea** (plan, punto de atención 3; research §1 y §2; contracts/rol-efectivo.md):
+- [X] T006 Crear la migración `database/migrations/2026_12_18_000000_agregar_cuenta_de_staff_a_users_table.php` con las columnas de data-model.md `User.estado_staff`, `User.activada_en`, `User.metodo_activacion` y `User.desactivada_en`. Su `up()` deja en `activa` las filas que ya existan con `rol = staff`, y su `down()` borra las cuatro columnas. No tocar las migraciones de la 001 ni de la 002.
+- [X] T007 [P] Crear la migración `database/migrations/2026_12_18_000001_crear_invitaciones_staff_table.php` con las columnas de data-model.md `InvitacionStaff.user_id`, `InvitacionStaff.token_hash`, `InvitacionStaff.expira_en`, `InvitacionStaff.usada_en` e `InvitacionStaff.enviada_por`, más las marcas de tiempo. Sin `useCurrent()`.
+- [X] T008 [P] Crear la migración `database/migrations/2026_12_18_000002_crear_suplencias_table.php` con las columnas de data-model.md `Suplencia.user_id`, `Suplencia.inicio`, `Suplencia.fin`, `Suplencia.otorgada_por`, `Suplencia.revocada_en` y `Suplencia.revocada_por`, las marcas de tiempo y el índice `(user_id, fin)`. Sin `useCurrent()`. Después de T006 a T008, ejecutar `sail artisan migrate`.
+- [X] T009 [P] Crear los enums `app/Enums/EstadoCuentaStaff.php`, `app/Enums/MetodoActivacion.php` y `app/Enums/EstadoSuplencia.php`, con los casos y métodos de data-model.md ("Enums nuevos").
+- [X] T010 [P] Crear el enum `app/Enums/RolEfectivo.php` (data-model.md, "Enums nuevos"; research §1): `desde(Rol)`, `subtituloMenu()`, `descripcion()` y `rutaInicio()`. Para la administradora, el staff y los padres, reutiliza los métodos equivalentes de `App\Enums\Rol`. Para la suplente: el subtítulo de la administradora, la descripción "Suplente" y la ruta `administracion.inicio`.
+- [X] T011 [P] Crear las pruebas unitarias `tests/Unit/RolEfectivoTest.php` (`desde()` para cada `Rol` y los tres métodos para los cuatro casos) y `tests/Unit/EstadoCuentaStaffTest.php` (etiquetas, colores y `orden()`).
+- [X] T012 Crear los modelos `app/Models/InvitacionStaff.php` y `app/Models/Suplencia.php`, con `$table`, `$fillable`, `casts()`, relaciones (`user`, `enviadaPor`, `otorgadaPor` y `revocadaPor`) y PHPDoc, según data-model.md, columnas de `InvitacionStaff.*` y `Suplencia.*`. Métodos: `InvitacionStaff::estaVencida()`, y en `Suplencia`, `estado(): EstadoSuplencia` (en el orden de la tabla "Estado calculado"), los *scopes* `vigentes()` y `programadasOVigentes()`, y `periodoParaMostrar()` (fechas con `translatedFormat`, research §10).
+- [X] T013 Actualizar `app/Models/User.php` (data-model.md, "`users` (columnas nuevas)"). Agregar `User.estado_staff`, `User.activada_en`, `User.metodo_activacion` y `User.desactivada_en` a `$fillable` y `casts()`, completar el PHPDoc y agregar `suplencias()`, `invitacionVigente()` (`latestOfMany` sobre las invitaciones sin usar), `esStaffActiva()` y `fechaDeEstadoParaMostrar()` con los tres textos de data-model.md, incluido "· venció". `rolEfectivo()` y `rutaInicio()` se cambian en T017. Es una pieza de la 001 y la 002: avisar en el pull request.
+- [X] T014 [P] Actualizar `database/factories/UserFactory.php` (data-model.md, "*Factory*"): `staff()` deja la cuenta `activa`, con `activada_en` y `metodo_activacion`. Agregar los estados `invitado()` y `desactivado()`. Crear `database/factories/InvitacionStaffFactory.php` (estados `vencida()` y `usada()`, y una constante pública con el token conocido cuya huella guarda `definition()`) y `database/factories/SuplenciaFactory.php` (estados `programada()`, `vigente()`, `vencida()` y `revocada()`). Agregar `HasFactory` a los dos modelos nuevos. `UserFactory` es una pieza de la 001 y la 002: avisar en el pull request.
+- [X] T015 [P] Crear `tests/Unit/EstadoSuplenciaTest.php`: `Suplencia::estado()` con `travelTo()` en los límites exactos (un segundo antes del inicio, en el inicio, un segundo antes del fin y en el fin), una revocada que sigue en su periodo, y etiquetas y colores del enum. Ampliar `tests/Unit/UserTest.php` con `esStaffActiva()` y `fechaDeEstadoParaMostrar()` en los tres estados y con la invitación vencida.
+- [X] T016 Crear `tests/Feature/Staff/RolEfectivoTest.php` con los casos de contracts/rol-efectivo.md ("Pruebas nuevas"), para suplencias programadas, vigentes, vencidas y revocadas: páginas por rol efectivo, inicio de sesión con la página intentada, pie del menú "Suplente", vencimiento con `travel()` en la misma sesión, `rol_efectivo` en la auditoría y una cuenta desactivada con una suplencia vigente que no es suplente. Que la opción "Staff" aparezca en el menú se comprueba en la US2 (T034). Las pruebas deben fallar.
+- [X] T017 Pasar todo el sistema al rol efectivo, **en una sola tarea** (plan, punto de atención 3; research §1 y §2; contracts/rol-efectivo.md):
   - `User::rolEfectivo(): RolEfectivo` (sin memorizar el resultado) y `User::rutaInicio()`, en `app/Models/User.php`.
   - El Gate `acceder-como-rol` en `app/Providers/AppServiceProvider.php`, con la tabla de research §2.
   - `app/Acciones/RegistrarEnAuditoria.php`: guardar `rolEfectivo()->value`.
@@ -70,13 +70,13 @@ description: "Lista de tareas de la funcionalidad 003 · Staff y suplencias"
   - En `tests/Unit/UserTest.php`, cambiar la expectativa de `rolEfectivo()` de texto a enum.
 
   Ejecutar `sail pest` completo: las pruebas de no regresión de contracts/rol-efectivo.md deben pasar sin cambios, y T016 también. Son piezas de la 001 y la 002: avisar en el pull request.
-- [ ] T018 Crear la página "Staff" vacía:
+- [X] T018 Crear la página "Staff" vacía:
   - `app/Policies/StaffPolicy.php`, con un método privado que pregunta si `rolEfectivo()` es `RolEfectivo::Administradora`, otro que responde `Response::denyAsNotFound()` si `{cuenta}` no es staff (research §9) y `verLista` (administradora o suplente).
   - En `AppServiceProvider`, registrar `Gate::policy(User::class, StaffPolicy::class)`.
   - `app/Http/Controllers/Administracion/StaffController.php`, con `index`.
   - La ruta `administracion.staff` en `routes/web.php`, dentro del grupo con sesión, con `->defaults('rol', 'administradora')`, `can:acceder-como-rol,rol` y `can:verLista,App\Models\User` (contracts/rutas.md).
   - `resources/views/administracion/staff/index.blade.php`, con `<x-layouts.app titulo="Staff">`, el encabezado y los lugares para el apartado de suplencias y la lista.
-- [ ] T019 En `bootstrap/app.php`, agregar el `render` de `TransportExceptionInterface` para las rutas `administracion.staff.*` y `administracion.suplencias.*`: `back()->withInput()` con el aviso de error "No pudimos enviar el correo. No se guardó ningún cambio; inténtalo de nuevo." En `administracion.staff.invitar` agrega además el valor *flash* `abrir_invitar`, para que la ventana se vuelva a abrir con lo escrito (research §6; contracts/rutas.md, "Falla de un correo"). El registro con texto fijo de la 002 no cambia. Es una pieza de la 002: avisar en el pull request.
+- [X] T019 En `bootstrap/app.php`, agregar el `render` de `TransportExceptionInterface` para las rutas `administracion.staff.*` y `administracion.suplencias.*`: `back()->withInput()` con el aviso de error "No pudimos enviar el correo. No se guardó ningún cambio; inténtalo de nuevo." En `administracion.staff.invitar` agrega además el valor *flash* `abrir_invitar`, para que la ventana se vuelva a abrir con lo escrito (research §6; contracts/rutas.md, "Falla de un correo"). El registro con texto fijo de la 002 no cambia. Es una pieza de la 002: avisar en el pull request.
 
 **Punto de control**: tablas, modelos y rol efectivo listos. Toda la suite de la 001 y la 002 en verde, y la página "Staff" responde a la administradora y a la suplente.
 
@@ -90,7 +90,7 @@ description: "Lista de tareas de la funcionalidad 003 · Staff y suplencias"
 
 ### Pruebas de la historia 1
 
-- [ ] T020 [P] [US1] Crear `tests/Feature/Staff/InvitarStaffTest.php` con lo que lista quickstart (historia 1):
+- [X] T020 [P] [US1] Crear `tests/Feature/Staff/InvitarStaffTest.php` con lo que lista quickstart (historia 1):
   - validaciones en la bolsa `invitar`;
   - correo repetido de cualquier rol, y correo normalizado a minúsculas;
   - cuenta staff en `invitacion_enviada`, sin contraseña;
@@ -98,7 +98,7 @@ description: "Lista de tareas de la funcionalidad 003 · Staff y suplencias"
   - auditoría `cuenta.creada` e `invitacion.enviada` (contracts/auditoria.md);
   - una falla de transporte simulada no deja filas, muestra el aviso de error y vuelve a abrir la ventana con lo escrito (valor *flash* `abrir_invitar` y `old()`);
   - 403 para suplente, staff y padre, y `login` sin sesión.
-- [ ] T021 [P] [US1] Crear `tests/Feature/Staff/ActivarCuentaTest.php` con lo que lista quickstart (historia 1):
+- [X] T021 [P] [US1] Crear `tests/Feature/Staff/ActivarCuentaTest.php` con lo que lista quickstart (historia 1):
   - la pantalla con el correo fijo;
   - contraseña corta o que no coincide;
   - la activación: estado, `activada_en`, método, correo verificado, `usada_en` y sesión regenerada; después "Tu cuenta está lista" y `staff.inicio`;
@@ -111,30 +111,30 @@ description: "Lista de tareas de la funcionalidad 003 · Staff y suplencias"
 
 ### Implementación de la historia 1
 
-- [ ] T022 [P] [US1] Crear `app/Http/Requests/Administracion/InvitarStaffRequest.php`, con el *trait* `NormalizaContacto`, la bolsa de errores `invitar` (`$errorBag`) y las reglas de nombre(s), apellido paterno, apellido materno opcional y correo único en `users` (FR-001 y FR-002; mismas longitudes que `CrearCuentaRequest` de la 002). Sin teléfono.
-- [ ] T023 [P] [US1] Crear el *Mailable* `app/Mail/InvitacionDeStaff.php` y su vista `resources/views/correos/invitacion-staff.blade.php` según contracts/correos.md ("Correo 3"), con `correos.layout` y `correos.boton` de la 002.
-- [ ] T024 [US1] Agregar `StaffPolicy::invitar` (solo la administradora) en `app/Policies/StaffPolicy.php`.
-- [ ] T025 [US1] Crear la acción `app/Acciones/InvitarStaff.php`. Dentro de una `DB::transaction`:
+- [X] T022 [P] [US1] Crear `app/Http/Requests/Administracion/InvitarStaffRequest.php`, con el *trait* `NormalizaContacto`, la bolsa de errores `invitar` (`$errorBag`) y las reglas de nombre(s), apellido paterno, apellido materno opcional y correo único en `users` (FR-001 y FR-002; mismas longitudes que `CrearCuentaRequest` de la 002). Sin teléfono.
+- [X] T023 [P] [US1] Crear el *Mailable* `app/Mail/InvitacionDeStaff.php` y su vista `resources/views/correos/invitacion-staff.blade.php` según contracts/correos.md ("Correo 3"), con `correos.layout` y `correos.boton` de la 002.
+- [X] T024 [US1] Agregar `StaffPolicy::invitar` (solo la administradora) en `app/Policies/StaffPolicy.php`.
+- [X] T025 [US1] Crear la acción `app/Acciones/InvitarStaff.php`. Dentro de una `DB::transaction`:
   - crear la cuenta con `User::create()` (rol staff y data-model.md `User.estado_staff` en `invitacion_enviada`), **sin** disparar `Registered`;
   - generar el token y crear la invitación (data-model.md: `InvitacionStaff.token_hash` con la huella y `InvitacionStaff.expira_en` a 7 días);
   - registrar `cuenta.creada` e `invitacion.enviada`;
   - al final, enviar `InvitacionDeStaff` con el enlace de `URL::temporarySignedRoute('staff.activar', …)` (research §5 y §6).
 
   La acción genera el token y guarda la invitación, porque guardar es una regla de negocio (constitución, "Estructura"). Como `ReenviarInvitacion` (T045) hace lo mismo, el modelo ofrece como mucho un método estático puro, `InvitacionStaff::huella(string $token): string`, que calcula la huella sin guardar nada.
-- [ ] T026 [US1] Agregar `StaffController@invitar` y la ruta `administracion.staff.invitar` en `routes/web.php` (contracts/rutas.md). En `resources/views/administracion/staff/index.blade.php`, agregar el botón "Invitar staff" y la ventana de los diseños `12` y `M12` (hoja inferior en el celular): `<x-campo>` con `bolsa="invitar"`, el texto informativo del escenario 1.1 y sin "Asignar a eventos" (FR-037). Los dos solo se muestran con `@can('invitar', App\Models\User::class)`. La ventana se vuelve a abrir sola, con lo escrito, si la bolsa `invitar` tiene errores o si llega el valor *flash* `abrir_invitar` (falla del correo, T019); con errores, el foco va al primer campo con error.
-- [ ] T027 [P] [US1] Crear `app/Http/Requests/Staff/ActivarCuentaRequest.php`: contraseña obligatoria, de al menos 8 caracteres y confirmada (FR-006).
-- [ ] T028 [US1] Crear la acción `app/Acciones/ActivarCuentaDeStaff.php`. Dentro de una `DB::transaction`, bloquear las filas en el orden común de research §5 ("Concurrencia"): primero la cuenta y después la invitación, las dos con `lockForUpdate`, para no chocar con `CancelarInvitacion`, `ReenviarInvitacion` y `EditarCuentaDeStaff`, que bloquean la cuenta primero. Volver a revisar que la invitación siga existiendo, sin usar y sin vencer, y la cuenta en `invitacion_enviada`; si algo falla, lanzar una excepción que el controlador convierta en la vista "Este enlace ya no es válido". Después:
+- [X] T026 [US1] Agregar `StaffController@invitar` y la ruta `administracion.staff.invitar` en `routes/web.php` (contracts/rutas.md). En `resources/views/administracion/staff/index.blade.php`, agregar el botón "Invitar staff" y la ventana de los diseños `12` y `M12` (hoja inferior en el celular): `<x-campo>` con `bolsa="invitar"`, el texto informativo del escenario 1.1 y sin "Asignar a eventos" (FR-037). Los dos solo se muestran con `@can('invitar', App\Models\User::class)`. La ventana se vuelve a abrir sola, con lo escrito, si la bolsa `invitar` tiene errores o si llega el valor *flash* `abrir_invitar` (falla del correo, T019); con errores, el foco va al primer campo con error.
+- [X] T027 [P] [US1] Crear `app/Http/Requests/Staff/ActivarCuentaRequest.php`: contraseña obligatoria, de al menos 8 caracteres y confirmada (FR-006).
+- [X] T028 [US1] Crear la acción `app/Acciones/ActivarCuentaDeStaff.php`. Dentro de una `DB::transaction`, bloquear las filas en el orden común de research §5 ("Concurrencia"): primero la cuenta y después la invitación, las dos con `lockForUpdate`, para no chocar con `CancelarInvitacion`, `ReenviarInvitacion` y `EditarCuentaDeStaff`, que bloquean la cuenta primero. Volver a revisar que la invitación siga existiendo, sin usar y sin vencer, y la cuenta en `invitacion_enviada`; si algo falla, lanzar una excepción que el controlador convierta en la vista "Este enlace ya no es válido". Después:
   - guardar la contraseña y data-model.md `User.estado_staff` (`activa`), `User.activada_en`, `User.metodo_activacion` (`contrasena`) y `email_verified_at`;
   - guardar `InvitacionStaff.usada_en`;
   - registrar `cuenta.activada` y `sesion.iniciada` (`origen: activacion`).
-- [ ] T029 [US1] Crear `app/Http/Controllers/Staff/ActivarCuentaController.php` (`mostrar` y `guardar`) y `app/Http/Controllers/Staff/CuentaActivadaController.php`, según contracts/rutas.md y research §5:
+- [X] T029 [US1] Crear `app/Http/Controllers/Staff/ActivarCuentaController.php` (`mostrar` y `guardar`) y `app/Http/Controllers/Staff/CuentaActivadaController.php`, según contracts/rutas.md y research §5:
   - **Orden de revisión**: firma (`hasValidSignature()`, sin el middleware `signed`), invitación por su huella, `usada_en`, `expira_en` y estado de la cuenta.
   - **Con sesión iniciada**: redirige a `rutaInicio()` con el aviso informativo "Cierra sesión para activar otra cuenta", sin tocar la invitación.
   - **Al activar**: `Auth::login()`, regenerar la sesión y redirigir a `staff.cuenta-activada` con el valor *flash* `cuenta_activada`.
 
   Agregar a `routes/web.php` `staff.activar` y `staff.activar.guardar` (fuera del grupo con sesión, sin `guest` y con `throttle:10,1`, con el aviso de advertencia de la 002), y `staff.cuenta-activada` dentro del grupo con sesión (`rol = staff`).
-- [ ] T030 [P] [US1] Crear las vistas `resources/views/staff/activar-cuenta.blade.php` (`S07`/`MS07`), `resources/views/staff/cuenta-activada.blade.php` (`S08`/`MS08`, con el botón "Ir a mis eventos") y `resources/views/staff/enlace-no-valido.blade.php` (`S09`/`MS09`, con "Ir a iniciar sesión"), con `<x-layouts.acceso>` y sin Google ni "Te asignaron a" (FR-037).
-- [ ] T031 [US1] En `app/Models/User.php`, sobrescribir `sendPasswordResetNotification()` para que no envíe nada a una cuenta staff cuyo estado no sea `activa` (research §4; FR-009). Comprobar que la respuesta de "¿Olvidaste tu contraseña?" no cambia (`RespuestaEnlaceDeRecuperacion`).
+- [X] T030 [P] [US1] Crear las vistas `resources/views/staff/activar-cuenta.blade.php` (`S07`/`MS07`), `resources/views/staff/cuenta-activada.blade.php` (`S08`/`MS08`, con el botón "Ir a mis eventos") y `resources/views/staff/enlace-no-valido.blade.php` (`S09`/`MS09`, con "Ir a iniciar sesión"), con `<x-layouts.acceso>` y sin Google ni "Te asignaron a" (FR-037).
+- [X] T031 [US1] En `app/Models/User.php`, sobrescribir `sendPasswordResetNotification()` para que no envíe nada a una cuenta staff cuyo estado no sea `activa` (research §4; FR-009). Comprobar que la respuesta de "¿Olvidaste tu contraseña?" no cambia (`RespuestaEnlaceDeRecuperacion`).
 
 **Punto de control**: T020 y T021 en verde. Una persona invitada activa su cuenta de principio a fin.
 

@@ -12,7 +12,8 @@
 |       'texto' => 'Eventos',
 |       'icono' => 'calendario',            // vista de resources/views/components/iconos/
 |       'ruta' => 'eventos.index',          // nombre de la ruta
-|       'roles' => ['administradora'],      // valores del enum App\Enums\Rol, como texto
+|       'roles' => ['administradora'],      // valores del enum App\Enums\RolEfectivo, como texto
+|                                           // (incluye 'suplente' desde la 003)
 |       'indicador' => App\...\MiIndicador::class,  // opcional: clase invocable que recibe
 |                                           // al User y devuelve bool (punto verde, 009)
 |   ],

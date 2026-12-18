@@ -37,6 +37,6 @@ class EntrarComoController extends Controller
 
         $iniciarSesionDemo->ejecutar($usuario, $request->session());
 
-        return redirect()->route($usuario->rol->rutaInicio());
+        return redirect()->route($usuario->rutaInicio());
     }
 }

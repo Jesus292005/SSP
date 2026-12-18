@@ -1,0 +1,55 @@
+<?php
+
+namespace App\Http\Controllers\Administracion;
+
+use App\Acciones\InvitarStaff;
+use App\Enums\TipoAviso;
+use App\Http\Controllers\Controller;
+use App\Http\Requests\Administracion\InvitarStaffRequest;
+use App\Models\User;
+use Illuminate\Contracts\View\View;
+use Illuminate\Http\RedirectResponse;
+use Illuminate\Http\Request;
+use Illuminate\Support\ViewErrorBag;
+
+/**
+ * Sección "Staff" de la administradora (003). La ruta exige el Gate acceder-como-rol con el
+ * rol administradora y cada acción, su método de StaffPolicy (contracts/rutas.md).
+ */
+class StaffController extends Controller
+{
+    public function index(Request $request): View
+    {
+        return view('administracion.staff.index', [
+            'abrirInvitar' => $this->debeAbrirInvitar($request),
+        ]);
+    }
+
+    public function invitar(InvitarStaffRequest $request, InvitarStaff $invitarStaff): RedirectResponse
+    {
+        /** @var User $administradora */
+        $administradora = $request->user();
+        /** @var array{nombre: string, apellido_paterno: string, apellido_materno: string|null, email: string} $datos */
+        $datos = $request->safe()->only(['nombre', 'apellido_paterno', 'apellido_materno', 'email']);
+
+        $invitarStaff->ejecutar($administradora, $datos);
+
+        return redirect()->route('administracion.staff')->with('aviso', [
+            'tipo' => TipoAviso::Exito->value,
+            'titulo' => 'Invitación enviada',
+            'texto' => 'Le enviamos un correo para que active su cuenta.',
+        ]);
+    }
+
+    /**
+     * La ventana "Invitar staff" se vuelve a abrir sola si hubo errores o si falló el correo
+     * (research §6). Se decide aquí para que la vista no tenga lógica.
+     */
+    private function debeAbrirInvitar(Request $request): bool
+    {
+        $errores = $request->session()->get('errors');
+        $conErrores = $errores instanceof ViewErrorBag && $errores->getBag('invitar')->isNotEmpty();
+
+        return $conErrores || $request->session()->get('abrir_invitar') === true;
+    }
+}

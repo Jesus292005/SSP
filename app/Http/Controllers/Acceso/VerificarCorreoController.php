@@ -21,7 +21,7 @@ class VerificarCorreoController extends Controller
         $cuenta = $request->user();
 
         if ($cuenta->hasVerifiedEmail()) {
-            return redirect()->route($cuenta->rol->rutaInicio());
+            return redirect()->route($cuenta->rutaInicio());
         }
 
         $esValido = $request->hasValidSignature()
@@ -38,7 +38,7 @@ class VerificarCorreoController extends Controller
 
         $verificarCorreo->ejecutar($cuenta);
 
-        return redirect()->route($cuenta->rol->rutaInicio())->with('aviso', [
+        return redirect()->route($cuenta->rutaInicio())->with('aviso', [
             'tipo' => TipoAviso::Exito->value,
             'titulo' => 'Tu correo quedó verificado',
             'texto' => 'Ya puedes usar el sistema.',

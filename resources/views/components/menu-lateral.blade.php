@@ -3,7 +3,7 @@
     <div class="px-6 pt-6">
         <x-logotipos />
         <p class="mt-4 text-sm leading-tight font-bold text-white">Explorando, creando e innovando</p>
-        <p class="mt-0.5 text-xs text-menu-texto-tenue">{{ $usuario->rol->subtituloMenu() }}</p>
+        <p class="mt-0.5 text-xs text-menu-texto-tenue">{{ $usuario->rolEfectivo()->subtituloMenu() }}</p>
     </div>
 
     <nav aria-labelledby="titulo-menu" class="mt-8 flex-1 overflow-y-auto px-4">
@@ -39,7 +39,7 @@
             <x-avatar :usuario="$usuario" />
             <div class="min-w-0">
                 <p class="truncate text-sm font-semibold text-white">{{ $usuario->nombreCompleto() }}</p>
-                <p class="truncate text-xs text-menu-texto-tenue">{{ $usuario->rol->descripcion() }}</p>
+                <p class="truncate text-xs text-menu-texto-tenue">{{ $usuario->rolEfectivo()->descripcion() }}</p>
             </div>
         </div>
         <form method="POST" action="{{ route('cerrar-sesion') }}" class="mt-3">

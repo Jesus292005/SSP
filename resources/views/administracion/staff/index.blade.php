@@ -1,0 +1,25 @@
+{{--
+    Sección "Staff" (003; diseños admin/11 y admin/M11). Arriba, el apartado de suplencias; abajo,
+    la lista de cuentas. Cada historia agrega los botones de sus propias rutas, siempre con @can:
+    la suplente ve la lista sin acciones (FR-013).
+--}}
+<x-layouts.app titulo="Staff">
+    <div x-data="{ invitar: @js($abrirInvitar) }" data-abrir-invitar="{{ $abrirInvitar ? 'true' : 'false' }}">
+        <div class="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
+            <div>
+                <h1 class="text-2xl font-bold text-texto sm:text-3xl">Staff</h1>
+                <p class="mt-1 text-sm text-texto-secundario sm:text-base">Personas que apoyan en los eventos. Solo ven datos de menores en los eventos asignados, mientras están en curso.</p>
+            </div>
+            @can('invitar', App\Models\User::class)
+                <x-boton tipo="button" x-on:click="invitar = true" class="w-full shrink-0 sm:w-auto">
+                    <x-icono nombre="correo" class="size-5" />
+                    Invitar staff
+                </x-boton>
+            @endcan
+        </div>
+
+        @can('invitar', App\Models\User::class)
+            @include('administracion.staff.partes.ventana-invitar')
+        @endcan
+    </div>
+</x-layouts.app>

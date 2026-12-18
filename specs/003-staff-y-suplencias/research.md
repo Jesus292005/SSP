@@ -4,7 +4,7 @@
 
 Cada sección registra una decisión, por qué se tomó y qué alternativas se descartaron. No quedan puntos "NEEDS CLARIFICATION".
 
-> **Nota**: el servidor MCP de Laravel Boost no se pudo conectar en esta sesión. Las firmas del framework citadas aquí se revisaron directamente en `vendor/` (Laravel 13 y Fortify 1.45): `MySqlConnector` (opción `timezone`), `PasswordBroker::createToken()` y `sendResetLink()`, `DatabaseUuidFailedJobProvider` (`failed_at`) y `URL::temporarySignedRoute()`. La primera tarea de implementación las confirma con `search-docs` de Boost; si alguna no coincide, se ajusta este documento antes de seguir (constitución, principio III).
+> **Nota**: las firmas del framework se confirmaron con `search-docs` de Boost el 2026-12-18 (T002): `URL::temporarySignedRoute()`, `Request::hasValidSignature()`, `Password::sendResetLink()`, la clave `throttle` de `auth.passwords`, `sendPasswordResetNotification()`, `RateLimiter::attempt()` (con el *decay* como cuarto argumento), `Gate::policy()`, `Response::denyAsNotFound()`, `latestOfMany()`, `lockForUpdate()`, `$exceptions->render()`, `envelope()` y `content()` de un *Mailable*, `Mail::fake()` y `travelTo()`. La documentación no cubre cuatro detalles internos, que se volvieron a revisar en `vendor/` y coinciden: `PasswordBroker::createToken()`, la opción `timezone` de `MySqlConnector`, `failed_at` en `DatabaseUuidFailedJobProvider` y `translatedFormat()` de Carbon.
 
 ## §1. Rol efectivo
 

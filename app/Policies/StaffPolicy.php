@@ -1,0 +1,35 @@
+<?php
+
+namespace App\Policies;
+
+use App\Enums\RolEfectivo;
+use App\Models\User;
+
+/**
+ * Autorización de la sección "Staff" (research §9). Se registra a mano con
+ * Gate::policy(User::class, StaffPolicy::class) porque el nombre no sigue la convención.
+ *
+ * Ver la lista: administradora o suplente. Todo lo demás es exclusivo de la administradora:
+ * el Gate acceder-como-rol de la ruta deja pasar a la suplente, así que no basta (FR-025).
+ * Si {cuenta} no es staff se responde 404, para no confirmar qué identificadores existen.
+ */
+class StaffPolicy
+{
+    public function verLista(User $usuario): bool
+    {
+        return in_array($usuario->rolEfectivo(), [RolEfectivo::Administradora, RolEfectivo::Suplente], true);
+    }
+
+    public function invitar(User $usuario): bool
+    {
+        return $this->esAdministradora($usuario);
+    }
+
+    /**
+     * Si actúa como administradora. La suplente queda fuera.
+     */
+    private function esAdministradora(User $usuario): bool
+    {
+        return $usuario->rolEfectivo() === RolEfectivo::Administradora;
+    }
+}

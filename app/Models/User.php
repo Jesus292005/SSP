@@ -2,19 +2,24 @@
 
 namespace App\Models;
 
+use App\Enums\EstadoCuentaStaff;
+use App\Enums\MetodoActivacion;
 use App\Enums\Rol;
+use App\Enums\RolEfectivo;
 use Carbon\CarbonInterface;
 use Database\Factories\UserFactory;
 use Illuminate\Contracts\Auth\MustVerifyEmail;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
+use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Database\Eloquent\Relations\HasOne;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
 
 /**
  * Cuenta de una persona del sistema: administradora, staff o padre.
  *
- * La 001 agrega nombre, apellidos y rol; la 002, teléfono y avisos. Las demás columnas
- * las agregan las funcionalidades 003 a 005 (ver docs/funcionalidades.md).
+ * La 001 agrega nombre, apellidos y rol; la 002, teléfono y avisos; la 003, el estado de las
+ * cuentas de staff. Las demás columnas las agregan las funcionalidades 004 y 005.
  *
  * Implementa MustVerifyEmail, pero solo las rutas de padres exigen el correo verificado
  * (middleware verified): la administradora se crea verificada y el staff lo verifica la 003.
@@ -24,11 +29,16 @@ use Illuminate\Notifications\Notifiable;
  * @property string $apellido_paterno
  * @property string|null $apellido_materno
  * @property Rol $rol
+ * @property EstadoCuentaStaff|null $estado_staff
+ * @property CarbonInterface|null $activada_en
+ * @property MetodoActivacion|null $metodo_activacion
+ * @property CarbonInterface|null $desactivada_en
  * @property string|null $telefono
  * @property bool $recibe_avisos
  * @property string $email
  * @property CarbonInterface|null $email_verified_at
  * @property string|null $password
+ * @property-read InvitacionStaff|null $invitacionVigente
  */
 class User extends Authenticatable implements MustVerifyEmail
 {
@@ -45,6 +55,10 @@ class User extends Authenticatable implements MustVerifyEmail
         'apellido_paterno',
         'apellido_materno',
         'rol',
+        'estado_staff',
+        'activada_en',
+        'metodo_activacion',
+        'desactivada_en',
         'telefono',
         'recibe_avisos',
         'email',
@@ -75,6 +89,10 @@ class User extends Authenticatable implements MustVerifyEmail
     {
         return [
             'rol' => Rol::class,
+            'estado_staff' => EstadoCuentaStaff::class,
+            'activada_en' => 'datetime',
+            'metodo_activacion' => MetodoActivacion::class,
+            'desactivada_en' => 'datetime',
             'email_verified_at' => 'datetime',
             'password' => 'hashed',
             'recibe_avisos' => 'boolean',
@@ -113,11 +131,129 @@ class User extends Authenticatable implements MustVerifyEmail
     }
 
     /**
-     * Rol con el que la persona actúa ahora. En la 001 es su rol; la 003 lo cambia
-     * para devolver "suplente" durante una suplencia vigente. Nadie más guarda este valor.
+     * Si es una cuenta de staff que ya activó su invitación y no está desactivada.
      */
-    public function rolEfectivo(): string
+    public function esStaffActiva(): bool
     {
-        return $this->rol->value;
+        return $this->rol === Rol::Staff && $this->estado_staff === EstadoCuentaStaff::Activa;
+    }
+
+    /**
+     * Detalle del estado para la lista de staff, para que la vista no tenga lógica (FR-011).
+     */
+    public function fechaDeEstadoParaMostrar(): string
+    {
+        return match ($this->estado_staff) {
+            EstadoCuentaStaff::Activa => $this->textoDeActivacion(),
+            EstadoCuentaStaff::InvitacionEnviada => $this->textoDeInvitacion(),
+            EstadoCuentaStaff::Desactivada => 'Desactivada el '.$this->fechaCorta($this->desactivada_en),
+            null => '',
+        };
+    }
+
+    /**
+     * Suplencias de la persona, en cualquier estado.
+     *
+     * @return HasMany<Suplencia, $this>
+     */
+    public function suplencias(): HasMany
+    {
+        return $this->hasMany(Suplencia::class);
+    }
+
+    /**
+     * La invitación sin usar más reciente. Solo hay una: al reenviar se borran las anteriores.
+     *
+     * @return HasOne<InvitacionStaff, $this>
+     */
+    public function invitacionVigente(): HasOne
+    {
+        return $this->hasOne(InvitacionStaff::class)->ofMany(
+            ['id' => 'max'],
+            fn ($query) => $query->whereNull('usada_en'),
+        );
+    }
+
+    /**
+     * Rol con el que la persona actúa en esta petición (research §1; contracts/rol-efectivo.md).
+     *
+     * Suplente si es staff activa con una suplencia vigente; si no, el equivalente de su rol.
+     * Se calcula en cada llamada, sin guardar el resultado, para que la suplencia empiece y
+     * termine sola en la petición siguiente (FR-023).
+     */
+    public function rolEfectivo(): RolEfectivo
+    {
+        if ($this->esStaffActiva() && $this->suplencias()->vigentes()->exists()) {
+            return RolEfectivo::Suplente;
+        }
+
+        return RolEfectivo::desde($this->rol);
+    }
+
+    /**
+     * Correo 2 (recuperar contraseña). Una cuenta de staff que no está activa no lo recibe: una
+     * invitación sin aceptar se activa con su propio enlace y una cuenta desactivada no entra
+     * (003, research §4; FR-009). "¿Olvidaste tu contraseña?" responde igual de todos modos.
+     *
+     * @param  string  $token
+     */
+    public function sendPasswordResetNotification($token): void
+    {
+        if ($this->rol === Rol::Staff && $this->estado_staff !== EstadoCuentaStaff::Activa) {
+            return;
+        }
+
+        parent::sendPasswordResetNotification($token);
+    }
+
+    /**
+     * Nombre de la ruta inicial según el rol efectivo.
+     */
+    public function rutaInicio(): string
+    {
+        return $this->rolEfectivo()->rutaInicio();
+    }
+
+    /**
+     * "Activada el 12 ago 2026, 18:40 · con contraseña". Las cuentas de staff anteriores a la 003
+     * no tienen fecha de activación (research §12).
+     */
+    private function textoDeActivacion(): string
+    {
+        if ($this->activada_en === null) {
+            return 'Activa';
+        }
+
+        $texto = 'Activada el '.$this->fechaCorta($this->activada_en, conHora: true);
+
+        return $this->metodo_activacion !== null ? $texto.' · '.$this->metodo_activacion->texto() : $texto;
+    }
+
+    /**
+     * "Enviada el 28 oct 2026 · aún sin activar", con "· venció" si ya pasó el vencimiento.
+     */
+    private function textoDeInvitacion(): string
+    {
+        $invitacion = $this->invitacionVigente;
+
+        if ($invitacion === null) {
+            return 'Aún sin activar';
+        }
+
+        $texto = 'Enviada el '.$this->fechaCorta($invitacion->created_at).' · aún sin activar';
+
+        return $invitacion->estaVencida() ? $texto.' · venció' : $texto;
+    }
+
+    /**
+     * Fecha en español sin el punto de la abreviatura del mes ("3 sep 2026").
+     */
+    private function fechaCorta(?CarbonInterface $fecha, bool $conHora = false): string
+    {
+        if ($fecha === null) {
+            return '';
+        }
+
+        return str_replace('.', '', $fecha->translatedFormat($conHora ? 'j M Y, H:i' : 'j M Y'));
     }
 }
