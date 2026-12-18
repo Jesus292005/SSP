@@ -1,11 +1,11 @@
 <!--
 Informe de impacto de sincronización (Sync Impact Report)
-- Cambio de versión: 1.3.0 → 1.4.0 (MINOR: se amplía la guía de "Pruebas y calidad" con una regla
-  para los comportamientos que solo ocurren con JavaScript en el navegador)
+- Cambio de versión: 1.4.0 → 1.4.1 (PATCH: aclaración de redacción en "Convenciones de código >
+  Nombres", acordada en la revisión del PR #7)
 - Principios modificados: ninguno
 - Secciones agregadas: ninguna
-- Secciones ampliadas: "Pruebas y calidad" (regla de pruebas de HTML y verificación manual
-  documentada para comportamientos de JavaScript; pruebas con navegador solo por enmienda)
+- Secciones aclaradas: "Convenciones de código > Nombres" (las columnas booleanas también pueden
+  nombrarse con un verbo o participio que se lea como sí o no, como `recibe_avisos`)
 - Secciones eliminadas: ninguna
 - TODO pendientes: ninguno
 -->
@@ -115,7 +115,7 @@ Ejemplos: `Menor`, `Evento`, `EventoController`, `RegistrarLlegadaRequest`, `Eve
 - Clases en `PascalCase`; métodos y variables en `camelCase`; tablas y columnas en `snake_case`.
 - Tablas en plural español (`menores`, `eventos`, `inscripciones`).
 - Cada modelo declara explícitamente su tabla, porque Laravel pluraliza en inglés (`Menor` → `menors`).
-- Columnas booleanas con prefijo `es_` o `tiene_` (`es_suplente`, `tiene_consentimiento`).
+- Columnas booleanas con un nombre que se lea como sí o no: con prefijo `es_` o `tiene_`, o con un verbo o participio (`recibe_avisos`, `autoriza_imagen`, `registrado_en_puerta`).
 - Nombres que expliquen la intención; sin abreviaturas salvo las de uso común (`id`, `url`, `qr`, `pdf`).
 
 ### Estructura
@@ -249,4 +249,4 @@ Todos los documentos se escriben en Markdown y en español.
   - **parche:** aclaraciones de redacción.
 - `/speckit.analyze` se ejecuta antes de implementar cada funcionalidad para detectar contradicciones con esta constitución.
 
-**Versión**: 1.4.0 | **Ratificada**: 2026-12-05 | **Última enmienda**: 2026-12-14
+**Versión**: 1.4.1 | **Ratificada**: 2026-12-05 | **Última enmienda**: 2026-12-17
