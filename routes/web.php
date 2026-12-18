@@ -6,6 +6,7 @@ use App\Http\Controllers\Acceso\NuevaContrasenaController;
 use App\Http\Controllers\Acceso\RegistroController;
 use App\Http\Controllers\Acceso\VerificarCorreoController;
 use App\Http\Controllers\Administracion\StaffController;
+use App\Http\Controllers\Administracion\SuplenciaController;
 use App\Http\Controllers\CerrarSesionController;
 use App\Http\Controllers\Familias\MiCuentaController;
 use App\Http\Controllers\InicioController;
@@ -123,7 +124,24 @@ Route::middleware(['auth', 'cache.headers:private;no_store'])->group(function ()
                 ->defaults('rol', 'administradora')
                 ->middleware('can:invitar,App\Models\User')
                 ->name('administracion.staff.invitar');
+
+            Route::controller(SuplenciaController::class)->group(function () {
+                Route::get('/{cuenta}/permisos-de-administradora', 'crear')
+                    ->defaults('rol', 'administradora')
+                    ->middleware('can:darPermisosDeAdministradora,cuenta')
+                    ->name('administracion.staff.suplencias.crear');
+
+                Route::post('/{cuenta}/permisos-de-administradora', 'guardar')
+                    ->defaults('rol', 'administradora')
+                    ->middleware('can:darPermisosDeAdministradora,cuenta')
+                    ->name('administracion.staff.suplencias.guardar');
+            });
         });
+
+    Route::delete('/administracion/suplencias/{suplencia}', [SuplenciaController::class, 'quitar'])
+        ->defaults('rol', 'administradora')
+        ->middleware(['can:acceder-como-rol,rol', 'can:quitar,suplencia'])
+        ->name('administracion.suplencias.quitar');
 
     Route::post('/cerrar-sesion', CerrarSesionController::class)->name('cerrar-sesion');
 });

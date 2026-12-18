@@ -80,7 +80,23 @@ class Suplencia extends Model
      */
     public function periodoParaMostrar(): string
     {
-        return 'Del '.$this->fechaParaMostrar($this->inicio).' al '.$this->fechaParaMostrar($this->fin);
+        return 'Del '.$this->inicioParaMostrar().' al '.$this->finParaMostrar();
+    }
+
+    /**
+     * Inicio en español, para la tarjeta y el correo 10 ("12 ago 2026, 18:40").
+     */
+    public function inicioParaMostrar(): string
+    {
+        return $this->fechaParaMostrar($this->inicio);
+    }
+
+    /**
+     * Fin en español, para la tarjeta y el correo 10.
+     */
+    public function finParaMostrar(): string
+    {
+        return $this->fechaParaMostrar($this->fin);
     }
 
     /**

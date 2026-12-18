@@ -8,6 +8,7 @@ use App\Enums\Rol;
 use App\Enums\TipoAviso;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Administracion\InvitarStaffRequest;
+use App\Models\Suplencia;
 use App\Models\User;
 use Illuminate\Contracts\View\View;
 use Illuminate\Http\RedirectResponse;
@@ -39,7 +40,14 @@ class StaffController extends Controller
             ->orderBy('nombre')
             ->get();
 
+        $suplencias = Suplencia::query()
+            ->programadasOVigentes()
+            ->with('user')
+            ->orderBy('inicio')
+            ->get();
+
         return view('administracion.staff.index', [
+            'suplencias' => $suplencias,
             'cuentas' => $cuentas,
             'abrirInvitar' => $this->debeAbrirInvitar($request),
         ]);

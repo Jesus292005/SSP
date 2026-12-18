@@ -180,7 +180,7 @@ description: "Lista de tareas de la funcionalidad 003 · Staff y suplencias"
 
 ### Pruebas de la historia 5
 
-- [ ] T035 [P] [US5] Crear `tests/Feature/Staff/SuplenciasTest.php` con lo que lista quickstart (historia 5):
+- [X] T035 [P] [US5] Crear `tests/Feature/Staff/SuplenciasTest.php` con lo que lista quickstart (historia 5):
   - el apartado muestra programadas y vigentes, sin vencidas ni revocadas, e indica cuando no hay ninguna;
   - "Dar permisos de administradora" solo en las filas activas;
   - nombrar: correo 10 y `suplencia.otorgada` con inicio y fin;
@@ -195,18 +195,18 @@ description: "Lista de tareas de la funcionalidad 003 · Staff y suplencias"
 
 ### Implementación de la historia 5
 
-- [ ] T036 [P] [US5] Crear `app/Http/Requests/Administracion/DarPermisosDeAdministradoraRequest.php` (research §7), para data-model.md `Suplencia.inicio` (obligatorio, fecha, mayor o igual que `now()->startOfMinute()`) y `Suplencia.fin` (obligatorio, fecha, posterior a `inicio`). La fecha escrita en `datetime-local` se interpreta en la zona de la aplicación.
-- [ ] T037 [P] [US5] Crear el *Mailable* `app/Mail/NombramientoDeSuplente.php` y su vista `resources/views/correos/nombramiento-suplente.blade.php` según contracts/correos.md ("Correo 10").
-- [ ] T038 [US5] Agregar `StaffPolicy::darPermisosDeAdministradora` (solo la administradora, con la cuenta activa) y crear `app/Policies/SuplenciaPolicy.php` con `quitar` (solo la administradora, con la suplencia programada o vigente), según research §9.
-- [ ] T039 [US5] Crear la acción `app/Acciones/DarPermisosDeAdministradora.php`. Dentro de una `DB::transaction`:
+- [X] T036 [P] [US5] Crear `app/Http/Requests/Administracion/DarPermisosDeAdministradoraRequest.php` (research §7), para data-model.md `Suplencia.inicio` (obligatorio, fecha, mayor o igual que `now()->startOfMinute()`) y `Suplencia.fin` (obligatorio, fecha, posterior a `inicio`). La fecha escrita en `datetime-local` se interpreta en la zona de la aplicación.
+- [X] T037 [P] [US5] Crear el *Mailable* `app/Mail/NombramientoDeSuplente.php` y su vista `resources/views/correos/nombramiento-suplente.blade.php` según contracts/correos.md ("Correo 10").
+- [X] T038 [US5] Agregar `StaffPolicy::darPermisosDeAdministradora` (solo la administradora, con la cuenta activa) y crear `app/Policies/SuplenciaPolicy.php` con `quitar` (solo la administradora, con la suplencia programada o vigente), según research §9.
+- [X] T039 [US5] Crear la acción `app/Acciones/DarPermisosDeAdministradora.php`. Dentro de una `DB::transaction`:
   - bloquear la fila de la cuenta;
   - revisar que siga como staff activa y que no haya otra suplencia de la persona que se cruce (data-model.md, reglas de `suplencias`); si se cruza, `ValidationException` sobre `inicio` con `custom.inicio.cruce`;
   - crear la suplencia (data-model.md `Suplencia.inicio`, `Suplencia.fin` y `Suplencia.otorgada_por`);
   - registrar `suplencia.otorgada` (fechas en `Y-m-d H:i:s`);
   - al final, enviar `NombramientoDeSuplente`.
-- [ ] T040 [P] [US5] Crear la acción `app/Acciones/QuitarSuplencia.php`: en una `DB::transaction`, guardar data-model.md `Suplencia.revocada_en` y `Suplencia.revocada_por` y registrar `suplencia.revocada` con `{"motivo": "quitada"}`. No envía correo.
-- [ ] T041 [US5] Crear `app/Http/Controllers/Administracion/SuplenciaController.php` (`crear`, `guardar` y `quitar`) y las rutas `administracion.staff.suplencias.crear`, `administracion.staff.suplencias.guardar` y `administracion.suplencias.quitar` en `routes/web.php`, con la autorización de contracts/rutas.md.
-- [ ] T042 [US5] Crear `resources/views/administracion/staff/dar-permisos.blade.php` con `<x-layouts.app>`: el nombre de la persona y los campos `datetime-local` de inicio y fin con `<x-campo>`. En `StaffController@index`, cargar `Suplencia::programadasOVigentes()` con la persona. En `resources/views/administracion/staff/index.blade.php`:
+- [X] T040 [P] [US5] Crear la acción `app/Acciones/QuitarSuplencia.php`: en una `DB::transaction`, guardar data-model.md `Suplencia.revocada_en` y `Suplencia.revocada_por` y registrar `suplencia.revocada` con `{"motivo": "quitada"}`. No envía correo.
+- [X] T041 [US5] Crear `app/Http/Controllers/Administracion/SuplenciaController.php` (`crear`, `guardar` y `quitar`) y las rutas `administracion.staff.suplencias.crear`, `administracion.staff.suplencias.guardar` y `administracion.suplencias.quitar` en `routes/web.php`, con la autorización de contracts/rutas.md.
+- [X] T042 [US5] Crear `resources/views/administracion/staff/dar-permisos.blade.php` con `<x-layouts.app>`: el nombre de la persona y los campos `datetime-local` de inicio y fin con `<x-campo>`. En `StaffController@index`, cargar `Suplencia::programadasOVigentes()` con la persona. En `resources/views/administracion/staff/index.blade.php`:
   - arriba de la lista, el apartado de suplencias con tarjetas (persona, `periodoParaMostrar()`, `<x-etiqueta-estado>` y "Quitar" con `<x-confirmacion>`, solo con `@can('quitar', $suplencia)`) y un texto cuando no hay ninguna;
   - el botón "Dar permisos de administradora" en las filas, con `@can('darPermisosDeAdministradora', $cuenta)`.
 

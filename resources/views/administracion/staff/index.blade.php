@@ -18,6 +18,8 @@
             @endcan
         </div>
 
+        @include('administracion.staff.partes.suplencias')
+
         @if ($cuentas->isEmpty())
             <x-estado-vacio
                 icono="insignia"
