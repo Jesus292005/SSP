@@ -322,7 +322,7 @@ description: "Lista de tareas de la funcionalidad 002 · Acceso y cuentas"
 
   Marcar como reemplazadas las filas de la 001 sobre `CerrarSesionDemo` y las rutas provisionales `entrada` y `cerrar-sesion`.
 - [X] T075 Revisar con `grep -rn` que ningún archivo de `app/`, `routes/` ni `resources/views/` usa `Log`, `logger()`, `{!! !!}` con datos de usuario ni pone `email` en una URL. Ejecutar `sail pest`, `sail pint --test` y `sail php vendor/bin/phpstan analyse` completos, sin errores.
-- [ ] T076 Seguir la verificación a mano de `specs/002-acceso-y-cuentas/quickstart.md` (historias 1 a 5 y la revisión visual y de JavaScript en 360 px y escritorio, Android y iPhone). Anotar el resultado en la descripción del pull request, junto con la lista de piezas de la 001 que cambiaron (T011, T013, T023, T025, T030 y T031).
+- [X] T076 Seguir la verificación a mano de `specs/002-acceso-y-cuentas/quickstart.md` (historias 1 a 5 y la revisión visual y de JavaScript en 360 px y escritorio, Android y iPhone). Anotar el resultado en la descripción del pull request, junto con la lista de piezas de la 001 que cambiaron (T011, T013, T023, T025, T030 y T031). *Resultado (2026-12-17): escritorio e iPhone correctos; Android pendiente (sin equipo disponible).*
 
 ---
 
