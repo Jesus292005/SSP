@@ -1,5 +1,6 @@
 <?php
 
+use Database\Seeders\Demo\DemoAccesoSeeder;
 use Database\Seeders\Demo\DemoUsuariosSeeder;
 
 /*
@@ -17,6 +18,7 @@ return [
     */
     'seeders' => [
         DemoUsuariosSeeder::class, // 001
+        DemoAccesoSeeder::class, // 002
     ],
 
 ];

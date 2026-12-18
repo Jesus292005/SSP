@@ -26,6 +26,8 @@ Toda regla de esta tabla se verifica en el servidor (Policies y Gates). Cada fil
 | Desactivar los avisos de nuevos eventos | — | — | — | Sí |
 | Eliminar su propia cuenta | No | No | No | Sí |
 
+**Nota (002, aclaración del 2026-12-17):** en la 002, "Mi cuenta" es solo para padres. La administradora y el staff todavía no tienen pantalla para editar sus datos ni su contraseña: para cambiar la contraseña usan "¿Olvidaste tu contraseña?". Falta asignar la funcionalidad que incluya esa pantalla.
+
 ## Staff y suplencias
 
 | Acción | Administradora | Suplente | Staff | Padre |

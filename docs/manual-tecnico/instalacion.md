@@ -86,6 +86,8 @@ Para trabajar en la interfaz con recarga automática, en lugar de `npm run build
 
 Para apagar todo: `./vendor/bin/sail down` (los datos de MySQL se conservan en un volumen de Docker).
 
+La sesión usa `SESSION_LIFETIME=60` y `SESSION_SECURE_COOKIE=true` (constitución, "Sesiones"). Con la cookie `Secure`, el navegador solo la envía por HTTPS o a `localhost`: para probar desde otro equipo o un celular usa `https://` (ver abajo).
+
 ## 4. Correo local con Mailpit
 
 En local, ningún correo sale a internet: todos llegan a Mailpit. El `.env` ya trae `MAIL_MAILER=smtp`, `MAIL_HOST=mailpit` y `MAIL_PORT=1025`.
@@ -128,6 +130,25 @@ Boost da a Claude Code acceso a la documentación de las versiones instaladas y 
 Para comprobarlo, abre Claude Code en la carpeta del proyecto y escribe `/mcp`: debe aparecer `laravel-boost` como conectado. La primera vez, Claude Code pregunta si apruebas el servidor del proyecto.
 
 Para actualizar las guías después de cambiar de versión de un paquete: `./vendor/bin/sail artisan boost:update`. Revisa con `git diff CLAUDE.md` que solo cambió el bloque de Boost.
+
+## 8. Cuenta de la administradora
+
+Se ejecuta **una vez por instalación** (también en producción). Crea la única cuenta de administradora, con el correo verificado y sin contraseña, y le envía el correo "Crea una nueva contraseña" (vence en 60 minutos):
+
+```bash
+./vendor/bin/sail artisan administradora:crear
+# o sin preguntas:
+./vendor/bin/sail artisan administradora:crear --nombre="…" --apellido-paterno="…" [--apellido-materno="…"] --correo="…" --no-interaction
+```
+
+| Caso | Resultado |
+|---|---|
+| Datos válidos y sin administradora | Crea la cuenta, envía el correo y termina con código 0. |
+| Ya existe una administradora | "Ya existe una cuenta de administradora. El sistema solo admite una." Código 1, sin cambios. |
+| Datos no válidos o correo repetido | Lista de errores en español. Código 1, sin cambios. |
+| La cuenta se creó, pero el correo no salió | Advertencia y código 0. La encargada puede usar "¿Olvidaste tu contraseña?" con su correo. |
+
+El correo solo aparece en la consola de quien instala; nunca en el log. No forma parte de `demo:preparar`.
 
 ## Problemas comunes
 
@@ -204,4 +225,9 @@ netsh interface portproxy delete v4tov4 listenaddress=0.0.0.0 listenport=443
 
 ### Resultado de la prueba en celulares reales
 
-Pendiente: se anota aquí qué opción funcionó en las máquinas del equipo al ejecutar el escenario 9 de `specs/001-base-del-proyecto/quickstart.md`.
+| Fecha | Máquina | Opción | Celular | Resultado |
+|---|---|---|---|---|
+| 2026-12-17 | Windows 11 con WSL2 (Ubuntu) y Docker Desktop | Recomendada: certificado de mkcert con la IP de Wi-Fi y regla del firewall de Windows en red privada | iPhone | Funciona: acceso, crear cuenta, verificar correo, recuperar contraseña y "Mi cuenta" de la 002 por `https://<IP>`. |
+| — | — | — | Android | Pendiente: no hubo un equipo Android disponible. |
+
+Nota: si `mkcert` no se reconoce justo después de `winget install`, cierra y vuelve a abrir PowerShell. Sin el certificado en `docker/certs/`, el servicio `https` no arranca: mientras tanto usa `APP_URL=http://localhost` en tu `.env`, o los enlaces de los correos no abrirán.

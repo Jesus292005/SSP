@@ -68,6 +68,45 @@ it('no marca el campo como inválido si no tiene error', function () {
         ->toContain('aria-describedby="campo-nombre-ayuda"');
 });
 
+it('agrega autocomplete y el contenido junto a la etiqueta solo cuando se piden (002)', function () {
+    compartirErrores([]);
+
+    $conExtras = Blade::render(<<<'BLADE'
+        <x-campo nombre="password" etiqueta="Contraseña" tipo="password" autocompletar="current-password">
+            <x-slot:junto_a_etiqueta><a href="/recuperar">¿Olvidaste tu contraseña?</a></x-slot:junto_a_etiqueta>
+        </x-campo>
+        BLADE);
+    $sinExtras = Blade::render('<x-campo nombre="nombre" etiqueta="Nombre" />');
+
+    expect($conExtras)
+        ->toContain('autocomplete="current-password"')
+        ->toContain('<a href="/recuperar">¿Olvidaste tu contraseña?</a>')
+        ->and($sinExtras)
+        ->not->toContain('autocomplete=')
+        ->not->toContain('recuperar');
+});
+
+it('lee el error de su bolsa y la agrega al id, para repetir un campo en la misma página (002)', function () {
+    $bolsas = new ViewErrorBag;
+    $bolsas->put('default', new MessageBag(['contrasena_actual' => 'Error del primer formulario.']));
+    $bolsas->put('cambiarContrasena', new MessageBag(['contrasena_actual' => 'Error del segundo formulario.']));
+    view()->share('errors', $bolsas);
+
+    $primero = Blade::render('<x-campo nombre="contrasena_actual" etiqueta="Contraseña actual" tipo="password" />');
+    $segundo = Blade::render('<x-campo nombre="contrasena_actual" etiqueta="Contraseña actual" tipo="password" bolsa="cambiarContrasena" />');
+
+    expect($primero)->toContain('id="campo-contrasena-actual"')
+        ->toContain('Error del primer formulario.')
+        ->not->toContain('Error del segundo formulario.')
+        ->and($segundo)->toContain('id="campo-cambiarcontrasena-contrasena-actual"')
+        ->toContain('Error del segundo formulario.')
+        ->not->toContain('Error del primer formulario.');
+});
+
+it('pinta el ícono de flecha a la izquierda (002)', function () {
+    expect(Blade::render('<x-icono nombre="flecha-izquierda" />'))->toContain('M19 12H5');
+});
+
 it('arma la confirmación como diálogo con CSRF, método y botón rojo si es destructiva', function () {
     $html = Blade::render('<x-confirmacion id="desactivar" titulo="¿Desactivar la cuenta?" texto="Podrás reactivarla." accion="/cuentas/1" metodo="DELETE" boton="Desactivar" destructiva />');
 

@@ -1,0 +1,82 @@
+{{--
+    Mi cuenta del padre (002, historia 4; diseños padres/P11 y padres/MP11). Tres formularios
+    independientes: datos de contacto, avisos y contraseña. El cambio de contraseña usa la bolsa
+    de errores "cambiarContrasena" porque también tiene un campo contrasena_actual.
+--}}
+<x-layouts.app titulo="Mi cuenta">
+    <h1 class="text-2xl font-bold text-texto sm:text-3xl">Mi cuenta</h1>
+    <p class="mt-1 text-sm text-texto-secundario sm:text-base">Tus datos de contacto. Los usamos solo para avisarte sobre los eventos de tus hijos.</p>
+
+    <div class="mt-6 grid max-w-3xl gap-6">
+        <section class="rounded-xl border border-borde bg-white p-5 sm:p-6" aria-labelledby="titulo-datos">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+                <h2 id="titulo-datos" class="text-lg font-semibold">Datos de contacto</h2>
+                @if ($cuenta->hasVerifiedEmail())
+                    <x-etiqueta-estado color="verde">Correo verificado</x-etiqueta-estado>
+                @endif
+            </div>
+
+            <form method="POST" action="{{ route('familias.mi-cuenta.datos') }}" class="mt-5 grid gap-5 sm:grid-cols-2" novalidate>
+                @csrf
+                @method('PUT')
+                <x-campo nombre="nombre" etiqueta="Nombre(s)" :valor="$cuenta->nombre" autocompletar="given-name" requerido />
+                <x-campo nombre="apellido_paterno" etiqueta="Apellido paterno" :valor="$cuenta->apellido_paterno" autocompletar="family-name" requerido />
+                <x-campo nombre="apellido_materno" etiqueta="Apellido materno" :valor="$cuenta->apellido_materno" ayuda="Opcional." />
+                <x-campo nombre="telefono" etiqueta="Teléfono" tipo="tel" :valor="$cuenta->telefono" autocompletar="tel" ayuda="10 dígitos." requerido />
+                <x-campo nombre="email" etiqueta="Correo electrónico" tipo="email" :valor="$cuenta->email" autocompletar="email" requerido class="sm:col-span-2" />
+                <x-campo nombre="contrasena_actual" etiqueta="Contraseña actual" tipo="password" autocompletar="current-password" ayuda="Solo si cambias tu correo. Después tendrás que verificar el nuevo." class="sm:col-span-2" />
+                <div class="sm:col-span-2">
+                    <x-boton ancho-completo>Guardar cambios</x-boton>
+                </div>
+            </form>
+        </section>
+
+        <section class="rounded-xl border border-borde bg-white p-5 sm:p-6" aria-labelledby="titulo-avisos">
+            <h2 id="titulo-avisos" class="text-lg font-semibold">Avisos de nuevos eventos</h2>
+
+            <form method="POST" action="{{ route('familias.mi-cuenta.avisos') }}" class="mt-4 flex flex-col gap-4" novalidate>
+                @csrf
+                @method('PUT')
+                <input type="hidden" name="recibe_avisos" value="0">
+                <label class="flex min-h-11 items-start gap-3">
+                    <input
+                        type="checkbox"
+                        name="recibe_avisos"
+                        value="1"
+                        @checked(old('recibe_avisos', $cuenta->recibe_avisos))
+                        class="mt-0.5 size-5 shrink-0 rounded border-borde accent-verde-fiad"
+                    >
+                    <span>
+                        <span class="font-medium">Avisarme por correo cuando se publique un evento</span>
+                        <span class="mt-1 block text-sm text-texto-secundario">Puedes desactivarlos sin borrar tu cuenta.</span>
+                    </span>
+                </label>
+                @error('recibe_avisos')
+                    <p class="text-sm text-error-oscuro">{{ $message }}</p>
+                @enderror
+                <x-boton variante="secundario" ancho-completo>Guardar</x-boton>
+            </form>
+        </section>
+
+        <section class="rounded-xl border border-borde bg-white p-5 sm:p-6" aria-labelledby="titulo-contrasena">
+            <h2 id="titulo-contrasena" class="text-lg font-semibold">Cambiar contraseña</h2>
+
+            <form method="POST" action="{{ route('familias.mi-cuenta.contrasena') }}" class="mt-5 flex flex-col gap-5" novalidate>
+                @csrf
+                @method('PUT')
+                <x-campo nombre="contrasena_actual" bolsa="cambiarContrasena" etiqueta="Contraseña actual" tipo="password" autocompletar="current-password" requerido />
+                <x-campo nombre="password" bolsa="cambiarContrasena" etiqueta="Nueva contraseña" tipo="password" autocompletar="new-password" ayuda="Mínimo 8 caracteres." requerido />
+                <x-campo nombre="password_confirmation" bolsa="cambiarContrasena" etiqueta="Repetir nueva contraseña" tipo="password" autocompletar="new-password" requerido />
+                <x-boton variante="secundario" ancho-completo>Cambiar contraseña</x-boton>
+            </form>
+        </section>
+
+        <section class="rounded-xl border border-borde bg-white p-5 sm:p-6" aria-labelledby="titulo-privacidad">
+            <h2 id="titulo-privacidad" class="text-lg font-semibold">Privacidad</h2>
+            <p class="mt-3 text-sm text-texto-secundario">
+                Los datos de tus hijos solo los ve la administradora y el staff asignado al evento, mientras está en curso.
+                [Aviso de privacidad y tiempo de conservación de los datos: pendientes de confirmar con la encargada.]
+            </p>
+        </section>
+    </div>
+</x-layouts.app>

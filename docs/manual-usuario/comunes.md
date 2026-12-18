@@ -2,12 +2,30 @@
 
 ## Entrar al sistema
 
-Abre la dirección del sistema en el navegador de tu celular o computadora.
+Abre la dirección del sistema en el navegador de tu celular o computadora. Verás **Iniciar sesión**.
 
-- **Por ahora** todavía no hay pantalla para iniciar sesión con correo y contraseña. Verás el mensaje "El acceso aún no está disponible".
-- En las computadoras de prueba del equipo de desarrollo existe el **modo demo** (ver abajo).
+1. Escribe el correo y la contraseña de tu cuenta. No importa si escribes el correo con mayúsculas.
+2. Toca "Iniciar sesión".
 
-Al entrar, el sistema te lleva a la página inicial de tu rol.
+El sistema te lleva a la página inicial de tu rol. Si antes intentabas abrir otra página, te regresa a ella (si tu cuenta puede verla).
+
+- Si el correo o la contraseña no son correctos, verás "El correo o la contraseña no son correctos." Por seguridad, el mensaje no dice cuál de los dos está mal.
+- Después de 5 intentos fallidos en un minuto, el sistema te pide esperar unos segundos antes de volver a intentarlo.
+- Si eres madre, padre o tutor y todavía no tienes cuenta, toca **"Crea tu cuenta"** (ver [Padres y tutores](padres.md#crear-tu-cuenta)).
+- El personal de staff recibe su acceso por invitación de la administradora.
+
+## Recuperar tu contraseña
+
+1. En "Iniciar sesión", toca **"¿Olvidaste tu contraseña?"**.
+2. Escribe tu correo y toca "Enviar enlace". Verás "Revisa tu correo".
+3. Abre el correo **"Crea una nueva contraseña"** y toca el botón. El enlace **vence en 60 minutos** y **sirve una sola vez**.
+4. Escribe tu nueva contraseña dos veces (mínimo 8 caracteres) y toca "Guardar contraseña".
+5. Inicia sesión con tu nueva contraseña.
+
+Al guardar la nueva contraseña se cierran las sesiones que tuvieras abiertas en otros dispositivos.
+
+- Por seguridad, el sistema muestra "Revisa tu correo" aunque el correo no esté registrado. Si no te llega, revisa la carpeta de spam y que el correo sea el de tu cuenta, y usa "Enviar de nuevo".
+- Si el enlace venció o ya lo usaste, verás "El enlace venció o ya se usó": toca "Pedir un enlace nuevo". Al pedir un enlace nuevo, el anterior deja de servir.
 
 ## El menú
 
@@ -37,7 +55,11 @@ Antes de una acción importante (por ejemplo, desactivar una cuenta), el sistema
 
 ## Cerrar sesión
 
-Toca "Cerrar sesión" al final del menú. Hazlo siempre al terminar si usas una computadora compartida.
+Toca "Cerrar sesión" al final del menú. Vuelves a "Iniciar sesión" y el botón "atrás" del navegador ya no muestra tus páginas. Hazlo siempre al terminar si usas una computadora compartida.
+
+## Sesión vencida
+
+Si no usas el sistema durante **60 minutos**, tu sesión se cierra sola. Al volver, verás "Iniciar sesión" con el aviso "Tu sesión venció por inactividad". Entra de nuevo y repite lo que estabas haciendo.
 
 ## Si aparece un error
 
@@ -45,7 +67,7 @@ Toca "Cerrar sesión" al final del menú. Hazlo siempre al terminar si usas una 
 |---|---|---|
 | "No tienes permiso para ver esta página" | Tu cuenta no tiene acceso a esa sección. | Usa "Volver al inicio". Si crees que es un error, avisa a la administradora. |
 | "No encontramos esta página" | La dirección no existe o ya no está disponible. | Revisa la dirección o vuelve al inicio. |
-| "Tu sesión venció" | Pasó mucho tiempo sin actividad. | Toca "Vuelve a entrar" y repite lo que estabas haciendo. |
+| "Tu sesión venció" | Pasó mucho tiempo sin actividad y la página dejó de ser válida. | Toca "Vuelve a entrar", inicia sesión y repite lo que estabas haciendo. |
 | "Algo salió mal" | Falla del sistema. | Inténtalo de nuevo en unos minutos. Si sigue pasando, avisa a la administradora. |
 | "No se pudo guardar" | El sistema no pudo registrar el cambio. | No se guardó nada: vuelve a intentarlo. |
 
@@ -53,4 +75,4 @@ Toca "Cerrar sesión" al final del menú. Hazlo siempre al terminar si usas una 
 
 En las computadoras del equipo de desarrollo puede aparecer una franja ámbar con "Modo demo · Datos simulados". Significa que todos los datos son inventados.
 
-En ese modo, la entrada muestra "Entrar como…": una lista de personas de prueba agrupadas por rol. Toca "Entrar" junto a cualquiera para ver el sistema como esa persona, sin contraseña. **El modo demo nunca existe en el sistema real.**
+En ese modo, "Iniciar sesión" muestra la franja con el enlace a **"Entrar como…"**: una lista de personas de prueba agrupadas por rol. Toca "Entrar" junto a cualquiera para ver el sistema como esa persona, sin contraseña. **El modo demo nunca existe en el sistema real.**

@@ -87,9 +87,21 @@ Cada funcionalidad agrega aquí las acciones que registra.
 | Acción | Funcionalidad | Cuándo | `campos` |
 |---|---|---|---|
 | `sesion.iniciada` | 001 | Entrar con "Entrar como…" (`IniciarSesionDemo`) | `{"origen": "modo_demo"}` |
-| `sesion.cerrada` | 001 | "Cerrar sesión" (`CerrarSesionDemo`) | `{"origen": "modo_demo"}` |
+| `sesion.iniciada` | 002 | Iniciar sesión con correo y contraseña (`IniciarSesion`) | `{"origen": "contrasena"}` |
+| `sesion.iniciada` | 002 | Al crear la cuenta de padre (`CrearCuentaDePadre`) | `{"origen": "registro"}` |
+| `sesion.fallida` | 002 | Correo o contraseña incorrectos (`IniciarSesion`). Ligado a la cuenta si el correo existe; si no, sin usuario. | `null` (nunca el correo escrito ni la contraseña) |
+| `sesion.bloqueada` | 002 | El límite de intentos de "Iniciar sesión" bloquea un correo e IP (evento `Lockout`; *listener* `AuditarBloqueoDeInicioDeSesion` → `RegistrarBloqueoDeInicioDeSesion`). Una vez por bloqueo. Ligado a la cuenta si el correo existe; si no, sin usuario. | `null` (nunca el correo escrito) |
+| `sesion.cerrada` | 002 | "Cerrar sesión" (`CerrarSesion`; reemplaza a `CerrarSesionDemo` de la 001, también en el modo demo) | `null` |
+| `cuenta.creada` | 002 | Crear cuenta de padre (`CrearCuentaDePadre`) | `{"rol": "padre"}` |
+| `cuenta.creada` | 002 | Comando `administradora:crear` (`CrearCuentaDeAdministradora`), sin usuario | `{"rol": "administradora"}` |
+| `correo.verificado` | 002 | Abrir el enlace del correo 1 (`VerificarCorreo`) | `null` |
+| `contrasena.restablecida` | 002 | Crear la nueva contraseña con el correo 2 (`RestablecerContrasena`) | `null` |
+| `contrasena.cambiada` | 002 | "Cambiar contraseña" en "Mi cuenta" (`CambiarContrasena`) | `null` |
+| `cuenta.editada` | 002 | Cambiar nombre, apellidos o teléfono (`ActualizarDatosDeContacto`); sin cambios no se registra | Nombres de los campos que cambiaron, con valor `null`; nunca `email` |
+| `correo.cambiado` | 002 | Cambiar el correo en "Mi cuenta" o en "Corregir mi correo" (`ActualizarDatosDeContacto`) | `null` (ni el correo anterior ni el nuevo) |
+| `avisos.cambiados` | 002 | Activar o desactivar los avisos de nuevos eventos (`CambiarAvisos`) | `{"recibe_avisos": true\|false}` |
 
-La 002 reemplaza estas dos filas por las del inicio y el cierre de sesión reales, con otro `origen`.
+Ningún registro guarda contraseñas, correos, nombres ni teléfonos como valores.
 
 ## Cómo se prueba
 

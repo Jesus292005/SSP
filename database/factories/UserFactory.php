@@ -32,6 +32,8 @@ class UserFactory extends Factory
             'apellido_paterno' => fake('es_ES')->lastName(),
             'apellido_materno' => fake('es_ES')->lastName(),
             'rol' => Rol::Padre,
+            'telefono' => '646'.fake()->numerify('#######'),
+            'recibe_avisos' => true,
             'email' => fake()->unique()->safeEmail(),
             'email_verified_at' => now(),
             'password' => static::$password ??= Hash::make('password'),
@@ -57,6 +59,22 @@ class UserFactory extends Factory
     public function sinApellidoMaterno(): static
     {
         return $this->state(fn (array $attributes) => ['apellido_materno' => null]);
+    }
+
+    /**
+     * Cuenta sin contraseña, como la de la administradora recién creada (002).
+     */
+    public function sinContrasena(): static
+    {
+        return $this->state(fn (array $attributes) => ['password' => null]);
+    }
+
+    /**
+     * Padre que desactivó los avisos de nuevos eventos (002).
+     */
+    public function sinAvisos(): static
+    {
+        return $this->state(fn (array $attributes) => ['recibe_avisos' => false]);
     }
 
     public function unverified(): static

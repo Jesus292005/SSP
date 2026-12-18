@@ -3,7 +3,9 @@
 namespace App\Models;
 
 use App\Enums\Rol;
+use Carbon\CarbonInterface;
 use Database\Factories\UserFactory;
+use Illuminate\Contracts\Auth\MustVerifyEmail;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
@@ -11,17 +13,24 @@ use Illuminate\Notifications\Notifiable;
 /**
  * Cuenta de una persona del sistema: administradora, staff o padre.
  *
- * La 001 solo agrega nombre, apellidos y rol; las demás columnas las agregan
- * las funcionalidades 002 a 005 (ver docs/funcionalidades.md).
+ * La 001 agrega nombre, apellidos y rol; la 002, teléfono y avisos. Las demás columnas
+ * las agregan las funcionalidades 003 a 005 (ver docs/funcionalidades.md).
+ *
+ * Implementa MustVerifyEmail, pero solo las rutas de padres exigen el correo verificado
+ * (middleware verified): la administradora se crea verificada y el staff lo verifica la 003.
  *
  * @property int $id
  * @property string $nombre
  * @property string $apellido_paterno
  * @property string|null $apellido_materno
  * @property Rol $rol
+ * @property string|null $telefono
+ * @property bool $recibe_avisos
  * @property string $email
+ * @property CarbonInterface|null $email_verified_at
+ * @property string|null $password
  */
-class User extends Authenticatable
+class User extends Authenticatable implements MustVerifyEmail
 {
     /** @use HasFactory<UserFactory> */
     use HasFactory, Notifiable;
@@ -36,8 +45,19 @@ class User extends Authenticatable
         'apellido_paterno',
         'apellido_materno',
         'rol',
+        'telefono',
+        'recibe_avisos',
         'email',
         'password',
+    ];
+
+    /**
+     * Valores por defecto, iguales a los de la base, para que el modelo los tenga sin recargarse.
+     *
+     * @var array<string, mixed>
+     */
+    protected $attributes = [
+        'recibe_avisos' => true,
     ];
 
     /**
@@ -57,6 +77,7 @@ class User extends Authenticatable
             'rol' => Rol::class,
             'email_verified_at' => 'datetime',
             'password' => 'hashed',
+            'recibe_avisos' => 'boolean',
         ];
     }
 
@@ -81,6 +102,14 @@ class User extends Authenticatable
         $inicial = fn (?string $texto): string => mb_strtoupper(mb_substr(trim((string) $texto), 0, 1));
 
         return $inicial($this->nombre).$inicial($this->apellido_paterno);
+    }
+
+    /**
+     * Si la cuenta tiene contraseña. La de la administradora recién creada no tiene (research §11).
+     */
+    public function tieneContrasena(): bool
+    {
+        return $this->password !== null && $this->password !== '';
     }
 
     /**

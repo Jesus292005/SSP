@@ -2,9 +2,44 @@
 
 Las familias inscriben a sus hijas e hijos en los eventos del programa.
 
+## Crear tu cuenta
+
+1. En "Iniciar sesión", toca **"Crea tu cuenta"**.
+2. Escribe tu nombre(s), apellido paterno, apellido materno (opcional), correo, teléfono de 10 dígitos (puedes escribirlo con espacios o guiones) y una contraseña de al menos 8 caracteres, dos veces.
+3. Toca "Crear cuenta". Tu sesión se inicia y ves **"Revisa tu correo"**.
+   Si desde la misma red (por ejemplo, el wifi de la FIAD) se intentan muchas cuentas en una hora, el sistema pide esperar unos minutos.
+
+Si el correo ya tiene una cuenta, verás "Ya existe una cuenta con este correo. Inicia sesión o recupera tu contraseña."
+
+## Verificar tu correo
+
+Hasta que verifiques tu correo, solo puedes ver "Revisa tu correo". Así protegemos los datos de los menores.
+
+1. Abre el correo **"Confirma tu correo"** y toca "Verificar mi correo". El enlace **vence en 24 horas**.
+2. Llegas a tu página inicial con el aviso "Tu correo quedó verificado".
+
+En "Revisa tu correo" también puedes:
+
+- **"Ya verifiqué mi correo"**: si ya abriste el enlace en otro dispositivo, te lleva a tu página inicial.
+- **"Reenviar correo"**: te manda un enlace nuevo. Puedes pedirlo una vez por minuto y hasta 6 veces por hora. Si no se pudo enviar, verás el aviso "No pudimos enviarte el correo": inténtalo de nuevo en unos minutos.
+- **"¿Escribiste mal tu correo? Corrígelo"**: escribe el correo correcto y tu contraseña, y toca "Guardar y reenviar". El enlace nuevo llega a la dirección corregida. Puedes intentarlo hasta 6 veces por hora.
+- **"Cerrar sesión"**.
+
+Si abres el enlace sin haber iniciado sesión, el sistema te pide entrar y después termina la verificación. Si el enlace venció, verás un aviso: usa "Reenviar correo".
+
 ## Entrar
 
 Ver [Lo común a todos](comunes.md#entrar-al-sistema). Al entrar llegas a **Inicio** (`/familias`). Debajo de los logotipos, el menú dice "Familias", y junto a tu nombre aparece "Cuenta de familia".
+
+## Mi cuenta
+
+En el menú, toca **"Mi cuenta"**. Ahí puedes:
+
+- **Datos de contacto**: cambiar tu nombre, apellidos, teléfono y correo, y tocar "Guardar cambios". La etiqueta "Correo verificado" indica que tu correo está confirmado.
+  - **Para cambiar tu correo** escribe también tu **contraseña actual**. Al guardar, el correo nuevo queda sin verificar: te enviamos "Confirma tu correo" a la nueva dirección y verás "Revisa tu correo" hasta que lo abras.
+- **Avisos de nuevos eventos**: marca o desmarca la casilla y toca "Guardar". Están activados al crear tu cuenta.
+- **Cambiar contraseña**: escribe tu contraseña actual y la nueva dos veces. Tu sesión sigue abierta en este dispositivo y se cierran las de otros dispositivos.
+- **Privacidad**: quién puede ver los datos de tus hijos.
 
 ## Tu página inicial
 
@@ -12,6 +47,6 @@ Por ahora es provisional: muestra "Tu página está en preparación". Aquí apar
 
 ## Lo que viene
 
-Las siguientes versiones agregan, entre otras cosas, la creación de tu cuenta, los perfiles de tus hijos y la inscripción a los eventos. Esta sección se completa con cada una.
+Las siguientes versiones agregan, entre otras cosas, los perfiles de tus hijos y la inscripción a los eventos. Esta sección se completa con cada una.
 
 Ver también: [menú, avisos y confirmaciones](comunes.md).

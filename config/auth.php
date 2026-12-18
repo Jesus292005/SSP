@@ -114,4 +114,13 @@ return [
 
     'password_timeout' => env('AUTH_PASSWORD_TIMEOUT', 10800),
 
+    /*
+    | Vigencia del enlace de verificación de correo, en minutos: 24 horas
+    | (docs/correos.md, correo 1; FR-019).
+    */
+
+    'verification' => [
+        'expire' => 1440,
+    ],
+
 ];

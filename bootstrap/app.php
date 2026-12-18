@@ -2,13 +2,16 @@
 
 use App\Enums\TipoAviso;
 use App\Excepciones\AuditoriaNoRegistrada;
+use App\Listeners\MarcarSesionPrevia;
 use App\Models\User;
 use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;
 use Illuminate\Foundation\Configuration\Middleware;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Cookie;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Route;
+use Symfony\Component\Mailer\Exception\TransportExceptionInterface;
 
 return Application::configure(basePath: dirname(__DIR__))
     ->withRouting(
@@ -25,9 +28,21 @@ return Application::configure(basePath: dirname(__DIR__))
     ->withMiddleware(function (Middleware $middleware): void {
         // Los proxies de confianza se configuran en AppServiceProvider (config('app.proxies_de_confianza')).
 
-        // Sin sesión se llega a la entrada del sistema (FR-053); con sesión, la entrada
-        // manda a la página del rol.
-        $middleware->redirectGuestsTo(fn () => route('entrada'));
+        // Sin sesión se llega a "Iniciar sesión" (002, FR-011). Si el navegador trae la cookie
+        // sesion_previa, la persona tuvo sesión y la perdió por inactividad: se le avisa y se
+        // borra la cookie para no repetir el aviso (FR-007; research §8).
+        $middleware->redirectGuestsTo(function (Request $request): string {
+            if ($request->cookies->has(MarcarSesionPrevia::COOKIE)) {
+                Cookie::queue(Cookie::forget(MarcarSesionPrevia::COOKIE));
+                $request->session()->flash('aviso', [
+                    'tipo' => TipoAviso::Informativo->value,
+                    'titulo' => 'Tu sesión venció por inactividad',
+                    'texto' => 'Vuelve a iniciar sesión para continuar.',
+                ]);
+            }
+
+            return route('login');
+        });
         $middleware->redirectUsersTo(function (Request $request): string {
             $usuario = $request->user();
 
@@ -35,6 +50,10 @@ return Application::configure(basePath: dirname(__DIR__))
         });
     })
     ->withExceptions(function (Exceptions $exceptions): void {
+        // Las contraseñas no regresan al formulario con old(). Laravel ya excluye password y
+        // password_confirmation; se agrega la contraseña actual de la 002.
+        $exceptions->dontFlash(['contrasena_actual']);
+
         $exceptions->shouldRenderJsonWhen(
             fn (Request $request) => $request->is('api/*') || $request->expectsJson(),
         );
@@ -48,6 +67,34 @@ return Application::configure(basePath: dirname(__DIR__))
             ]);
 
             return false;
+        });
+
+        // Un correo que no se pudo enviar: el mensaje del servidor de correo puede traer la
+        // dirección, así que solo se registra un texto fijo y el tipo de la falla.
+        $exceptions->report(function (TransportExceptionInterface $error): false {
+            Log::error('No se pudo enviar un correo.', ['causa' => $error::class]);
+
+            return false;
+        });
+
+        // Si falla el envío de un correo que Fortify manda desde su controlador. "Recupera tu
+        // contraseña" responde igual que siempre: un error solo con los correos registrados
+        // revelaría cuáles existen (research §5).
+        $exceptions->render(function (TransportExceptionInterface $error, Request $request) {
+            if ($request->routeIs('password.email')) {
+                return back()->withInput($request->only('email'))->with('enlace_enviado', true);
+            }
+
+            // "Reenviar correo": aviso de error en "Revisa tu correo" en lugar de la página 500.
+            if ($request->routeIs('verification.send')) {
+                return back()->with('aviso', [
+                    'tipo' => TipoAviso::Error->value,
+                    'titulo' => 'No pudimos enviarte el correo',
+                    'texto' => 'Inténtalo de nuevo en unos minutos.',
+                ]);
+            }
+
+            return null;
         });
 
         // Aviso genérico y sin datos personales (contracts/rutas.md, "Excepción de auditoría").

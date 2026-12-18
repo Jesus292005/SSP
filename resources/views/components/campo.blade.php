@@ -1,15 +1,21 @@
 <div {{ $attributes->class('flex flex-col gap-1.5') }}>
-    <label for="{{ $id }}" class="text-sm font-medium text-texto">
-        {{ $etiqueta }}
-        @if ($requerido)
-            <span class="text-error" aria-hidden="true">*</span>
-        @endif
-    </label>
+    <div class="flex flex-wrap items-center justify-between gap-x-3 gap-y-1">
+        <label for="{{ $id }}" class="text-sm font-medium text-texto">
+            {{ $etiqueta }}
+            @if ($requerido)
+                <span class="text-error" aria-hidden="true">*</span>
+            @endif
+        </label>
+        @isset($junto_a_etiqueta)
+            {{ $junto_a_etiqueta }}
+        @endisset
+    </div>
     <input
         id="{{ $id }}"
         name="{{ $nombre }}"
         type="{{ $tipo }}"
         @if ($valorActual !== null) value="{{ $valorActual }}" @endif
+        @if ($autocompletar) autocomplete="{{ $autocompletar }}" @endif
         @if ($requerido) required @endif
         @if ($error) aria-invalid="true" @endif
         @if ($describidoPor()) aria-describedby="{{ $describidoPor() }}" @endif

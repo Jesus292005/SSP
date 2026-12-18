@@ -35,7 +35,7 @@ Tabla de Laravel. Guarda a la administradora, al staff y a los padres (Tutor 1).
 | Columna | Tipo | Nulo | Notas |
 |---|---|---|---|
 | `email` | string, único | no | Columna de Laravel. |
-| `password` | string | sí | Nulo si la cuenta solo usa Google. |
+| `password` | string | sí | Nulo si la cuenta solo usa Google, y en la cuenta de la administradora recién creada con `administradora:crear` hasta que crea su contraseña con el correo 2. |
 | `email_verified_at` | timestamp | sí | Columna de Laravel. |
 | `remember_token` | string | sí | Columna de Laravel. |
 | `nombre`, `apellido_paterno`, `apellido_materno` | string | apellido materno sí | |

@@ -1,12 +1,25 @@
 <?php
 
+use App\Http\Controllers\Acceso\ComprobarVerificacionController;
+use App\Http\Controllers\Acceso\CorregirCorreoController;
+use App\Http\Controllers\Acceso\NuevaContrasenaController;
+use App\Http\Controllers\Acceso\RegistroController;
+use App\Http\Controllers\Acceso\VerificarCorreoController;
 use App\Http\Controllers\CerrarSesionController;
-use App\Http\Controllers\EntradaController;
+use App\Http\Controllers\Familias\MiCuentaController;
 use App\Http\Controllers\InicioController;
 use Illuminate\Foundation\Http\Middleware\PreventRequestForgery;
 use Illuminate\Support\Facades\Route;
+use Laravel\Fortify\Http\Controllers\AuthenticatedSessionController;
+use Laravel\Fortify\Http\Controllers\EmailVerificationNotificationController;
+use Laravel\Fortify\Http\Controllers\EmailVerificationPromptController;
+use Laravel\Fortify\Http\Controllers\PasswordResetLinkController;
 
-// Rutas de la 001 (contracts/rutas.md). Cada página con sesión se autoriza en el servidor
+// Rutas de la 001 y la 002 (specs/<funcionalidad>/contracts/rutas.md).
+//
+// Fortify no registra sus rutas (FortifyServiceProvider): sus controladores se usan aquí con
+// direcciones en español y con los nombres que el framework espera (login, password.*,
+// verification.*). Cada página con sesión se autoriza en el servidor
 // con el Gate acceder-como-rol; ocultar la opción del menú no basta (FR-019).
 //
 // El middleware `can` interpreta sus argumentos como nombres de parámetros de la ruta, no
@@ -15,9 +28,28 @@ use Illuminate\Support\Facades\Route;
 
 Route::get('/', [InicioController::class, 'raiz'])->name('raiz');
 
-Route::get('/acceso', EntradaController::class)->middleware('guest')->name('entrada');
+// Sin sesión. Con sesión, `guest` manda a la página inicial del rol (FR-009).
+Route::middleware('guest')->group(function () {
+    Route::get('/iniciar-sesion', [AuthenticatedSessionController::class, 'create'])->name('login');
+    Route::post('/iniciar-sesion', [AuthenticatedSessionController::class, 'store'])->name('login.store');
 
-Route::middleware('auth')->group(function () {
+    Route::get('/crear-cuenta', [RegistroController::class, 'mostrar'])->name('registro');
+    Route::post('/crear-cuenta', [RegistroController::class, 'guardar'])
+        ->middleware('throttle:crear-cuenta')
+        ->name('registro.guardar');
+
+    // Recuperación de contraseña (research §4 y §5).
+    Route::get('/recuperar-contrasena', [PasswordResetLinkController::class, 'create'])->name('password.request');
+    Route::post('/recuperar-contrasena', [PasswordResetLinkController::class, 'store'])
+        ->middleware('throttle:recuperar-contrasena')
+        ->name('password.email');
+    Route::get('/restablecer-contrasena/{token}', [NuevaContrasenaController::class, 'mostrar'])->name('password.reset');
+    Route::post('/restablecer-contrasena', [NuevaContrasenaController::class, 'guardar'])->name('password.update');
+});
+
+// Con sesión. El navegador no guarda estas páginas: "atrás" después de cerrar sesión no
+// muestra datos (FR-006; research §8).
+Route::middleware(['auth', 'cache.headers:private;no_store'])->group(function () {
     Route::get('/administracion', [InicioController::class, 'provisional'])
         ->defaults('rol', 'administradora')
         ->middleware('can:acceder-como-rol,rol')
@@ -30,8 +62,35 @@ Route::middleware('auth')->group(function () {
 
     Route::get('/familias', [InicioController::class, 'provisional'])
         ->defaults('rol', 'padre')
-        ->middleware('can:acceder-como-rol,rol')
+        ->middleware(['can:acceder-como-rol,rol', 'verified'])
         ->name('familias.inicio');
+
+    // "Mi cuenta" del padre (002, historia 4).
+    Route::middleware(['can:acceder-como-rol,rol', 'verified'])
+        ->prefix('/familias/mi-cuenta')
+        ->controller(MiCuentaController::class)
+        ->group(function () {
+            Route::get('/', 'mostrar')->defaults('rol', 'padre')->name('familias.mi-cuenta');
+            Route::put('/datos', 'actualizarDatos')->defaults('rol', 'padre')->name('familias.mi-cuenta.datos');
+            Route::put('/contrasena', 'cambiarContrasena')->defaults('rol', 'padre')->name('familias.mi-cuenta.contrasena');
+            Route::put('/avisos', 'cambiarAvisos')->defaults('rol', 'padre')->name('familias.mi-cuenta.avisos');
+        });
+
+    // Verificación del correo: solo padres (Gate verificar-correo-propio; research §6).
+    Route::middleware('can:verificar-correo-propio')->group(function () {
+        Route::get('/verificar-correo', EmailVerificationPromptController::class)->name('verification.notice');
+        Route::get('/verificar-correo/comprobar', ComprobarVerificacionController::class)->name('verification.comprobar');
+        Route::post('/verificar-correo/reenviar', [EmailVerificationNotificationController::class, 'store'])
+            ->middleware('throttle:reenviar-verificacion')
+            ->name('verification.send');
+        Route::get('/verificar-correo/corregir', [CorregirCorreoController::class, 'mostrar'])->name('verification.corregir');
+        Route::put('/verificar-correo/corregir', [CorregirCorreoController::class, 'guardar'])
+            ->middleware('throttle:corregir-correo')
+            ->name('verification.corregir.guardar');
+        Route::get('/verificar-correo/{id}/{hash}', VerificarCorreoController::class)
+            ->middleware('throttle:6,1')
+            ->name('verification.verify');
+    });
 
     Route::post('/cerrar-sesion', CerrarSesionController::class)->name('cerrar-sesion');
 });

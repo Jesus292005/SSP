@@ -27,8 +27,8 @@ it('niega con 403 la página de un rol a los otros dos roles', function (string 
     }
 })->with('paginas de cada rol');
 
-it('manda a la entrada a quien no tiene sesión', function (string $url) {
-    $this->get($url)->assertRedirect(route('entrada'));
+it('manda a iniciar sesión a quien no tiene sesión', function (string $url) {
+    $this->get($url)->assertRedirect(route('login'));
 })->with('paginas de cada rol');
 
 it('redirige la raíz a la página del rol con sesión', function (string $url, Rol $rol) {
@@ -37,8 +37,8 @@ it('redirige la raíz a la página del rol con sesión', function (string $url, 
         ->assertRedirect($url);
 })->with('paginas de cada rol');
 
-it('redirige la raíz a la entrada sin sesión', function () {
-    $this->get('/')->assertRedirect(route('entrada'));
+it('redirige la raíz a iniciar sesión sin sesión', function () {
+    $this->get('/')->assertRedirect(route('login'));
 });
 
 it('muestra en la página provisional un estado vacío dentro del layout', function () {
