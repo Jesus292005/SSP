@@ -8,6 +8,7 @@ La constitución prohíbe agregar dependencias o cambiar el stack sin una enmien
 |---|---|---|
 | `laravel/framework` 13 | producción | El framework. |
 | `laravel/tinker` | producción | Consola para revisar datos en desarrollo (viene con Laravel). |
+| `laravel/fortify` 1.45 | producción | 002: inicio de sesión con límite de intentos, solicitud del enlace de recuperación y "Revisa tu correo". Se usa solo en parte y sin sus rutas (ver [arquitectura](arquitectura.md#fortify-solo-en-parte)). Figura en la tabla del stack de la constitución. Trae como dependencias `pragmarx/google2fa`, `bacon/bacon-qr-code` y las bibliotecas de WebAuthn (`web-auth/*`, `spomky-labs/*`), que solo usan funciones de Fortify que el sistema no activa (doble factor y llaves de acceso). |
 | `fakerphp/faker` | desarrollo | Datos simulados en *factories* y en el modo demo (`es_ES`). |
 | `larastan/larastan` | desarrollo | Análisis estático (nivel 6). |
 | `laravel/boost` | desarrollo | Servidor MCP para Claude Code: documentación de las versiones instaladas, esquema de la base y registros. |

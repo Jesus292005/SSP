@@ -17,15 +17,17 @@ afterEach(function () {
     $this->artisan('migrate:fresh')->assertSuccessful();
 });
 
-it('deja 1 administradora, 4 staff y 20 padres con correos de ejemplo', function () {
+it('deja 1 administradora, 4 staff y 21 padres (uno sin verificar, 002) con correos de ejemplo', function () {
     $this->artisan('demo:preparar', ['--force' => true])
         ->expectsOutputToContain('Escenario listo')
         ->assertSuccessful();
 
     expect(User::where('rol', Rol::Administradora)->count())->toBe(1)
         ->and(User::where('rol', Rol::Staff)->count())->toBe(4)
-        ->and(User::where('rol', Rol::Padre)->count())->toBe(20)
-        ->and(User::count())->toBe(25);
+        ->and(User::where('rol', Rol::Padre)->count())->toBe(21)
+        ->and(User::where('rol', Rol::Padre)->whereNull('email_verified_at')->count())->toBe(1)
+        ->and(User::whereNull('telefono')->where('rol', Rol::Padre)->count())->toBe(0)
+        ->and(User::count())->toBe(26);
 
     User::all()->each(function (User $usuario) {
         expect($usuario->email)->toMatch('/@example\.(com|org|net)$/');
@@ -37,7 +39,7 @@ it('ejecuta los seeders de config/demo.php en orden', function () {
 
     $this->artisan('demo:preparar', ['--force' => true])->assertSuccessful();
 
-    expect(SeederDePrueba::$usuariosAlEjecutarse)->toBe(25);
+    expect(SeederDePrueba::$usuariosAlEjecutarse)->toBe(26);
 });
 
 it('pide confirmación sin --force y no cambia nada si se cancela', function () {

@@ -298,19 +298,19 @@ description: "Lista de tareas de la funcionalidad 002 · Acceso y cuentas"
 
 **Propósito**: demo, documentación, "Piezas ya disponibles" y la validación completa.
 
-- [ ] T070 [P] Crear `database/seeders/Demo/DemoAccesoSeeder.php` (un padre con el correo sin verificar) y agregarlo al final de `demo.seeders` en `config/demo.php`. Comprobar `sail artisan demo:preparar --force` y ampliar `tests/Feature/Demo/PrepararDemoTest.php` si cuenta usuarios.
-- [ ] T071 [P] Actualizar el manual de usuario:
+- [X] T070 [P] Crear `database/seeders/Demo/DemoAccesoSeeder.php` (un padre con el correo sin verificar) y agregarlo al final de `demo.seeders` en `config/demo.php`. Comprobar `sail artisan demo:preparar --force` y ampliar `tests/Feature/Demo/PrepararDemoTest.php` si cuenta usuarios.
+- [X] T071 [P] Actualizar el manual de usuario:
   - `docs/manual-usuario/comunes.md`: iniciar y cerrar sesión, sesión vencida y recuperar la contraseña.
   - `docs/manual-usuario/padres.md`: crear cuenta, verificar el correo y "Mi cuenta", incluido el cambio de correo.
   - `docs/manual-usuario/administradora.md`: primera contraseña con el correo y que, por ahora, la cambia con "¿Olvidaste tu contraseña?".
-- [ ] T072 [P] Actualizar el manual técnico:
+- [X] T072 [P] Actualizar el manual técnico:
   - `docs/manual-tecnico/instalacion.md`: `administradora:crear` y las variables de sesión.
   - `docs/manual-tecnico/arquitectura.md`: Fortify parcial, rutas, respuestas, cookie `sesion_previa`, limitadores y reemplazo de las piezas provisionales de la 001.
   - `docs/manual-tecnico/auditoria.md`: el catálogo de contracts/auditoria.md, reemplazando la fila `sesion.cerrada` de modo demo.
   - `docs/manual-tecnico/interfaz.md`: `<x-layouts.acceso>`, los cambios de `<x-campo>`, `flecha-izquierda` y el layout de correo.
   - `docs/manual-tecnico/dependencias.md`: `laravel/fortify`.
-- [ ] T073 [P] Agregar a `docs/permisos.md`, en "Cuentas y acceso", la nota de la aclaración P1: en la 002, la administradora y el staff no tienen pantalla para editar sus datos ni su contraseña (usan "Recuperar contraseña"); falta asignar la funcionalidad que la incluya.
-- [ ] T074 Actualizar "Piezas ya disponibles" en `CLAUDE.md`:
+- [X] T073 [P] Agregar a `docs/permisos.md`, en "Cuentas y acceso", la nota de la aclaración P1: en la 002, la administradora y el staff no tienen pantalla para editar sus datos ni su contraseña (usan "Recuperar contraseña"); falta asignar la funcionalidad que la incluya.
+- [X] T074 Actualizar "Piezas ya disponibles" en `CLAUDE.md`:
   - acciones `IniciarSesion`, `CerrarSesion`, `CerrarOtrasSesiones` y las demás de la 002;
   - `<x-layouts.acceso>` y los cambios de `<x-campo>`;
   - layout y botón de correo;
@@ -321,7 +321,7 @@ description: "Lista de tareas de la funcionalidad 002 · Acceso y cuentas"
   - los limitadores.
 
   Marcar como reemplazadas las filas de la 001 sobre `CerrarSesionDemo` y las rutas provisionales `entrada` y `cerrar-sesion`.
-- [ ] T075 Revisar con `grep -rn` que ningún archivo de `app/`, `routes/` ni `resources/views/` usa `Log`, `logger()`, `{!! !!}` con datos de usuario ni pone `email` en una URL. Ejecutar `sail pest`, `sail pint --test` y `sail php vendor/bin/phpstan analyse` completos, sin errores.
+- [X] T075 Revisar con `grep -rn` que ningún archivo de `app/`, `routes/` ni `resources/views/` usa `Log`, `logger()`, `{!! !!}` con datos de usuario ni pone `email` en una URL. Ejecutar `sail pest`, `sail pint --test` y `sail php vendor/bin/phpstan analyse` completos, sin errores.
 - [ ] T076 Seguir la verificación a mano de `specs/002-acceso-y-cuentas/quickstart.md` (historias 1 a 5 y la revisión visual y de JavaScript en 360 px y escritorio, Android y iPhone). Anotar el resultado en la descripción del pull request, junto con la lista de piezas de la 001 que cambiaron (T011, T013, T023, T025, T030 y T031).
 
 ---

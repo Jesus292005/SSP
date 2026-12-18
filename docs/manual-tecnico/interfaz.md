@@ -17,7 +17,8 @@ Para verlos todos con sus variantes, abre en local `https://localhost/desarrollo
 | Layout | Cuándo | Qué trae |
 |---|---|---|
 | `<x-layouts.app titulo="…">` | Pantallas con sesión | Menú lateral (fijo en escritorio, deslizable en el celular), encabezado móvil y avisos breves. |
-| `<x-layouts.publico titulo="…">` | Sin sesión, entrada provisional, errores 419 y 500 | Logotipos, nombre del programa, contenido centrado y avisos breves. `ancho="amplio"` para páginas anchas. |
+| `<x-layouts.publico titulo="…">` | Sin sesión: errores 403 y 404 sin sesión, 419 y 500 | Logotipos, nombre del programa, contenido centrado y avisos breves. `ancho="amplio"` para páginas anchas. |
+| `<x-layouts.acceso titulo="…">` (002) | Pantallas de acceso: iniciar sesión, crear cuenta, recuperar contraseña, "Revisa tu correo" | Panel verde a la izquierda en escritorio y franja verde arriba en el celular, con logotipos y nombre del programa; contenido de hasta `max-w-md`; avisos breves y la franja "Modo demo". |
 
 El menú lateral es un solo `<aside id="menu-lateral">`: en escritorio está fijo y en el celular se desplaza fuera de la pantalla. Al abrirlo, el foco pasa a la primera opción; con Escape, la "X" o un toque en el fondo oscurecido se cierra y el foco vuelve al botón de menú. No se usa ningún plugin de Alpine para el foco (sería una dependencia nueva).
 
@@ -84,13 +85,26 @@ Declarada una sola vez en el `@theme` de `resources/css/app.css`, con nombres en
 | Componente | Para qué |
 |---|---|
 | `<x-boton>` | Botón o enlace (`variante`: `principal`, `secundario`, `destructivo`; `href`, `deshabilitado`, `ancho-completo`). |
-| `<x-campo>` | Campo con etiqueta, ayuda, error (`aria-invalid` y `aria-describedby`) y valor anterior con `old()`. Con `nombre="datos[x]"` usa la clave `datos.x`. Nunca devuelve el valor de un campo `password`. |
+| `<x-campo>` | Campo con etiqueta, ayuda, error (`aria-invalid` y `aria-describedby`) y valor anterior con `old()`. Con `nombre="datos[x]"` usa la clave `datos.x`. Nunca devuelve el valor de un campo `password`. La 002 agrega `autocompletar` (atributo `autocomplete`), el *slot* `junto_a_etiqueta` (un enlace a la derecha de la etiqueta) y `bolsa` (bolsa de errores con nombre, para repetir un campo en dos formularios de la misma página; también va en el `id`). |
 | `<x-confirmacion>` | Ventana de confirmación que envía un formulario con CSRF y `@method`. |
 | `<x-etiqueta-estado color="…">` | Píldora de estado: `verde`, `ambar`, `rojo`, `azul` o `gris`. |
 | `<x-estado-vacio>` | Ícono, título, texto y una acción opcional. |
 | `<x-avisos-breves>` | Avisos que se quitan solos a los 5 segundos. Ya lo incluyen los dos layouts. |
-| `<x-icono nombre="…">` | Ícono de Lucide. Decorativo salvo que reciba `etiqueta`. |
+| `<x-icono nombre="…">` | Ícono de Lucide. Decorativo salvo que reciba `etiqueta`. La 002 agrega `flecha-izquierda`. |
 | `<x-avatar>` y `<x-logotipos>` | Iniciales de la persona y logotipos de la UABC y la FIAD. |
+
+### Correos
+
+Los correos usan `resources/views/correos/layout.blade.php` con `@component`, más el botón `correos/boton`:
+
+```blade
+@component('correos.layout', ['titulo' => 'Confirma tu correo', 'message' => $message ?? null])
+    <p>…</p>
+    @include('correos.boton', ['url' => $enlace, 'texto' => 'Verificar mi correo'])
+@endcomponent
+```
+
+El layout incrusta los logotipos con `$message->embed()` (sin recursos externos), usa estilos en línea y termina con la firma del programa. Hay que pasarle `message`: `@component` no comparte las variables de la vista que lo llama.
 
 ### Abrir una confirmación
 
