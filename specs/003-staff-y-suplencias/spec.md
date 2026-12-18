@@ -36,6 +36,12 @@ Hasta la 002, las cuentas de staff solo existen en el modo demo. Con la 003, la 
 - P: ¿Qué pasa con las suplencias al desactivar una cuenta? → R: Al desactivar, el sistema revoca las suplencias vigentes y programadas de esa persona, y cada revocación queda en la auditoría. Al reactivar la cuenta no vuelven: hay que nombrarla otra vez.
 - P: ¿Dónde se guarda la fecha de desactivación que muestra el diseño `11`? → R: En una columna nueva de `users`, `desactivada_en`, que agrega la 003. `docs/modelo-de-datos.md` ya está actualizado.
 - P: ¿En qué zona horaria se guardan y se muestran las fechas? → R: La aplicación se configura en `America/Tijuana` (variable `APP_TIMEZONE`), y todas las fechas se guardan y se muestran en esa zona. Es una decisión global: está en las convenciones de `docs/modelo-de-datos.md` y en "Piezas ya disponibles" de `CLAUDE.md`.
+- P: ¿Confirmas cómo se trata el acceso de una cuenta de staff desactivada o con la invitación sin aceptar (S-05, S-07 y S-08)? → R: Sí. Al desactivar se cierran sus sesiones en ese momento; con la contraseña correcta, la cuenta desactivada ve "Tu cuenta está desactivada. Comunícate con la administradora del programa."; y "¿Olvidaste tu contraseña?" responde igual, pero no envía el correo 2 a cuentas desactivadas ni sin activar.
+- P: ¿Confirmas las reglas de las invitaciones (S-01, S-02, S-03, S-04 y S-16)? → R: Sí. No se pide teléfono; una invitación sin aceptar no se desactiva (el correo mal escrito se corrige en "Editar"); S-02 se cambió después (ver la siguiente respuesta); reenviar invalida los enlaces anteriores; no hay límite de reenvíos ni de correos de restablecer contraseña enviados por la administradora; y un enlace abierto con una sesión iniciada no se consume.
+- P: ¿Se puede cancelar una invitación sin aceptar (revisión de S-02)? → R: Sí. Solo la administradora, con "Cancelar invitación" y confirmación. Al cancelarla se anulan sus enlaces y se elimina la cuenta, que nunca se activó; queda en la auditoría como `invitacion.cancelada`. Si hace falta, se invita de nuevo. Las acciones de una invitación enviada son "Editar", "Reenviar invitación" y "Cancelar invitación".
+- P: ¿Confirmas las reglas de las suplencias (S-09, S-10 y S-17)? → R: Sí. Una suplencia no se edita (se quita y se nombra otra); el inicio puede ser el momento actual o futuro, no pasado; una persona no puede tener dos suplencias programadas o vigentes que se crucen; y la suplente ve el apartado de suplencias sin "Quitar".
+- P: ¿Confirmas cómo se ve el sistema durante una suplencia vigente (S-11)? → R: Sí. La página inicial es la de administración, el menú muestra las opciones de administración permitidas a la suplente, el pie del menú dice "Suplente" y la persona sigue pudiendo abrir las páginas del staff.
+- P: ¿Confirmas los correos y el orden de la lista (S-06 y S-13)? → R: Sí. Desactivar, reactivar y quitar una suplencia no envían correo; la lista se ordena por estado (activas, invitaciones enviadas, desactivadas) y, dentro de cada estado, por apellido paterno.
 
 ## Escenarios de usuario y pruebas *(obligatorio)*
 
@@ -56,10 +62,10 @@ La administradora abre "Staff", presiona "Invitar staff", escribe el nombre y el
 5. **Dado** una persona invitada, **cuando** abre el enlace vigente del correo 3, **entonces** ve "Activa tu cuenta" (diseños `S07` y `MS07`) con su correo fijo ("Es el correo con el que te invitaron; no se puede cambiar"), los campos "Nueva contraseña" y "Confirmar contraseña" y el botón "Crear contraseña y entrar".
 6. **Dado** "Activa tu cuenta", **cuando** la persona escribe una contraseña de al menos 8 caracteres repetida igual, **entonces** la cuenta pasa a "Activa", se guardan la fecha de activación y el método "contraseña", el correo queda verificado, el enlace deja de servir, la persona queda con sesión iniciada, ve "Tu cuenta está lista" (diseños `S08` y `MS08`) y la activación queda en la auditoría.
 7. **Dado** "Activa tu cuenta", **cuando** la contraseña es demasiado corta o no coincide con la confirmación, **entonces** la cuenta no se activa, el enlace sigue sirviendo y el error aparece junto al campo.
-8. **Dado** un enlace de invitación vencido (más de 7 días), ya usado, reemplazado por un reenvío o alterado, **cuando** se abre o se envía su formulario, **entonces** no se activa nada y la persona ve "Este enlace ya no es válido" (diseños `S09` y `MS09`), con "Ir a iniciar sesión" y la indicación de pedir a la administradora que reenvíe la invitación.
+8. **Dado** un enlace de invitación vencido (más de 7 días), ya usado, reemplazado por un reenvío, de una invitación cancelada o alterado, **cuando** se abre o se envía su formulario, **entonces** no se activa nada y la persona ve "Este enlace ya no es válido" (diseños `S09` y `MS09`), con "Ir a iniciar sesión" y la indicación de pedir a la administradora que reenvíe la invitación.
 9. **Dado** "Tu cuenta está lista", **cuando** la persona presiona "Ir a mis eventos", **entonces** llega a la página inicial del staff.
 10. **Dado** una cuenta de staff con la invitación sin aceptar, **cuando** alguien intenta iniciar sesión con ese correo, **entonces** ve el mensaje genérico de datos incorrectos de la 002.
-11. **Dado** una persona con sesión iniciada (de cualquier cuenta), **cuando** abre un enlace de invitación, **entonces** no se activa nada, el enlace sigue sirviendo y la persona va a la página inicial de su rol con un aviso informativo de que debe cerrar sesión para activar otra cuenta (ver Supuestos, S-16).
+11. **Dado** una persona con sesión iniciada (de cualquier cuenta), **cuando** abre un enlace de invitación, **entonces** no se activa nada, el enlace sigue sirviendo y la persona va a la página inicial de su rol con un aviso informativo de que debe cerrar sesión para activar otra cuenta.
 
 ---
 
@@ -75,7 +81,7 @@ La administradora abre "Staff" desde el menú lateral y ve a todas las personas 
 
 1. **Dado** la administradora con sesión, **cuando** abre "Staff", **entonces** ve la lista como en los diseños `11` (tabla en escritorio) y `M11` (tarjetas en el celular), con avatar, nombre completo, correo y la etiqueta de estado de cada cuenta.
 2. **Dado** una cuenta activa, **entonces** su fila muestra la etiqueta verde "Activa", "Activada el <fecha y hora> · con contraseña" (o "con Google", cuando lo agregue la 004) y los botones "Editar" y "Desactivar".
-3. **Dado** una cuenta con la invitación sin aceptar, **entonces** su fila muestra la etiqueta azul "Invitación enviada", "Enviada el <fecha del último envío> · aún sin activar" y los botones "Editar" y "Reenviar invitación"; si la invitación ya venció, lo indica.
+3. **Dado** una cuenta con la invitación sin aceptar, **entonces** su fila muestra la etiqueta azul "Invitación enviada", "Enviada el <fecha del último envío> · aún sin activar" y los botones "Editar", "Reenviar invitación" y "Cancelar invitación"; si la invitación ya venció, lo indica.
 4. **Dado** una cuenta desactivada, **entonces** su fila muestra la etiqueta gris "Desactivada", "Desactivada el <fecha>" y los botones "Editar" y "Reactivar".
 5. **Dado** que no hay ninguna cuenta de staff, **cuando** la administradora abre "Staff", **entonces** ve un estado vacío con la acción "Invitar staff".
 6. **Dado** una suplente con suplencia vigente, **cuando** abre "Staff", **entonces** ve la misma lista, pero sin "Invitar staff" ni ningún botón de acción (permisos: la suplente ve la lista, pero no gestiona cuentas).
@@ -83,18 +89,20 @@ La administradora abre "Staff" desde el menú lateral y ve a todas las personas 
 
 ---
 
-### Historia de usuario 3 - Reenviar la invitación (Prioridad: P2)
+### Historia de usuario 3 - Reenviar o cancelar la invitación (Prioridad: P2)
 
-Si la persona invitada no recibió el correo, lo perdió o el enlace venció, la administradora presiona "Reenviar invitación" en su fila y la persona recibe un correo 3 nuevo.
+Si la persona invitada no recibió el correo, lo perdió o el enlace venció, la administradora presiona "Reenviar invitación" en su fila y la persona recibe un correo 3 nuevo. Si la invitación ya no hace falta (por ejemplo, la persona no participará), la administradora la cancela.
 
-**Por qué esta prioridad**: los enlaces vencen en 7 días; sin reenvío, una invitación vencida dejaría a la persona sin forma de entrar.
+**Por qué esta prioridad**: los enlaces vencen en 7 días; sin reenvío, una invitación vencida dejaría a la persona sin forma de entrar. Sin cancelación, las invitaciones que ya no hacen falta se quedarían en la lista con un enlace que todavía sirve.
 
-**Prueba independiente**: invitar, reenviar, comprobar que llegan dos correos 3, que el enlace del primero ya no sirve y que el del segundo activa la cuenta.
+**Prueba independiente**: invitar, reenviar, comprobar que llegan dos correos 3, que el enlace del primero ya no sirve y que el del segundo activa la cuenta. Invitar a otra persona, cancelar su invitación y comprobar que desaparece de la lista, que su enlace lleva a "Este enlace ya no es válido" y que se puede invitar de nuevo con el mismo correo.
 
 **Escenarios de aceptación**:
 
 1. **Dado** una cuenta con la invitación sin aceptar (vigente o vencida), **cuando** la administradora presiona "Reenviar invitación", **entonces** se envía un correo 3 nuevo con un enlace que vence en 7 días, el enlace anterior deja de servir, la fecha de envío de la fila se actualiza, la administradora ve un aviso de éxito y el reenvío queda en la auditoría.
 2. **Dado** una cuenta activa o desactivada, **cuando** alguien envía la petición de reenviar su invitación, **entonces** el sistema la rechaza sin enviar correo.
+3. **Dado** una cuenta con la invitación sin aceptar (vigente o vencida), **cuando** la administradora presiona "Cancelar invitación" y confirma, **entonces** sus enlaces dejan de servir, la cuenta se elimina y desaparece de la lista, la administradora ve un aviso de éxito y la cancelación queda en la auditoría como `invitacion.cancelada`; después se puede invitar de nuevo al mismo correo.
+4. **Dado** una cuenta activa o desactivada, **cuando** alguien envía la petición de cancelar su invitación, **entonces** el sistema la rechaza y la cuenta no cambia.
 
 ---
 
@@ -115,9 +123,9 @@ La administradora corrige los datos de una persona de staff desde "Editar", le e
 3. **Dado** una cuenta activa, **cuando** la administradora presiona "Enviar correo para restablecer la contraseña", **entonces** la persona recibe el correo 2 de la 002 (enlace de 60 minutos, un solo uso), la administradora ve un aviso de éxito y el envío queda en la auditoría.
 4. **Dado** una cuenta activa, **cuando** la administradora presiona "Desactivar" y confirma en la ventana de confirmación, **entonces** la cuenta pasa a "Desactivada", se guarda la fecha, se cierran todas sus sesiones abiertas, ya no puede iniciar sesión, ve un aviso de éxito y la desactivación queda en la auditoría.
 5. **Dado** una cuenta activa con suplencias vigentes o programadas, **cuando** la administradora la desactiva, **entonces** esas suplencias quedan revocadas en la misma operación (con la fecha y la administradora como quien las revocó), la persona pierde los permisos de suplente y cada revocación queda en la auditoría; la ventana de confirmación avisa que se quitarán sus permisos de administradora.
-6. **Dado** una cuenta desactivada, **cuando** la persona intenta iniciar sesión con su contraseña correcta, **entonces** no entra y ve un mensaje (ver Supuestos, S-07), y el intento queda en la auditoría.
+6. **Dado** una cuenta desactivada, **cuando** la persona intenta iniciar sesión con su contraseña correcta, **entonces** no entra, ve "Tu cuenta está desactivada. Comunícate con la administradora del programa." y el intento queda en la auditoría; con una contraseña incorrecta ve el mensaje genérico de datos incorrectos de la 002.
 7. **Dado** una cuenta desactivada, **cuando** la administradora presiona "Reactivar" y confirma, **entonces** la cuenta vuelve a "Activa" conservando su fecha y método de activación originales, sin recuperar las suplencias revocadas al desactivarla, la persona puede volver a iniciar sesión con su contraseña, la administradora ve un aviso de éxito y la reactivación queda en la auditoría.
-8. **Dado** una suplente, una persona de staff o un padre, **cuando** intenta editar, desactivar, reactivar, reenviar una invitación, invitar o enviar el correo de restablecer contraseña a una cuenta de staff, **entonces** el servidor le niega el acceso (403) y no cambia nada.
+8. **Dado** una suplente, una persona de staff o un padre, **cuando** intenta editar, desactivar, reactivar, reenviar o cancelar una invitación, invitar o enviar el correo de restablecer contraseña a una cuenta de staff, **entonces** el servidor le niega el acceso (403) y no cambia nada.
 
 ---
 
@@ -148,12 +156,13 @@ Cuando la administradora se va a ausentar, nombra suplente a una persona de staf
 
 - **Correo con mayúsculas o espacios** al invitar: se normaliza igual que en la 002 ("Daniel.Castaneda@UABC.edu.mx " es el mismo correo que "daniel.castaneda@uabc.edu.mx").
 - **Invitar a alguien que ya es padre**: el correo ya pertenece a una cuenta y la invitación se rechaza (escenario 1.4); una persona no puede tener dos cuentas con el mismo correo.
-- **Recuperar contraseña con una invitación sin aceptar**: la persona aún no tiene contraseña; la pantalla responde lo mismo que siempre (002) y no se envía el correo 2, para que la cuenta solo se active con la invitación (ver Supuestos, S-08).
-- **Recuperar contraseña con la cuenta desactivada**: la pantalla responde lo mismo que siempre y no se envía el correo 2 (ver Supuestos, S-08).
+- **Recuperar contraseña con una invitación sin aceptar**: la persona aún no tiene contraseña; la pantalla responde lo mismo que siempre (002) y no se envía el correo 2, para que la cuenta solo se active con la invitación.
+- **Recuperar contraseña con la cuenta desactivada**: la pantalla responde lo mismo que siempre y no se envía el correo 2.
+- **Cancelar mientras la persona activa su cuenta**: si la administradora cancela la invitación al mismo tiempo que la persona envía "Activa tu cuenta", solo una de las dos operaciones tiene efecto: o la cuenta queda activa y la cancelación se rechaza, o la cuenta se elimina y la persona ve "Este enlace ya no es válido".
 - **Enlace de invitación abierto dos veces a la vez**: si se envían dos formularios de activación con el mismo enlace, solo uno activa la cuenta; el otro ve "Este enlace ya no es válido".
 - **Suplencia que vence con la sesión abierta**: la persona puede estar en una página de administración cuando vence; su siguiente petición se resuelve con permisos de staff y, si ya no puede ver esa página, recibe 403.
 - **Suplencia que empieza con la sesión abierta**: igual que la anterior, la persona obtiene los permisos de suplente en su siguiente petición, sin volver a iniciar sesión.
-- **Varias suplencias de la misma persona**: no puede tener dos suplencias programadas o vigentes que se crucen (ver Supuestos, S-10).
+- **Varias suplencias de la misma persona**: no puede tener dos suplencias programadas o vigentes que se crucen; el formulario lo rechaza con el error junto a las fechas.
 - **La administradora no puede ser suplente**: solo se puede nombrar a cuentas con rol staff y estado activa.
 - **Datos personales en direcciones y registros**: el enlace de invitación no lleva el correo ni el nombre de la persona; solo un token, cuyo valor no se guarda (se guarda su huella). Ningún correo ni nombre aparece en registros técnicos ni mensajes de error.
 - **Modo demo**: "Entrar como…" funciona con cuentas de staff activas; una suplente del escenario demo entra con sus permisos de suplente si su suplencia está vigente.
@@ -164,30 +173,31 @@ Cuando la administradora se va a ausentar, nombra suplente a una persona de staf
 
 **Invitación y activación**
 
-- **FR-001**: Solo la administradora DEBE poder invitar staff. La invitación pide nombre(s), apellido paterno, apellido materno (opcional) y correo.
+- **FR-001**: Solo la administradora DEBE poder invitar staff. La invitación pide nombre(s), apellido paterno, apellido materno (opcional) y correo; no pide teléfono.
 - **FR-002**: El correo DEBE tener formato válido, normalizarse como en la 002 (minúsculas, sin espacios) y no pertenecer a ninguna cuenta existente.
 - **FR-003**: Al invitar, el sistema DEBE crear la cuenta con rol staff, estado "Invitación enviada" y sin contraseña, y enviar el correo 3, en una sola operación: si el correo no se puede registrar en la auditoría, no se crea nada. Invitar NO DEBE enviar el correo 1 ("Confirma tu correo").
 - **FR-004**: El enlace de invitación DEBE servir una sola vez, vencer 7 días después de enviarse y no contener datos personales; el sistema guarda solo la huella del token, la fecha de vencimiento, la fecha de uso y quién la envió.
-- **FR-005**: "Reenviar invitación" DEBE estar disponible solo para cuentas con la invitación sin aceptar (vigente o vencida); envía un correo 3 nuevo con un enlace de 7 días y deja sin efecto los enlaces anteriores de esa cuenta.
+- **FR-005**: "Reenviar invitación" DEBE estar disponible solo para cuentas con la invitación sin aceptar (vigente o vencida); envía un correo 3 nuevo con un enlace de 7 días y deja sin efecto los enlaces anteriores de esa cuenta. No tiene límite de reenvíos, porque solo la administradora lo usa.
 - **FR-006**: "Activa tu cuenta" DEBE mostrar el correo de la invitación sin permitir cambiarlo y pedir la contraseña y su confirmación (mínimo 8 caracteres, con el mismo cifrado de contraseñas de la 002).
 - **FR-007**: Al activar, el sistema DEBE dejar la cuenta en estado "Activa", guardar la fecha de activación y el método "contraseña", marcar el correo como verificado, marcar el enlace como usado, iniciar sesión con la cuenta (regenerando el identificador de sesión) y mostrar "Tu cuenta está lista" con el botón "Ir a mis eventos", que lleva a la página inicial del staff.
-- **FR-008**: Un enlace vencido, usado, reemplazado o alterado DEBE llevar a "Este enlace ya no es válido", sin activar nada y sin revelar si el correo existe.
-- **FR-009**: Una cuenta con la invitación sin aceptar NO DEBE poder iniciar sesión ni recibir el correo 2.
+- **FR-008**: Un enlace vencido, usado, reemplazado, de una invitación cancelada o alterado DEBE llevar a "Este enlace ya no es válido", sin activar nada y sin revelar si el correo existe.
+- **FR-008a**: Solo la administradora DEBE poder cancelar una invitación sin aceptar (vigente o vencida), con "Cancelar invitación" y confirmación. Al cancelarla, el sistema anula sus enlaces y elimina la cuenta, que nunca se activó. El correo queda libre para invitarlo de nuevo. Las cuentas activas o desactivadas no se pueden cancelar.
+- **FR-009**: Una cuenta con la invitación sin aceptar NO DEBE poder iniciar sesión (ve el mensaje genérico de la 002) ni recibir el correo 2: "¿Olvidaste tu contraseña?" responde lo mismo que siempre, pero no lo envía.
 
 **Lista de staff**
 
 - **FR-010**: "Staff" DEBE ser una opción del menú lateral para la administradora y para la suplente con suplencia vigente, y negarse en el servidor (403) a los demás.
-- **FR-011**: La lista DEBE mostrar todas las cuentas de staff con avatar, nombre completo, correo, etiqueta de estado (verde "Activa", azul "Invitación enviada", gris "Desactivada") y su detalle: fecha y hora de activación y método; fecha del último envío de la invitación (y si venció); o fecha de desactivación.
-- **FR-012**: Las pantallas "Activa tu cuenta", "Tu cuenta está lista" y "Este enlace ya no es válido" DEBEN usar el layout de acceso de la 002. "Activa tu cuenta" está disponible solo sin sesión, con el mismo criterio que la 002 aplica a sus pantallas sin sesión (002, FR-009); "Tu cuenta está lista" se muestra con la sesión recién iniciada.
-- **FR-013**: Las acciones de cada fila DEBEN depender del estado: activa → "Editar" y "Desactivar"; invitación enviada → "Editar" y "Reenviar invitación"; desactivada → "Editar" y "Reactivar". La suplente ve la lista sin "Invitar staff" ni acciones.
+- **FR-011**: La lista DEBE mostrar todas las cuentas de staff con avatar, nombre completo, correo, etiqueta de estado (verde "Activa", azul "Invitación enviada", gris "Desactivada") y su detalle: fecha y hora de activación y método; fecha del último envío de la invitación (y si venció); o fecha de desactivación. Se ordena por estado (activas, invitaciones enviadas y desactivadas) y, dentro de cada estado, por apellido paterno.
+- **FR-012**: Las pantallas "Activa tu cuenta", "Tu cuenta está lista" y "Este enlace ya no es válido" DEBEN usar el layout de acceso de la 002. "Activa tu cuenta" está disponible solo sin sesión, con el mismo criterio que la 002 aplica a sus pantallas sin sesión (002, FR-009): con una sesión iniciada, el enlace no se consume y lleva a la página inicial del rol con un aviso informativo. "Tu cuenta está lista" se muestra con la sesión recién iniciada.
+- **FR-013**: Las acciones de cada fila DEBEN depender del estado: activa → "Editar" y "Desactivar"; invitación enviada → "Editar", "Reenviar invitación" y "Cancelar invitación"; desactivada → "Editar" y "Reactivar". Una invitación sin aceptar no se desactiva: se cancela (FR-008a). La suplente ve la lista y el apartado de suplencias sin "Invitar staff", sin "Quitar" y sin acciones en las filas.
 
 **Edición, desactivación y reactivación**
 
 - **FR-014**: Solo la administradora DEBE poder editar cuentas de staff: nombre(s), apellido paterno y apellido materno (opcional) de cualquier cuenta de staff.
 - **FR-014a**: El correo DEBE poder cambiarse solo en cuentas con la invitación sin aceptar, con las reglas de FR-002. Al cambiarlo, el sistema envía un correo 3 nuevo a la dirección nueva con un enlace de 7 días y deja sin efecto los enlaces anteriores (como en FR-005). El correo de una cuenta activa o desactivada NO DEBE poder cambiarse.
-- **FR-015**: Desde "Editar" de una cuenta activa, la administradora DEBE poder enviar a la persona el correo 2 de la 002 (enlace de 60 minutos, un solo uso, que deja sin efecto los anteriores).
-- **FR-016**: "Desactivar" DEBE pedir confirmación, estar disponible solo para cuentas activas y dejar la cuenta en "Desactivada", guardando la fecha de desactivación (`desactivada_en`). Que se cierren en ese momento sus sesiones abiertas es la propuesta S-05.
-- **FR-017**: Una cuenta desactivada NO DEBE poder iniciar sesión (con contraseña ni, cuando exista, con Google) ni recibir el correo 2; el sistema DEBE comprobarlo en cada inicio de sesión.
+- **FR-015**: Desde "Editar" de una cuenta activa, la administradora DEBE poder enviar a la persona el correo 2 de la 002 (enlace de 60 minutos, un solo uso, que deja sin efecto los anteriores), sin límite de envíos.
+- **FR-016**: "Desactivar" DEBE pedir confirmación, estar disponible solo para cuentas activas y dejar la cuenta en "Desactivada", guardando la fecha de desactivación (`desactivada_en`) y cerrando en ese momento todas sus sesiones abiertas.
+- **FR-017**: Una cuenta desactivada NO DEBE poder iniciar sesión (con contraseña ni, cuando exista, con Google) ni recibir el correo 2; el sistema DEBE comprobarlo en cada inicio de sesión. Si la contraseña es correcta, ve "Tu cuenta está desactivada. Comunícate con la administradora del programa."; si no, el mensaje genérico de la 002. "¿Olvidaste tu contraseña?" responde lo mismo que siempre, pero no envía el correo.
 - **FR-018**: "Reactivar" DEBE pedir confirmación, estar disponible solo para cuentas desactivadas y devolver la cuenta a "Activa" conservando su contraseña, su fecha y su método de activación. La fecha de desactivación se borra. Las suplencias revocadas al desactivar no se restauran.
 - **FR-019**: Desactivar una cuenta DEBE revocar, en la misma operación, todas sus suplencias vigentes y programadas, guardando la fecha y a la administradora como quien las revocó; cada revocación se registra en la auditoría. La confirmación de "Desactivar" avisa que se quitarán sus permisos de administradora cuando la persona tenga suplencias vigentes o programadas.
 
@@ -195,24 +205,25 @@ Cuando la administradora se va a ausentar, nombra suplente a una persona de staf
 
 - **FR-020**: Solo la administradora DEBE poder nombrar y quitar suplentes. Solo se puede nombrar a cuentas con rol staff y estado activa.
 - **FR-020a**: Las suplencias DEBEN gestionarse en "Staff": cada cuenta activa tiene el botón "Dar permisos de administradora", que abre el formulario de inicio y fin; arriba de la lista, un apartado muestra las suplencias programadas y vigentes con la persona, el periodo, el estado y el botón "Quitar".
-- **FR-021**: Una suplencia DEBE tener fecha y hora de inicio y de fin, con el fin posterior al inicio y posterior al momento de guardarla; guarda quién la otorgó.
+- **FR-021**: Una suplencia DEBE tener fecha y hora de inicio y de fin, con el inicio en el momento actual o en el futuro (no en el pasado) y el fin posterior al inicio; guarda quién la otorgó. Una persona NO DEBE tener dos suplencias programadas o vigentes cuyos periodos se crucen.
 - **FR-022**: El estado de una suplencia (programada, vigente, vencida, revocada) DEBE calcularse a partir de sus fechas y de si fue revocada; no se guarda.
 - **FR-023**: El rol efectivo DEBE calcularse en cada petición: una persona de staff con una suplencia vigente actúa como "suplente"; en cualquier otro caso, su rol efectivo es el de su cuenta. Las suplencias empiezan y terminan solas, sin tareas programadas ni intervención manual.
 - **FR-024**: La autorización de páginas y acciones DEBE usar el rol efectivo: la suplente tiene los permisos de la columna "Suplente" de `docs/permisos.md`. En la 003 eso significa: ver la lista de staff y entrar a la página inicial de administración. Las demás acciones de esa columna las autoriza cada funcionalidad que las crea (006 a 015) con este mismo cálculo.
 - **FR-025**: La suplente NO DEBE poder nombrar ni quitar suplentes, invitar staff, reenviar invitaciones, editar, desactivar ni reactivar cuentas de staff, enviar el correo de restablecer contraseña a un staff ni consultar el registro de auditoría.
-- **FR-026**: "Quitar" (en el apartado de suplencias) DEBE pedir confirmación, estar disponible para suplencias programadas o vigentes, y guardar la fecha de revocación y quién la revocó. Una suplencia vencida o revocada no se puede quitar ni editar.
+- **FR-026**: "Quitar" (en el apartado de suplencias) DEBE pedir confirmación, estar disponible para suplencias programadas o vigentes, y guardar la fecha de revocación y quién la revocó. Ninguna suplencia se puede editar: para cambiar el periodo se quita y se nombra otra. Una suplencia vencida o revocada no se puede quitar.
 - **FR-027**: Puede haber varias suplentes con suplencias vigentes a la vez.
-- **FR-028**: Durante una suplencia vigente, el menú lateral y la página inicial de la persona DEBEN corresponder a su rol efectivo (ver Supuestos, S-11).
+- **FR-028**: Durante una suplencia vigente, la página inicial de la persona DEBE ser la de administración, su menú lateral DEBE mostrar las opciones de administración permitidas a la suplente y el pie del menú DEBE decir "Suplente". La persona sigue pudiendo abrir las páginas del staff, porque continúa siendo staff y puede estar asignada a eventos.
 
 **Correos**
 
 - **FR-029**: El correo 3 ("Te invitaron como staff del programa") DEBE incluir quién invita, qué puede hacer el staff, el botón "Activar mi cuenta" y el aviso de que vence en 7 días, con el formato común de los correos de la 002 (logotipos, firma, estilos en línea). Hasta la 004, no menciona Google.
 - **FR-030**: El correo 10 ("Tienes permisos de administradora") DEBE incluir quién la nombró, el inicio y el fin del periodo, qué puede hacer como suplente, el aviso de que los permisos vencen solos y el botón "Iniciar sesión".
 - **FR-031**: Si falla el envío de un correo 3, 2 o 10 solicitado por la administradora, esta DEBE ver un aviso de error en lugar de la página de error, y la cuenta o suplencia DEBE quedar en un estado desde el que se pueda reintentar (reenviar invitación o volver a enviar el correo).
+- **FR-031a**: Desactivar o reactivar una cuenta y quitar una suplencia NO DEBEN enviar correo (el catálogo de `docs/correos.md` no tiene uno para eso).
 
 **Auditoría y privacidad**
 
-- **FR-032**: El sistema DEBE registrar en la auditoría, dentro de la misma operación: invitación enviada, invitación reenviada, cuenta de staff activada, cuenta de staff editada (solo nombres de campos), correo de una invitación cambiado (sin el correo anterior ni el nuevo), correo de restablecer contraseña enviado por la administradora, cuenta desactivada, cuenta reactivada, suplencia otorgada (con inicio y fin) y suplencia revocada.
+- **FR-032**: El sistema DEBE registrar en la auditoría, dentro de la misma operación: invitación enviada, invitación reenviada, invitación cancelada (`invitacion.cancelada`, sin el nombre ni el correo de la persona), cuenta de staff activada, cuenta de staff editada (solo nombres de campos), correo de una invitación cambiado (sin el correo anterior ni el nuevo), correo de restablecer contraseña enviado por la administradora, cuenta desactivada, cuenta reactivada, suplencia otorgada (con inicio y fin) y suplencia revocada.
 - **FR-033**: Todo registro de auditoría hecho por una persona con suplencia vigente DEBE guardar como rol efectivo "suplente".
 - **FR-034**: Los intentos de inicio de sesión rechazados por cuenta desactivada o invitación sin aceptar DEBEN quedar en la auditoría como intentos fallidos, sin guardar la contraseña.
 - **FR-035**: Ningún correo, nombre ni token DEBE aparecer en direcciones (salvo el token del enlace), mensajes de error ni registros técnicos de la aplicación.
@@ -229,7 +240,7 @@ Cuando la administradora se va a ausentar, nombra suplente a una persona de staf
   - La columna "Eventos asignados" de `11`/`M11`, la sección "Asignar a eventos (opcional)" de `12`/`M12` y el bloque "Te asignaron a" de `S08`/`MS08` no se muestran: asignar staff a eventos es de la 007, que los agrega.
   - "Continuar con Google", el separador "o crea una contraseña" y la leyenda "Usa la cuenta de Google de…" de `S07`/`MS07` no se muestran hasta la 004; "Tu cuenta está lista" y "Este enlace ya no es válido" no mencionan Google hasta entonces.
   - El texto de `S07` "Activa tu cuenta con Google o creando una contraseña" se ajusta a "creando una contraseña" hasta la 004.
-  - La fila "Invitación enviada" indica si la invitación ya venció (no aparece en el diseño).
+  - La fila "Invitación enviada" indica si la invitación ya venció y agrega el botón "Cancelar invitación" (no aparecen en el diseño; aclaración del 2026-12-17).
   - Las filas de cuentas activas agregan el botón "Dar permisos de administradora", y arriba de la lista se agrega el apartado de suplencias (aclaración del 2026-12-17).
   - "Editar", la confirmación de desactivar y reactivar, el formulario "Dar permisos de administradora" y el apartado de suplencias no tienen diseño; se adaptan con los componentes de la 001 (ventana, confirmación, campos y etiquetas de estado).
   - La suplente ve la lista sin botones de acción (no tiene diseño propio).
@@ -249,7 +260,7 @@ Cuando la administradora se va a ausentar, nombra suplente a una persona de staf
 
 - **SC-001**: La administradora invita a una persona de staff en menos de 1 minuto, en celular o escritorio.
 - **SC-002**: Una persona invitada activa su cuenta y llega a la página inicial del staff en menos de 2 minutos desde que abre el correo, sin ayuda.
-- **SC-003**: El 100 % de los enlaces de invitación vencidos, usados, reemplazados o alterados se rechazan.
+- **SC-003**: El 100 % de los enlaces de invitación vencidos, usados, reemplazados, cancelados o alterados se rechazan.
 - **SC-004**: El 100 % de los intentos de inicio de sesión de cuentas desactivadas o con la invitación sin aceptar se rechazan, y una cuenta desactivada pierde el acceso en su siguiente petición aunque tuviera la sesión abierta.
 - **SC-005**: Una suplencia da los permisos de suplente desde la primera petición posterior a su inicio y los retira desde la primera petición posterior a su fin o a su revocación, sin intervención manual.
 - **SC-006**: Cada acción de FR-032 deja exactamente un registro propio en la auditoría, y el 100 % de los registros hechos durante una suplencia vigente guardan el rol efectivo "suplente".
@@ -257,25 +268,25 @@ Cuando la administradora se va a ausentar, nombra suplente a una persona de staf
 
 ## Supuestos
 
-Lo que los documentos no definen se marca como **propuesta por confirmar** (en `/speckit-clarify` o con el equipo); no se implementa hasta confirmarlo.
+Los supuestos S-01 a S-17 que no venían de los documentos se confirmaron el 2026-12-17, con S-02 cambiado, (ver "Aclaraciones") y ya están en los requisitos. Quedan como referencia:
 
-- **S-01** (propuesta por confirmar): el teléfono no se pide al invitar staff (el diseño no lo incluye y `docs/modelo-de-datos.md` solo lo exige a padres).
-- **S-02** (propuesta por confirmar): una invitación sin aceptar no se puede desactivar ni cancelar (el diseño solo ofrece "Editar" y "Reenviar invitación"). Si el correo se escribió mal, se corrige en "Editar" (FR-014a).
-- **S-03** (propuesta por confirmar): reenviar una invitación deja sin efecto la anterior, para que solo exista un enlace válido por cuenta.
-- **S-04** (propuesta por confirmar): no hay límite de reenvíos de invitación ni de correos de restablecer contraseña enviados por la administradora, porque solo ella puede pedirlos.
-- **S-05** (propuesta por confirmar): al desactivar una cuenta se cierran sus sesiones abiertas en ese momento, para que pierda el acceso de inmediato (el documento solo dice "No puede iniciar sesión").
-- **S-06** (propuesta por confirmar): reactivar una cuenta no envía correo (el catálogo de `docs/correos.md` no tiene uno para eso); tampoco desactivarla ni quitar una suplencia.
-- **S-07** (propuesta por confirmar): si una persona con la cuenta desactivada escribe su contraseña correcta, ve "Tu cuenta está desactivada. Comunícate con la administradora del programa." Con una contraseña incorrecta ve el mensaje genérico de la 002, así que el mensaje específico no revela qué cuentas existen.
-- **S-08** (propuesta por confirmar): "¿Olvidaste tu contraseña?" responde igual que siempre (002), pero no envía el correo 2 a cuentas desactivadas ni con la invitación sin aceptar; la administradora tampoco puede enviárselo (FR-015 solo para activas).
-- **S-09** (propuesta por confirmar): una suplencia no se edita; para cambiar el periodo se quita y se nombra otra. El inicio puede ser el momento actual o una fecha futura, no pasada.
-- **S-10** (propuesta por confirmar): una misma persona no puede tener dos suplencias programadas o vigentes que se crucen.
-- **S-11** (propuesta por confirmar): durante una suplencia vigente, la página inicial de la persona es la de administración y su menú muestra las opciones de administración permitidas a la suplente; el pie del menú dice "Suplente". Sigue pudiendo abrir las páginas del staff (por ejemplo, "Mis eventos" de la 007), porque continúa siendo staff y puede estar asignada a eventos.
-- **S-12** (resuelto el 2026-12-17, FR-035a): zona horaria `America/Tijuana` para toda la aplicación.
-- **S-13** (propuesta por confirmar): la lista de staff se ordena como en el diseño: activas, después invitaciones enviadas y al final desactivadas; dentro de cada grupo, por apellido paterno.
+- **S-01**: no se pide teléfono al invitar staff (FR-001).
+- **S-02** (cambiado el 2026-12-17): una invitación sin aceptar no se desactiva, pero la administradora la puede cancelar con "Cancelar invitación": se anulan sus enlaces, se elimina la cuenta, que nunca se activó, y queda en la auditoría como `invitacion.cancelada`. Un correo mal escrito se corrige en "Editar" (FR-008a, FR-013 y FR-014a).
+- **S-03**: reenviar una invitación deja sin efecto la anterior (FR-005).
+- **S-04**: no hay límite de reenvíos de invitación ni de correos de restablecer contraseña que envía la administradora (FR-005 y FR-015).
+- **S-05**: al desactivar se cierran las sesiones abiertas de la cuenta (FR-016).
+- **S-06**: desactivar, reactivar y quitar una suplencia no envían correo (FR-031a).
+- **S-07**: mensaje propio para la cuenta desactivada con contraseña correcta (FR-017).
+- **S-08**: no se envía el correo 2 a cuentas desactivadas ni sin activar (FR-009 y FR-017).
+- **S-09**: las suplencias no se editan y su inicio no puede estar en el pasado (FR-021 y FR-026).
+- **S-10**: una persona no tiene dos suplencias programadas o vigentes que se crucen (FR-021).
+- **S-11**: durante una suplencia vigente, la página inicial y el menú son los de la suplente, que conserva sus páginas de staff (FR-028).
+- **S-12**: zona horaria `America/Tijuana` para toda la aplicación (FR-035a).
+- **S-13**: orden de la lista de staff (FR-011).
 - **S-14**: el correo del staff queda verificado al activar la cuenta, como acordó la 002; el staff no pasa por "Revisa tu correo".
 - **S-15**: el escenario del modo demo agrega cuentas de staff en los tres estados y una suplente con suplencia vigente (`docs/decisiones-funcionales.md`, "Demos"), con su propio seeder.
-- **S-16** (propuesta por confirmar): un enlace de invitación abierto con una sesión iniciada no se consume; lleva a la página inicial del rol con un aviso informativo, siguiendo el criterio de la 002 para las pantallas sin sesión.
-- **S-17** (propuesta por confirmar): la suplente ve el apartado de suplencias de "Staff" sin el botón "Quitar", igual que ve la lista sin acciones; los permisos solo dicen que puede "ver la lista de staff".
+- **S-16**: un enlace de invitación abierto con una sesión iniciada no se consume (FR-012).
+- **S-17**: la suplente ve el apartado de suplencias sin "Quitar" (FR-013).
 
 ## Dependencias
 
