@@ -3,9 +3,18 @@
 namespace App\Providers;
 
 use App\Enums\Rol;
+use App\Enums\TipoAviso;
 use App\Models\User;
+use Illuminate\Auth\Notifications\ResetPassword;
+use Illuminate\Auth\Notifications\VerifyEmail;
+use Illuminate\Cache\RateLimiting\Limit;
 use Illuminate\Http\Middleware\TrustProxies;
+use Illuminate\Http\RedirectResponse;
+use Illuminate\Http\Request;
+use Illuminate\Notifications\Messages\MailMessage;
+use Illuminate\Support\Facades\Crypt;
 use Illuminate\Support\Facades\Gate;
+use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\ServiceProvider;
 
 class AppServiceProvider extends ServiceProvider
@@ -25,6 +34,56 @@ class AppServiceProvider extends ServiceProvider
     {
         $this->configurarProxiesDeConfianza();
         $this->definirGates();
+        $this->definirLimitesDeIntentos();
+        $this->configurarCorreos();
+    }
+
+    /**
+     * Límites propios de la 002 (research §7). El de iniciar sesión lo da Fortify.
+     */
+    private function definirLimitesDeIntentos(): void
+    {
+        $avisoDeEspera = fn (): RedirectResponse => back()->with('aviso', [
+            'tipo' => TipoAviso::Advertencia->value,
+            'titulo' => 'Espera unos minutos',
+            'texto' => 'Hiciste varios intentos seguidos. Espera unos minutos antes de volver a intentarlo.',
+        ]);
+
+        RateLimiter::for('recuperar-contrasena', fn (Request $request): Limit => Limit::perHour(6)
+            ->by('recuperar|'.$request->ip())
+            ->response($avisoDeEspera));
+
+        RateLimiter::for('reenviar-verificacion', fn (Request $request): array => [
+            Limit::perMinute(1)->by('minuto|'.$request->user()?->getAuthIdentifier())->response($avisoDeEspera),
+            Limit::perHour(6)->by('hora|'.$request->user()?->getAuthIdentifier())->response($avisoDeEspera),
+        ]);
+    }
+
+    /**
+     * Correos del sistema que manda Laravel (docs/correos.md; contracts/correos-y-comando.md).
+     */
+    private function configurarCorreos(): void
+    {
+        // Correo 1: verificación de correo.
+        VerifyEmail::toMailUsing(fn (User $cuenta, string $enlace): MailMessage => (new MailMessage)
+            ->subject('Confirma tu correo')
+            ->view('correos.verificacion', ['cuenta' => $cuenta, 'enlace' => $enlace]));
+
+        // Correo 2: recuperación de contraseña. El enlace lleva el correo cifrado y nunca en
+        // claro (research §4; FR-034).
+        ResetPassword::createUrlUsing(fn (User $cuenta, string $token): string => $this->enlaceDeRecuperacion($cuenta, $token));
+
+        ResetPassword::toMailUsing(fn (User $cuenta, string $token): MailMessage => (new MailMessage)
+            ->subject('Crea una nueva contraseña')
+            ->view('correos.recuperacion', ['enlace' => $this->enlaceDeRecuperacion($cuenta, $token)]));
+    }
+
+    private function enlaceDeRecuperacion(User $cuenta, string $token): string
+    {
+        return route('password.reset', [
+            'token' => $token,
+            'cuenta' => Crypt::encryptString($cuenta->getEmailForPasswordReset()),
+        ]);
     }
 
     /**

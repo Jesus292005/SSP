@@ -86,6 +86,23 @@ it('agrega autocomplete y el contenido junto a la etiqueta solo cuando se piden 
         ->not->toContain('recuperar');
 });
 
+it('lee el error de su bolsa y la agrega al id, para repetir un campo en la misma página (002)', function () {
+    $bolsas = new ViewErrorBag;
+    $bolsas->put('default', new MessageBag(['contrasena_actual' => 'Error del primer formulario.']));
+    $bolsas->put('cambiarContrasena', new MessageBag(['contrasena_actual' => 'Error del segundo formulario.']));
+    view()->share('errors', $bolsas);
+
+    $primero = Blade::render('<x-campo nombre="contrasena_actual" etiqueta="Contraseña actual" tipo="password" />');
+    $segundo = Blade::render('<x-campo nombre="contrasena_actual" etiqueta="Contraseña actual" tipo="password" bolsa="cambiarContrasena" />');
+
+    expect($primero)->toContain('id="campo-contrasena-actual"')
+        ->toContain('Error del primer formulario.')
+        ->not->toContain('Error del segundo formulario.')
+        ->and($segundo)->toContain('id="campo-cambiarcontrasena-contrasena-actual"')
+        ->toContain('Error del segundo formulario.')
+        ->not->toContain('Error del primer formulario.');
+});
+
 it('pinta el ícono de flecha a la izquierda (002)', function () {
     expect(Blade::render('<x-icono nombre="flecha-izquierda" />'))->toContain('M19 12H5');
 });

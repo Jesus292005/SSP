@@ -2,23 +2,24 @@
 
 namespace App\Http\Controllers;
 
-use App\Acciones\CerrarSesionDemo;
+use App\Acciones\CerrarSesion;
 use App\Models\User;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 
 /**
- * "Cerrar sesión" de la 001 (provisional: la 002 lo reemplaza).
+ * "Cerrar sesión" del menú lateral (002, FR-006). Solo acepta POST con token CSRF.
  */
 class CerrarSesionController extends Controller
 {
-    public function __invoke(Request $request, CerrarSesionDemo $cerrarSesionDemo): RedirectResponse
+    public function __invoke(Request $request, CerrarSesion $cerrarSesion): RedirectResponse
     {
-        /** @var User $usuario */
         $usuario = $request->user();
 
-        $cerrarSesionDemo->ejecutar($usuario, $request->session());
+        if ($usuario instanceof User) {
+            $cerrarSesion->ejecutar($usuario, $request->session());
+        }
 
-        return redirect()->route('entrada');
+        return redirect()->route('login');
     }
 }

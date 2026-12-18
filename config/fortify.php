@@ -25,6 +25,12 @@ return [
     // inicial del rol de cada persona (InicioController::raiz).
     'home' => '/',
 
+    // A dónde va un padre ya verificado que abre "Revisa tu correo" o "Reenviar correo".
+    // Solo los padres llegan a esas rutas (Gate verificar-correo-propio).
+    'redirects' => [
+        'email-verification' => '/familias',
+    ],
+
     'prefix' => '',
 
     'domain' => null,

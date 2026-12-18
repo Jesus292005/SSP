@@ -32,12 +32,12 @@ it('muestra la 403 cuando un rol abre la página de otro rol', function () {
         ->assertSee('href="'.route('familias.inicio').'"', false);
 });
 
-it('muestra la 403 sin sesión con el layout público y un enlace a la entrada', function () {
+it('muestra la 403 sin sesión con el layout público y un enlace a iniciar sesión', function () {
     $this->get('/prueba/prohibido')
         ->assertForbidden()
         ->assertDontSee('id="menu-lateral"', false)
         ->assertSee('No tienes permiso para ver esta página')
-        ->assertSee('href="'.route('entrada').'"', false);
+        ->assertSee('href="'.route('login').'"', false);
 });
 
 it('muestra la 404 de una dirección inexistente con el menú si hay sesión', function () {
@@ -67,7 +67,7 @@ it('muestra la 404 sin sesión con los logotipos y sin menú', function () {
         ->assertDontSee('id="menu-lateral"', false)
         ->assertSee('data-componente="logotipos"', false)
         ->assertSee('No encontramos esta página')
-        ->assertSee('href="'.route('entrada').'"', false);
+        ->assertSee('href="'.route('login').'"', false);
 });
 
 it('muestra la 419 sin menú y con el enlace "Vuelve a entrar"', function () {
@@ -77,7 +77,7 @@ it('muestra la 419 sin menú y con el enlace "Vuelve a entrar"', function () {
         ->assertDontSee('id="menu-lateral"', false)
         ->assertSee('Tu sesión venció')
         ->assertSee('Vuelve a entrar')
-        ->assertSee('href="'.route('entrada').'"', false);
+        ->assertSee('href="'.route('login').'"', false);
 });
 
 it('muestra la 419 al enviar un formulario sin token válido fuera de pruebas', function () {

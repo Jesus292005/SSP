@@ -18,7 +18,7 @@ class InicioController extends Controller
         $usuario = $request->user();
 
         if (! $usuario instanceof User) {
-            return redirect()->route('entrada');
+            return redirect()->route('login');
         }
 
         return redirect()->route($usuario->rol->rutaInicio());

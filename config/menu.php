@@ -23,7 +23,8 @@
 return [
 
     'opciones' => [
-        // La 001 no tiene opciones de negocio (FR-018).
+        // 002: la cuenta propia del padre.
+        ['texto' => 'Mi cuenta', 'icono' => 'usuario', 'ruta' => 'familias.mi-cuenta', 'roles' => ['padre']],
     ],
 
 ];

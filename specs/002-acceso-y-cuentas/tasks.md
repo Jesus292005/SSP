@@ -82,7 +82,7 @@ description: "Lista de tareas de la funcionalidad 002 · Acceso y cuentas"
 
 ### Pruebas de la historia 1
 
-- [ ] T020 [P] [US1] Crear `tests/Feature/Acceso/IniciarSesionTest.php` con los escenarios 1 a 4, 7 y 8 de la historia 1:
+- [X] T020 [P] [US1] Crear `tests/Feature/Acceso/IniciarSesionTest.php` con los escenarios 1 a 4, 7 y 8 de la historia 1:
   - Cada rol llega a `Rol::rutaInicio()`.
   - Regresa a la página intentada de su rol; una página de otro rol lleva a su propio inicio.
   - El mensaje es el mismo con un correo inexistente, con una contraseña incorrecta y con una cuenta `sinContrasena()`; el correo se conserva.
@@ -93,35 +93,35 @@ description: "Lista de tareas de la funcionalidad 002 · Acceso y cuentas"
   - Auditoría: `sesion.iniciada` con `{"origen": "contrasena"}`; `sesion.fallida` ligada a la cuenta, o sin cuenta y sin el correo escrito en ningún campo.
   - No hay casilla "Recordarme".
   - El identificador de sesión cambia después de iniciar sesión (`session()->getId()` antes y después).
-- [ ] T021 [P] [US1] Crear `tests/Feature/Acceso/CerrarSesionTest.php` (escenario 5): POST a `cerrar-sesion` invalida la sesión, regenera el token, lleva a `login` y registra `sesion.cerrada` sin `origen`. GET a `/cerrar-sesion` no cierra la sesión. Las páginas con sesión responden con `Cache-Control` que incluye `no-store`. Si la auditoría falla, la sesión sigue abierta. Si se borra la cuenta con la sesión abierta, la siguiente página lleva a `login`.
-- [ ] T022 [P] [US1] Crear `tests/Feature/Acceso/VencimientoDeSesionTest.php` (escenario 6, FR-007 y FR-008):
+- [X] T021 [P] [US1] Crear `tests/Feature/Acceso/CerrarSesionTest.php` (escenario 5): POST a `cerrar-sesion` invalida la sesión, regenera el token, lleva a `login` y registra `sesion.cerrada` sin `origen`. GET a `/cerrar-sesion` no cierra la sesión. Las páginas con sesión responden con `Cache-Control` que incluye `no-store`. Si la auditoría falla, la sesión sigue abierta. Si se borra la cuenta con la sesión abierta, la siguiente página lleva a `login`.
+- [X] T022 [P] [US1] Crear `tests/Feature/Acceso/VencimientoDeSesionTest.php` (escenario 6, FR-007 y FR-008):
   - La configuración es `database`, 60 minutos, `secure`, `http_only` y `lax`.
   - Una petición sin sesión con la cookie `sesion_previa` llega a `login` con el aviso "Tu sesión venció por inactividad" y la cookie se borra; sin la cookie no hay aviso.
   - Iniciar sesión pone la cookie y cerrar sesión la borra.
   - Después de 61 minutos sin actividad (`travel(61)->minutes()`), una página con sesión lleva a `login`.
   - Un POST con la sesión vencida responde 419.
-- [ ] T023 [US1] Actualizar `tests/Feature/Acceso/EntradaYCerrarSesionTest.php` de la 001: `raiz` y las rutas protegidas sin sesión llevan a `login`, y la ruta `entrada` (`/acceso`) ya no existe (404). "Entrar como…" sigue registrando `{"origen": "modo_demo"}` y regenera el identificador de sesión, en `tests/Feature/Demo/EntrarComoTest.php`.
+- [X] T023 [US1] Actualizar `tests/Feature/Acceso/EntradaYCerrarSesionTest.php` de la 001: `raiz` y las rutas protegidas sin sesión llevan a `login`, y la ruta `entrada` (`/acceso`) ya no existe (404). "Entrar como…" sigue registrando `{"origen": "modo_demo"}` y regenera el identificador de sesión, en `tests/Feature/Demo/EntrarComoTest.php`.
 
 ### Implementación de la historia 1
 
-- [ ] T024 [P] [US1] Crear la acción `app/Acciones/IniciarSesion.php` (contracts/auditoria.md): busca la cuenta por correo, revisa `tieneContrasena()` y `Hash::check`, registra `sesion.iniciada` o `sesion.fallida` en una transacción y devuelve `?User`. No guarda el correo escrito.
-- [ ] T025 [P] [US1] Crear la acción `app/Acciones/CerrarSesion.php`: registra `sesion.cerrada` en una transacción y después hace `logout`, `invalidate` y `regenerateToken`. Borrar `app/Acciones/CerrarSesionDemo.php` y actualizar `app/Http/Controllers/CerrarSesionController.php` para que use `CerrarSesion` y redirija a `login`.
-- [ ] T026 [P] [US1] Crear `app/Http/Respuestas/RespuestaInicioDeSesion.php`, que implementa `LoginResponse` de Fortify (research §9): toma `url.intended`, busca su ruta y respeta el parámetro `rol`; si no corresponde, va a `Rol::rutaInicio()`.
-- [ ] T027 [P] [US1] Crear `app/Listeners/MarcarSesionPrevia.php` para los eventos `Login` y `Logout`: pone o borra la cookie `sesion_previa` (`HttpOnly`, valor `1`, sin datos personales).
-- [ ] T028 [US1] Completar `app/Providers/FortifyServiceProvider.php`: `Fortify::loginView()` → `acceso.iniciar-sesion`, `Fortify::authenticateUsing()` → `IniciarSesion`, y registrar `RespuestaInicioDeSesion` como `LoginResponse`.
-- [ ] T029 [US1] Crear la vista `resources/views/acceso/iniciar-sesion.blade.php` con `<x-layouts.acceso>`:
+- [X] T024 [P] [US1] Crear la acción `app/Acciones/IniciarSesion.php` (contracts/auditoria.md): busca la cuenta por correo, revisa `tieneContrasena()` y `Hash::check`, registra `sesion.iniciada` o `sesion.fallida` en una transacción y devuelve `?User`. No guarda el correo escrito.
+- [X] T025 [P] [US1] Crear la acción `app/Acciones/CerrarSesion.php`: registra `sesion.cerrada` en una transacción y después hace `logout`, `invalidate` y `regenerateToken`. Borrar `app/Acciones/CerrarSesionDemo.php` y actualizar `app/Http/Controllers/CerrarSesionController.php` para que use `CerrarSesion` y redirija a `login`.
+- [X] T026 [P] [US1] Crear `app/Http/Respuestas/RespuestaInicioDeSesion.php`, que implementa `LoginResponse` de Fortify (research §9): toma `url.intended`, busca su ruta y respeta el parámetro `rol`; si no corresponde, va a `Rol::rutaInicio()`.
+- [X] T027 [P] [US1] Crear `app/Listeners/MarcarSesionPrevia.php` para los eventos `Login` y `Logout`: pone o borra la cookie `sesion_previa` (`HttpOnly`, valor `1`, sin datos personales).
+- [X] T028 [US1] Completar `app/Providers/FortifyServiceProvider.php`: `Fortify::loginView()` → `acceso.iniciar-sesion`, `Fortify::authenticateUsing()` → `IniciarSesion`, y registrar `RespuestaInicioDeSesion` como `LoginResponse`.
+- [X] T029 [US1] Crear la vista `resources/views/acceso/iniciar-sesion.blade.php` con `<x-layouts.acceso>`:
   - título y subtítulo de `01` y `M01`;
   - `<x-campo>` de correo (`autocompletar="email"`, `type=email`) y de contraseña (`autocompletar="current-password"`), con el enlace "¿Olvidaste tu contraseña?" en `junto_a_etiqueta` (→ `password.request`);
   - botón "Iniciar sesión";
   - separador y "¿Eres madre, padre o tutor? Crea tu cuenta" (→ `registro`) y el texto para el staff.
   - Sin Google y sin "Prototipo: entrar como staff" (FR-036).
-- [ ] T030 [US1] Actualizar `routes/web.php` según contracts/rutas.md:
+- [X] T030 [US1] Actualizar `routes/web.php` según contracts/rutas.md:
   - Grupo `guest` con `GET /iniciar-sesion` (`login`) y `POST /iniciar-sesion` (`login.store`), con los controladores de Fortify.
   - Agregar `cache.headers:private;no_store` al grupo `auth`.
   - Eliminar la ruta `entrada`, `app/Http/Controllers/EntradaController.php` y `resources/views/entrada/provisional.blade.php`.
   - En `app/Http/Controllers/InicioController.php`, `raiz` sin sesión → `login`.
-- [ ] T031 [US1] Actualizar `bootstrap/app.php`: `redirectGuestsTo` → `route('login')` y, si llega la cookie `sesion_previa`, poner el aviso informativo de sesión vencida y borrar la cookie (research §8). Actualizar los enlaces de `resources/views/errors/403.blade.php`, `404.blade.php` y `419.blade.php` (y `app/View/Components/PaginaError.php` si construye la ruta) de `entrada` a `login`. Es una pieza de la 001: avisar en el pull request.
-- [ ] T032 [US1] Ejecutar `sail pest tests/Feature/Acceso tests/Feature/Demo tests/Feature/Errores` y dejar en verde T020 a T023.
+- [X] T031 [US1] Actualizar `bootstrap/app.php`: `redirectGuestsTo` → `route('login')` y, si llega la cookie `sesion_previa`, poner el aviso informativo de sesión vencida y borrar la cookie (research §8). Actualizar los enlaces de `resources/views/errors/403.blade.php`, `404.blade.php` y `419.blade.php` (y `app/View/Components/PaginaError.php` si construye la ruta) de `entrada` a `login`. Es una pieza de la 001: avisar en el pull request.
+- [X] T032 [US1] Ejecutar `sail pest tests/Feature/Acceso tests/Feature/Demo tests/Feature/Errores` y dejar en verde T020 a T023.
 
 **Punto de control**: la historia 1 funciona sola. Ya se puede entrar al sistema sin el modo demo.
 
@@ -135,7 +135,7 @@ description: "Lista de tareas de la funcionalidad 002 · Acceso y cuentas"
 
 ### Pruebas de la historia 2
 
-- [ ] T033 [P] [US2] Crear `tests/Feature/Acceso/CrearCuentaTest.php` (escenarios 1 a 3, FR-012 a FR-017):
+- [X] T033 [P] [US2] Crear `tests/Feature/Acceso/CrearCuentaTest.php` (escenarios 1 a 3, FR-012 a FR-017):
   - Cuenta con rol padre, `recibe_avisos` en `true`, sin verificar y con sesión iniciada; redirige a `verification.notice`.
   - Se envía `VerifyEmail` a la cuenta.
   - Auditoría: `cuenta.creada` con `{"rol": "padre"}` y `sesion.iniciada` con `{"origen": "registro"}`.
@@ -147,7 +147,7 @@ description: "Lista de tareas de la funcionalidad 002 · Acceso y cuentas"
   - Las contraseñas no se devuelven en `old()`.
   - Con sesión, `registro` redirige.
   - El identificador de sesión cambia al crear la cuenta.
-- [ ] T034 [P] [US2] Crear `tests/Feature/Acceso/VerificarCorreoTest.php` (escenarios 4 a 10):
+- [X] T034 [P] [US2] Crear `tests/Feature/Acceso/VerificarCorreoTest.php` (escenarios 4 a 10):
   - Sin verificar, `familias.inicio` → `verification.notice`, y la vista muestra el correo de la cuenta.
   - Enlace válido → verificado, `correo.verificado`, inicio de padres con aviso.
   - Enlace a las 24 horas y 1 minuto (`travel`) → no verifica y muestra un aviso de error.
@@ -162,24 +162,24 @@ description: "Lista de tareas de la funcionalidad 002 · Acceso y cuentas"
 
 ### Implementación de la historia 2
 
-- [ ] T035 [P] [US2] Crear `app/Http/Requests/Acceso/CrearCuentaRequest.php`. En `prepareForValidation()`, pasar el correo a minúsculas sin espacios y quitar espacios y guiones del teléfono. Las reglas son las de data-model.md, "Reglas de validación", columna "Registro", para `User.nombre`, `User.apellido_paterno`, `User.apellido_materno`, `User.email`, `User.telefono` y `User.password`. Mensaje propio para `email.unique` (research §13).
-- [ ] T036 [P] [US2] Crear la acción `app/Acciones/CrearCuentaDePadre.php` (contracts/auditoria.md). En una transacción: crea la cuenta solo con los campos validados (rol `Rol::Padre`, `User.recibe_avisos` en `true`, `email_verified_at` nulo), inicia sesión y registra `cuenta.creada` y `sesion.iniciada` con `{"origen": "registro"}`. Si la auditoría falla, cierra la sesión. Después regenera la sesión y dispara `Registered`.
-- [ ] T037 [P] [US2] Crear la acción `app/Acciones/VerificarCorreo.php`: `markEmailAsVerified()` y `correo.verificado` en una transacción; después dispara `Verified`.
-- [ ] T038 [P] [US2] Crear la acción `app/Acciones/ActualizarDatosDeContacto.php` (research §13 y contracts/auditoria.md); la usan "Corregir mi correo" (US2) y "Mi cuenta" (US4). En una transacción: guarda; si cambió el correo, pone `email_verified_at` en nulo; registra `cuenta.editada` solo si cambiaron nombre, apellidos o teléfono (sin `email`) y `correo.cambiado` si cambió el correo. Después de la transacción envía `VerifyEmail`. Devuelve `true` si cambió el correo.
-- [ ] T039 [US2] Crear `app/Http/Controllers/Acceso/RegistroController.php` (`mostrar` y `guardar`). `guardar` llama a `CrearCuentaDePadre` y redirige a `verification.notice` con un aviso de éxito. Si el envío del correo falla, muestra un aviso de advertencia que invita a "Reenviar correo", sin escribir en el log (research §12).
-- [ ] T040 [P] [US2] Crear `app/Http/Controllers/Acceso/VerificarCorreoController.php` (research §6): revisa `hasValidSignature()`, `id` y `hash`, y responde según contracts/rutas.md.
-- [ ] T041 [P] [US2] Crear `app/Http/Controllers/Acceso/ComprobarVerificacionController.php`.
-- [ ] T042 [US2] Crear `app/Http/Requests/Acceso/CorregirCorreoRequest.php`, con la normalización del correo de T035 y las reglas de data-model.md, columna "Corregir mi correo", para `User.email` y `contrasena_actual`. Crear también `app/Http/Controllers/Acceso/CorregirCorreoController.php` (`mostrar` y `guardar`, que llama a `ActualizarDatosDeContacto`), según contracts/rutas.md.
-- [ ] T043 [US2] En `app/Providers/AppServiceProvider.php`, agregar `VerifyEmail::toMailUsing()` con el asunto "Confirma tu correo" y la vista `resources/views/correos/verificacion.blade.php` (contracts/correos-y-comando.md, correo 1). Agregar también el limitador `reenviar-verificacion`: 1 por minuto y 6 por hora por cuenta, y con `->response()` regresa con un aviso de advertencia.
-- [ ] T044 [US2] Crear las vistas `resources/views/acceso/crear-cuenta.blade.php`, `resources/views/acceso/verificar-correo.blade.php` y `resources/views/acceso/corregir-correo.blade.php`.
+- [X] T035 [P] [US2] Crear `app/Http/Requests/Acceso/CrearCuentaRequest.php`. En `prepareForValidation()`, pasar el correo a minúsculas sin espacios y quitar espacios y guiones del teléfono. Las reglas son las de data-model.md, "Reglas de validación", columna "Registro", para `User.nombre`, `User.apellido_paterno`, `User.apellido_materno`, `User.email`, `User.telefono` y `User.password`. Mensaje propio para `email.unique` (research §13).
+- [X] T036 [P] [US2] Crear la acción `app/Acciones/CrearCuentaDePadre.php` (contracts/auditoria.md). En una transacción: crea la cuenta solo con los campos validados (rol `Rol::Padre`, `User.recibe_avisos` en `true`, `email_verified_at` nulo), inicia sesión y registra `cuenta.creada` y `sesion.iniciada` con `{"origen": "registro"}`. Si la auditoría falla, cierra la sesión. Después regenera la sesión y dispara `Registered`.
+- [X] T037 [P] [US2] Crear la acción `app/Acciones/VerificarCorreo.php`: `markEmailAsVerified()` y `correo.verificado` en una transacción; después dispara `Verified`.
+- [X] T038 [P] [US2] Crear la acción `app/Acciones/ActualizarDatosDeContacto.php` (research §13 y contracts/auditoria.md); la usan "Corregir mi correo" (US2) y "Mi cuenta" (US4). En una transacción: guarda; si cambió el correo, pone `email_verified_at` en nulo; registra `cuenta.editada` solo si cambiaron nombre, apellidos o teléfono (sin `email`) y `correo.cambiado` si cambió el correo. Después de la transacción envía `VerifyEmail`. Devuelve `true` si cambió el correo.
+- [X] T039 [US2] Crear `app/Http/Controllers/Acceso/RegistroController.php` (`mostrar` y `guardar`). `guardar` llama a `CrearCuentaDePadre` y redirige a `verification.notice` con un aviso de éxito. Si el envío del correo falla, muestra un aviso de advertencia que invita a "Reenviar correo", sin escribir en el log (research §12).
+- [X] T040 [P] [US2] Crear `app/Http/Controllers/Acceso/VerificarCorreoController.php` (research §6): revisa `hasValidSignature()`, `id` y `hash`, y responde según contracts/rutas.md.
+- [X] T041 [P] [US2] Crear `app/Http/Controllers/Acceso/ComprobarVerificacionController.php`.
+- [X] T042 [US2] Crear `app/Http/Requests/Acceso/CorregirCorreoRequest.php`, con la normalización del correo de T035 y las reglas de data-model.md, columna "Corregir mi correo", para `User.email` y `contrasena_actual`. Crear también `app/Http/Controllers/Acceso/CorregirCorreoController.php` (`mostrar` y `guardar`, que llama a `ActualizarDatosDeContacto`), según contracts/rutas.md.
+- [X] T043 [US2] En `app/Providers/AppServiceProvider.php`, agregar `VerifyEmail::toMailUsing()` con el asunto "Confirma tu correo" y la vista `resources/views/correos/verificacion.blade.php` (contracts/correos-y-comando.md, correo 1). Agregar también el limitador `reenviar-verificacion`: 1 por minuto y 6 por hora por cuenta, y con `->response()` regresa con un aviso de advertencia.
+- [X] T044 [US2] Crear las vistas `resources/views/acceso/crear-cuenta.blade.php`, `resources/views/acceso/verificar-correo.blade.php` y `resources/views/acceso/corregir-correo.blade.php`.
   - **Crear cuenta** (`P02` y `MP02_Crear-cuenta`): "Volver a iniciar sesión" con `flecha-izquierda`; campos nombre(s), apellido paterno, apellido materno, correo, teléfono (`type=tel`, `autocompletar="tel"`), contraseña con la ayuda "Mínimo 8 caracteres." (`new-password`) y su confirmación.
   - **Revisa tu correo** (`P03` y `MP03`): el correo de la cuenta, la caja informativa, "Ya verifiqué mi correo" (→ `verification.comprobar`), "Reenviar correo" (POST a `verification.send`), el enlace "¿Escribiste mal tu correo? Corrígelo" (→ `verification.corregir`) y "Cerrar sesión".
   - **Corregir mi correo** (sin diseño; se adapta de `P03`, FR-036): correo nuevo (`autocompletar="email"`), contraseña actual (`current-password`), "Guardar y reenviar" y "Volver".
-- [ ] T045 [US2] Registrar en `app/Providers/FortifyServiceProvider.php` `Fortify::verifyEmailView()`. En `routes/web.php`, agregar:
+- [X] T045 [US2] Registrar en `app/Providers/FortifyServiceProvider.php` `Fortify::verifyEmailView()`. En `routes/web.php`, agregar:
   - `registro` y `registro.guardar` (grupo `guest`);
   - `verification.notice`, `verification.comprobar`, `verification.send` (con el limitador), `verification.verify` (`throttle:6,1`), `verification.corregir` y `verification.corregir.guardar`, en el grupo `auth` y todas con `can:verificar-correo-propio`;
   - `verified` a `familias.inicio`.
-- [ ] T046 [US2] Ejecutar `sail pest tests/Feature/Acceso` y dejar en verde T033 y T034.
+- [X] T046 [US2] Ejecutar `sail pest tests/Feature/Acceso` y dejar en verde T033 y T034.
 
 **Punto de control**: las historias 1 y 2 funcionan; un padre nuevo entra al sistema sin ayuda.
 
@@ -193,7 +193,7 @@ description: "Lista de tareas de la funcionalidad 002 · Acceso y cuentas"
 
 ### Pruebas de la historia 3
 
-- [ ] T047 [P] [US3] Crear `tests/Feature/Acceso/RecuperarContrasenaTest.php` (escenarios 1 a 6, FR-021 a FR-024 y SC-004 a SC-005):
+- [X] T047 [P] [US3] Crear `tests/Feature/Acceso/RecuperarContrasenaTest.php` (escenarios 1 a 6, FR-021 a FR-024 y SC-004 a SC-005):
   - Respuesta idéntica (contenido de la página después de la redirección) para un correo registrado, uno no registrado y uno que repite antes de 60 segundos.
   - `ResetPassword` se envía solo al registrado.
   - El séptimo intento en una hora desde la misma IP recibe el aviso de espera.
@@ -206,23 +206,23 @@ description: "Lista de tareas de la funcionalidad 002 · Acceso y cuentas"
 
 ### Implementación de la historia 3
 
-- [ ] T048 [P] [US3] Crear la acción `app/Acciones/CerrarOtrasSesiones.php` (research §8): borra las filas de `sessions` de la cuenta, salvo `$sesionActual`, y devuelve cuántas borró.
-- [ ] T049 [P] [US3] Crear `app/Http/Respuestas/RespuestaEnlaceDeRecuperacion.php`, que implementa los contratos de éxito y de fallo de la solicitud del enlace con la **misma** respuesta: `back()->withInput(['email'])->with('enlace_enviado', true)` (research §5).
-- [ ] T050 [P] [US3] Crear `app/Http/Requests/Acceso/CrearNuevaContrasenaRequest.php` (data-model.md: `token`, `email` oculto y `User.password`).
-- [ ] T051 [US3] Crear la acción `app/Acciones/RestablecerContrasena.php`. Usa `Password::broker()->reset()`; dentro del callback y en una transacción, guarda `User.password`, registra `contrasena.restablecida` y llama a `CerrarOtrasSesiones` sin sesión actual. Devuelve el estado del broker.
-- [ ] T052 [US3] Crear `app/Http/Controllers/Acceso/NuevaContrasenaController.php`.
+- [X] T048 [P] [US3] Crear la acción `app/Acciones/CerrarOtrasSesiones.php` (research §8): borra las filas de `sessions` de la cuenta, salvo `$sesionActual`, y devuelve cuántas borró.
+- [X] T049 [P] [US3] Crear `app/Http/Respuestas/RespuestaEnlaceDeRecuperacion.php`, que implementa los contratos de éxito y de fallo de la solicitud del enlace con la **misma** respuesta: `back()->withInput(['email'])->with('enlace_enviado', true)` (research §5).
+- [X] T050 [P] [US3] Crear `app/Http/Requests/Acceso/CrearNuevaContrasenaRequest.php` (data-model.md: `token`, `email` oculto y `User.password`).
+- [X] T051 [US3] Crear la acción `app/Acciones/RestablecerContrasena.php`. Usa `Password::broker()->reset()`; dentro del callback y en una transacción, guarda `User.password`, registra `contrasena.restablecida` y llama a `CerrarOtrasSesiones` sin sesión actual. Devuelve el estado del broker.
+- [X] T052 [US3] Crear `app/Http/Controllers/Acceso/NuevaContrasenaController.php`.
   - `mostrar`: descifra `cuenta`; si falla o `tokenExists()` da `false`, muestra la vista `acceso/enlace-no-valido`.
   - `guardar`: llama a `RestablecerContrasena`; con `PASSWORD_RESET` redirige a `login` con un aviso de éxito; con cualquier otro estado, muestra la vista de enlace no válido.
-- [ ] T053 [US3] En `app/Providers/AppServiceProvider.php`, agregar:
+- [X] T053 [US3] En `app/Providers/AppServiceProvider.php`, agregar:
   - `ResetPassword::createUrlUsing()` con la dirección de research §4 (correo cifrado en `cuenta`);
   - `ResetPassword::toMailUsing()` con el asunto "Crea una nueva contraseña" y la vista `resources/views/correos/recuperacion.blade.php` (contracts/correos-y-comando.md, correo 2);
   - el limitador `recuperar-contrasena`, de 6 por hora por IP, con `->response()` que devuelve un aviso de advertencia.
-- [ ] T054 [US3] Crear las vistas `resources/views/acceso/recuperar-contrasena.blade.php`, `resources/views/acceso/nueva-contrasena.blade.php` y `resources/views/acceso/enlace-no-valido.blade.php`.
+- [X] T054 [US3] Crear las vistas `resources/views/acceso/recuperar-contrasena.blade.php`, `resources/views/acceso/nueva-contrasena.blade.php` y `resources/views/acceso/enlace-no-valido.blade.php`.
   - **Recuperar contraseña** (`02`, `MP02` y `MS02`): con `enlace_enviado`, la caja "Revisa tu correo" y "Enviar de nuevo" (`02b`, `MP02b` y `MS02b`).
   - **Nueva contraseña**: se adapta de `02`, con el correo en un campo oculto, dos contraseñas (`new-password`) y el botón "Guardar contraseña".
   - **Enlace no válido**: "El enlace venció o ya se usó" y "Pedir un enlace nuevo".
-- [ ] T055 [US3] Registrar `Fortify::requestPasswordResetLinkView()` y las dos respuestas en `app/Providers/FortifyServiceProvider.php`. En `routes/web.php`, agregar al grupo `guest`: `password.request`, `password.email` (con el limitador), `password.reset` y `password.update`.
-- [ ] T056 [US3] Ejecutar `sail pest tests/Feature/Acceso` y dejar T047 en verde.
+- [X] T055 [US3] Registrar `Fortify::requestPasswordResetLinkView()` y las dos respuestas en `app/Providers/FortifyServiceProvider.php`. En `routes/web.php`, agregar al grupo `guest`: `password.request`, `password.email` (con el limitador), `password.reset` y `password.update`.
+- [X] T056 [US3] Ejecutar `sail pest tests/Feature/Acceso` y dejar T047 en verde.
 
 **Punto de control**: las historias 1 a 3 funcionan; el acceso está completo para los tres roles.
 
@@ -238,7 +238,7 @@ description: "Lista de tareas de la funcionalidad 002 · Acceso y cuentas"
 
 ### Pruebas de la historia 4
 
-- [ ] T057 [P] [US4] Crear `tests/Feature/Acceso/MiCuentaTest.php` (escenarios 1 a 8, FR-025 a FR-029):
+- [X] T057 [P] [US4] Crear `tests/Feature/Acceso/MiCuentaTest.php` (escenarios 1 a 8, FR-025 a FR-029):
   - La página muestra los datos, "Correo verificado", el control de avisos y "Privacidad"; el menú tiene "Mi cuenta" solo para padres.
   - Editar nombre, apellidos y teléfono → `cuenta.editada` solo con los nombres de los campos que cambiaron; sin cambios no hay registro.
   - Cambiar el correo sin contraseña o con una incorrecta → error y nada cambia.
@@ -250,17 +250,17 @@ description: "Lista de tareas de la funcionalidad 002 · Acceso y cuentas"
 
 ### Implementación de la historia 4
 
-- [ ] T058 [P] [US4] Crear `app/Http/Requests/Familias/ActualizarDatosDeContactoRequest.php`: la normalización de T035 y las reglas de data-model.md, columna "Mi cuenta", para `User.nombre`, `User.apellido_paterno`, `User.apellido_materno`, `User.email` (único sin contar la propia cuenta), `User.telefono` y `contrasena_actual`.
-- [ ] T059 [P] [US4] Crear `app/Http/Requests/Familias/CambiarContrasenaRequest.php` (`contrasena_actual` con `current_password`, y `User.password` según data-model.md) y `app/Http/Requests/Familias/CambiarAvisosRequest.php` (`User.recibe_avisos`).
-- [ ] T060 [P] [US4] Crear la acción `app/Acciones/CambiarContrasena.php` (guarda `User.password`, registra `contrasena.cambiada` y llama a `CerrarOtrasSesiones` con la sesión actual) y la acción `app/Acciones/CambiarAvisos.php` (`User.recibe_avisos` y `avisos.cambiados`).
-- [ ] T061 [US4] Crear `app/Http/Controllers/Familias/MiCuentaController.php` con `mostrar`, `actualizarDatos`, `cambiarContrasena` y `cambiarAvisos`. Son delgados: Form Request, acción y redirección con aviso, según contracts/rutas.md.
-- [ ] T062 [US4] Crear la vista `resources/views/familias/mi-cuenta.blade.php` con `<x-layouts.app titulo="Mi cuenta">` (`P11` y `MP11`):
+- [X] T058 [P] [US4] Crear `app/Http/Requests/Familias/ActualizarDatosDeContactoRequest.php`: la normalización de T035 y las reglas de data-model.md, columna "Mi cuenta", para `User.nombre`, `User.apellido_paterno`, `User.apellido_materno`, `User.email` (único sin contar la propia cuenta), `User.telefono` y `contrasena_actual`.
+- [X] T059 [P] [US4] Crear `app/Http/Requests/Familias/CambiarContrasenaRequest.php` (`contrasena_actual` con `current_password`, y `User.password` según data-model.md) y `app/Http/Requests/Familias/CambiarAvisosRequest.php` (`User.recibe_avisos`).
+- [X] T060 [P] [US4] Crear la acción `app/Acciones/CambiarContrasena.php` (guarda `User.password`, registra `contrasena.cambiada` y llama a `CerrarOtrasSesiones` con la sesión actual) y la acción `app/Acciones/CambiarAvisos.php` (`User.recibe_avisos` y `avisos.cambiados`).
+- [X] T061 [US4] Crear `app/Http/Controllers/Familias/MiCuentaController.php` con `mostrar`, `actualizarDatos`, `cambiarContrasena` y `cambiarAvisos`. Son delgados: Form Request, acción y redirección con aviso, según contracts/rutas.md.
+- [X] T062 [US4] Crear la vista `resources/views/familias/mi-cuenta.blade.php` con `<x-layouts.app titulo="Mi cuenta">` (`P11` y `MP11`):
   - **Datos de contacto**: nombre(s), apellido paterno, apellido materno, teléfono y correo, más "Contraseña actual" con la ayuda "Solo si cambias tu correo"; etiqueta "Correo verificado" (`<x-etiqueta-estado color="verde">`) y "Guardar cambios".
   - **Avisos de nuevos eventos**: casilla y botón "Guardar".
   - **Cambiar contraseña**.
   - **Privacidad**, con el texto del diseño y la nota de pendiente.
-- [ ] T063 [US4] En `routes/web.php`, agregar `familias.mi-cuenta` y sus tres PUT con `auth`, `verified`, `->defaults('rol', 'padre')` y `can:acceder-como-rol,rol`. Agregar la opción "Mi cuenta" (`icono` `usuario`, roles `padre`) en `config/menu.php`.
-- [ ] T064 [US4] Ejecutar `sail pest tests/Feature/Acceso` y dejar T057 en verde.
+- [X] T063 [US4] En `routes/web.php`, agregar `familias.mi-cuenta` y sus tres PUT con `auth`, `verified`, `->defaults('rol', 'padre')` y `can:acceder-como-rol,rol`. Agregar la opción "Mi cuenta" (`icono` `usuario`, roles `padre`) en `config/menu.php`.
+- [X] T064 [US4] Ejecutar `sail pest tests/Feature/Acceso` y dejar T057 en verde.
 
 **Punto de control**: las historias 1 a 4 funcionan.
 
@@ -276,7 +276,7 @@ description: "Lista de tareas de la funcionalidad 002 · Acceso y cuentas"
 
 ### Pruebas de la historia 5
 
-- [ ] T065 [P] [US5] Crear `tests/Feature/Acceso/CrearAdministradoraTest.php` (escenarios 1 a 4 y FR-030):
+- [X] T065 [P] [US5] Crear `tests/Feature/Acceso/CrearAdministradoraTest.php` (escenarios 1 a 4 y FR-030):
   - Con las opciones y `--no-interaction` se crea una administradora con el correo verificado, `password` nula y sin teléfono; se registra `cuenta.creada` con `{"rol": "administradora"}` y sin usuario, y se envía `ResetPassword`; código 0.
   - Con una administradora existente → mensaje y código 1, sin crear nada.
   - Datos no válidos o correo repetido → errores y código 1.
@@ -285,10 +285,10 @@ description: "Lista de tareas de la funcionalidad 002 · Acceso y cuentas"
 
 ### Implementación de la historia 5
 
-- [ ] T066 [P] [US5] Crear la excepción `app/Excepciones/AdministradoraYaExiste.php`.
-- [ ] T067 [US5] Crear la acción `app/Acciones/CrearCuentaDeAdministradora.php` (research §11 y contracts/auditoria.md). Se niega con `AdministradoraYaExiste`. En una transacción, crea la cuenta (`User.password` nula y `email_verified_at` con la fecha actual) y registra `cuenta.creada`. Después envía el correo 2 con `Password::broker()->sendResetLink()`.
-- [ ] T068 [US5] Crear el comando `app/Console/Commands/CrearAdministradora.php` (`administradora:crear`), según contracts/correos-y-comando.md: opciones o preguntas, validación con las reglas de data-model.md, columna "Comando", para `User.nombre`, `User.apellido_paterno`, `User.apellido_materno` y `User.email`, y las salidas y códigos de la tabla. No escribe en el log.
-- [ ] T069 [US5] Ejecutar `sail pest tests/Feature/Acceso` y dejar T065 en verde.
+- [X] T066 [P] [US5] Crear la excepción `app/Excepciones/AdministradoraYaExiste.php`.
+- [X] T067 [US5] Crear la acción `app/Acciones/CrearCuentaDeAdministradora.php` (research §11 y contracts/auditoria.md). Se niega con `AdministradoraYaExiste`. En una transacción, crea la cuenta (`User.password` nula y `email_verified_at` con la fecha actual) y registra `cuenta.creada`. Después envía el correo 2 con `Password::broker()->sendResetLink()`.
+- [X] T068 [US5] Crear el comando `app/Console/Commands/CrearAdministradora.php` (`administradora:crear`), según contracts/correos-y-comando.md: opciones o preguntas, validación con las reglas de data-model.md, columna "Comando", para `User.nombre`, `User.apellido_paterno`, `User.apellido_materno` y `User.email`, y las salidas y códigos de la tabla. No escribe en el log.
+- [X] T069 [US5] Ejecutar `sail pest tests/Feature/Acceso` y dejar T065 en verde.
 
 **Punto de control**: todas las historias funcionan de forma independiente.
 

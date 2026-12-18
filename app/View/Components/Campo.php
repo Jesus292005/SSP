@@ -16,7 +16,9 @@ use Illuminate\View\Component;
  *
  * La 002 agrega `autocompletar` (atributo autocomplete, para que el celular ofrezca el teclado
  * y el gestor de contraseñas correctos) y el slot opcional `junto_a_etiqueta`, que se pinta a
- * la derecha de la etiqueta (por ejemplo, "¿Olvidaste tu contraseña?").
+ * la derecha de la etiqueta (por ejemplo, "¿Olvidaste tu contraseña?"). También agrega `bolsa`,
+ * para dos formularios de la misma página con un campo del mismo nombre (por ejemplo,
+ * "contrasena_actual" en "Mi cuenta"): lee el error de esa bolsa y la agrega al id.
  */
 class Campo extends Component
 {
@@ -34,11 +36,13 @@ class Campo extends Component
         public ?string $ayuda = null,
         public bool $requerido = false,
         public ?string $autocompletar = null,
+        public string $bolsa = 'default',
     ) {
         // "datos[nombre]" se valida y se recupera con old() como "datos.nombre".
         $clave = str_replace(['[', ']'], ['.', ''], $nombre);
 
-        $this->id = 'campo-'.Str::slug(str_replace('.', '-', $clave));
+        $prefijo = $bolsa === 'default' ? 'campo-' : 'campo-'.Str::slug($bolsa).'-';
+        $this->id = $prefijo.Str::slug(str_replace('.', '-', $clave));
         $this->error = $this->primerError($clave);
         $this->valorActual = $tipo === 'password' ? null : old($clave, $valor);
     }
@@ -69,6 +73,6 @@ class Campo extends Component
             return null;
         }
 
-        return $errores->first($clave) ?: null;
+        return $errores->getBag($this->bolsa)->first($clave) ?: null;
     }
 }

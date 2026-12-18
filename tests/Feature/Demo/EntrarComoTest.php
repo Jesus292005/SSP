@@ -88,8 +88,12 @@ it('rechaza con 419 la elección sin token CSRF y no inicia sesión', function (
     expect(RegistroAuditoria::count())->toBe(0);
 });
 
-it('lleva la entrada del sistema al selector', function () {
-    $this->get('/acceso')->assertRedirect(route('demo.selector'));
+it('lleva a iniciar sesión, con la franja "Modo demo", a quien entra sin sesión (002)', function () {
+    $this->get('/')->assertRedirect(route('login'));
+
+    $this->get(route('login'))
+        ->assertSee('data-aviso-modo-demo', false)
+        ->assertSee(route('demo.selector'), false);
 });
 
 it('muestra el aviso "Modo demo" en las pantallas con sesión y en el selector', function () {

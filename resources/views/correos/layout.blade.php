@@ -1,16 +1,16 @@
 {{--
     Layout común de los correos del sistema (docs/correos.md, "Reglas generales"; 002).
-    Las vistas lo usan con @extends('correos.layout') y llenan las secciones "titulo" y
-    "contenido". Los logotipos van incrustados en el correo ($message->embed), sin recursos
-    externos, y los estilos van en línea porque muchos clientes de correo ignoran <style>.
-    Ningún correo incluye datos de salud de los menores.
+    Uso: @component('correos.layout', ['titulo' => '…', 'message' => $message]) … @endcomponent
+    Los logotipos van incrustados en el correo ($message->embed), sin recursos externos, y los
+    estilos van en línea porque muchos clientes de correo ignoran <style>. Ningún correo incluye
+    datos de salud de los menores.
 --}}
 <!DOCTYPE html>
 <html lang="es">
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>@yield('titulo')</title>
+    <title>{{ $titulo }}</title>
 </head>
 <body style="margin:0;padding:0;background-color:#f3f4f6;font-family:Arial,Helvetica,sans-serif;color:#191c1e;">
     <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background-color:#f3f4f6;padding:24px 12px;">
@@ -28,8 +28,8 @@
                     </tr>
                     <tr>
                         <td style="padding:24px;font-size:15px;line-height:1.6;">
-                            <h1 style="margin:0 0 16px;font-size:22px;">@yield('titulo')</h1>
-                            @yield('contenido')
+                            <h1 style="margin:0 0 16px;font-size:22px;">{{ $titulo }}</h1>
+                            {{ $slot }}
                         </td>
                     </tr>
                     <tr>

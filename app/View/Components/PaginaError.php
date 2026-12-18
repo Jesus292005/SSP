@@ -12,7 +12,7 @@ use Illuminate\View\Component;
  *
  * Con "publica" (la 419 y la 500) nunca consulta la sesión ni la base de datos: siempre usa
  * el layout público y el enlace que se le indique. Sin ella (la 403 y la 404), usa el layout
- * con menú si hay una persona con sesión y la manda a su página inicial; si no, a la entrada.
+ * con menú si hay una persona con sesión y la manda a su página inicial; si no, a iniciar sesión.
  * Nunca recibe ni muestra el mensaje de la excepción.
  */
 class PaginaError extends Component
@@ -36,10 +36,10 @@ class PaginaError extends Component
             $this->usuario = $usuario instanceof User ? $usuario : null;
         }
 
-        $ruta = $enlaceRuta ?? ($this->usuario !== null ? $this->usuario->rol->rutaInicio() : 'entrada');
+        $ruta = $enlaceRuta ?? ($this->usuario !== null ? $this->usuario->rol->rutaInicio() : 'login');
 
         $this->enlaceHref = route($ruta);
-        $this->enlaceTexto = $enlaceTexto ?? ($this->usuario !== null ? 'Volver al inicio' : 'Ir a la entrada');
+        $this->enlaceTexto = $enlaceTexto ?? ($this->usuario !== null ? 'Volver al inicio' : 'Iniciar sesión');
     }
 
     public function render(): View|Closure|string
