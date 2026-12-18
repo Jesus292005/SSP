@@ -7,6 +7,7 @@ Las familias inscriben a sus hijas e hijos en los eventos del programa.
 1. En "Iniciar sesión", toca **"Crea tu cuenta"**.
 2. Escribe tu nombre(s), apellido paterno, apellido materno (opcional), correo, teléfono de 10 dígitos (puedes escribirlo con espacios o guiones) y una contraseña de al menos 8 caracteres, dos veces.
 3. Toca "Crear cuenta". Tu sesión se inicia y ves **"Revisa tu correo"**.
+   Si desde la misma red (por ejemplo, el wifi de la FIAD) se intentan muchas cuentas en una hora, el sistema pide esperar unos minutos.
 
 Si el correo ya tiene una cuenta, verás "Ya existe una cuenta con este correo. Inicia sesión o recupera tu contraseña."
 
@@ -20,8 +21,8 @@ Hasta que verifiques tu correo, solo puedes ver "Revisa tu correo". Así protege
 En "Revisa tu correo" también puedes:
 
 - **"Ya verifiqué mi correo"**: si ya abriste el enlace en otro dispositivo, te lleva a tu página inicial.
-- **"Reenviar correo"**: te manda un enlace nuevo. Puedes pedirlo una vez por minuto y hasta 6 veces por hora.
-- **"¿Escribiste mal tu correo? Corrígelo"**: escribe el correo correcto y tu contraseña, y toca "Guardar y reenviar". El enlace nuevo llega a la dirección corregida.
+- **"Reenviar correo"**: te manda un enlace nuevo. Puedes pedirlo una vez por minuto y hasta 6 veces por hora. Si no se pudo enviar, verás el aviso "No pudimos enviarte el correo": inténtalo de nuevo en unos minutos.
+- **"¿Escribiste mal tu correo? Corrígelo"**: escribe el correo correcto y tu contraseña, y toca "Guardar y reenviar". El enlace nuevo llega a la dirección corregida. Puedes intentarlo hasta 6 veces por hora.
 - **"Cerrar sesión"**.
 
 Si abres el enlace sin haber iniciado sesión, el sistema te pide entrar y después termina la verificación. Si el enlace venció, verás un aviso: usa "Reenviar correo".

@@ -90,6 +90,7 @@ Cada funcionalidad agrega aquí las acciones que registra.
 | `sesion.iniciada` | 002 | Iniciar sesión con correo y contraseña (`IniciarSesion`) | `{"origen": "contrasena"}` |
 | `sesion.iniciada` | 002 | Al crear la cuenta de padre (`CrearCuentaDePadre`) | `{"origen": "registro"}` |
 | `sesion.fallida` | 002 | Correo o contraseña incorrectos (`IniciarSesion`). Ligado a la cuenta si el correo existe; si no, sin usuario. | `null` (nunca el correo escrito ni la contraseña) |
+| `sesion.bloqueada` | 002 | El límite de intentos de "Iniciar sesión" bloquea un correo e IP (evento `Lockout`; *listener* `AuditarBloqueoDeInicioDeSesion` → `RegistrarBloqueoDeInicioDeSesion`). Una vez por bloqueo. Ligado a la cuenta si el correo existe; si no, sin usuario. | `null` (nunca el correo escrito) |
 | `sesion.cerrada` | 002 | "Cerrar sesión" (`CerrarSesion`; reemplaza a `CerrarSesionDemo` de la 001, también en el modo demo) | `null` |
 | `cuenta.creada` | 002 | Crear cuenta de padre (`CrearCuentaDePadre`) | `{"rol": "padre"}` |
 | `cuenta.creada` | 002 | Comando `administradora:crear` (`CrearCuentaDeAdministradora`), sin usuario | `{"rol": "administradora"}` |

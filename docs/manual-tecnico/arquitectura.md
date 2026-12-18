@@ -76,10 +76,12 @@ La 002 reemplazó la entrada provisional (`/acceso`) y `CerrarSesionDemo` de la 
 
 | Pieza | Qué hace |
 |---|---|
-| `Fortify::authenticateUsing()` → `IniciarSesion` | Revisa la contraseña y registra `sesion.iniciada` o `sesion.fallida` **antes** de que Fortify inicie la sesión. Una cuenta sin contraseña nunca entra. |
-| `RespuestaInicioDeSesion` (`LoginResponse`) | Regresa a la página intentada si su ruta no fija un `rol` distinto al de la cuenta; si no, a `Rol::rutaInicio()`. |
+| `Fortify::authenticateUsing()` → `IniciarSesion` | Revisa la contraseña y registra `sesion.iniciada` o `sesion.fallida` **antes** de que Fortify inicie la sesión. Una cuenta sin contraseña nunca entra. Sin cuenta o sin contraseña compara contra un hash de relleno (en la caché), para que el tiempo de respuesta no delate qué correos existen. |
+| `afterResolving(LoginRequest)` en `FortifyServiceProvider` | Fija `remember` en `false`: sin "Recordarme" aunque alguien envíe `remember=1` (FR-005). `CambiarContrasena` y `RestablecerContrasena` cambian el `remember_token`. |
+| *Listener* `AuditarBloqueoDeInicioDeSesion` (evento `Lockout`) | Registra `sesion.bloqueada` una vez por bloqueo con la acción `RegistrarBloqueoDeInicioDeSesion`. |
+| `RespuestaInicioDeSesion` (`LoginResponse`) | Regresa a la página intentada si su ruta no fija `rol` o si el Gate `acceder-como-rol` lo permite a la cuenta; si no, a `Rol::rutaInicio()`. |
 | `RespuestaEnlaceDeRecuperacion` | Misma respuesta para el éxito y el fallo de "Recupera tu contraseña": no revela qué correos existen. Si falla el envío del correo, `bootstrap/app.php` responde lo mismo. |
-| `RespuestaCorreoDeVerificacionReenviado` | Aviso de éxito al reenviar el correo 1. |
+| `RespuestaCorreoDeVerificacionReenviado` | Aviso de éxito al reenviar el correo 1. Si falla el envío, `bootstrap/app.php` regresa con un aviso de error. |
 | `config/fortify.php` | `lowercase_usernames`, `limiters.login` en `null` (ver abajo) y `redirects.email-verification` a `/familias`. |
 
 ### Límites de intentos
@@ -89,6 +91,8 @@ La 002 reemplazó la entrada provisional (`/acceso`) y `CerrarSesionDemo` de la 
 | Iniciar sesión | `LoginRateLimiter` de Fortify: 5 intentos fallidos por minuto por correo e IP. Con `limiters.login` en `null`, Fortify mantiene `EnsureLoginIsNotThrottled` en su *pipeline* (con un limitador con nombre esperaría el middleware `throttle:login` en la ruta). |
 | `recuperar-contrasena` | 6 por hora por IP, más 1 por minuto por correo del broker (`config/auth.php`). |
 | `reenviar-verificacion` | 1 por minuto y 6 por hora por cuenta. |
+| `crear-cuenta` | `registro.guardar`: 10 por hora por IP. |
+| `corregir-correo` | `verification.corregir.guardar`: 6 por hora por cuenta. |
 | `verification.verify` | `throttle:6,1`. |
 
 Los limitadores propios están en `AppServiceProvider` y responden con un aviso de advertencia.

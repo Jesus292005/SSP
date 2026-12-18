@@ -10,6 +10,7 @@ Todas las acciones están en `app/Acciones/`, tienen un único método público 
 | `sesion.iniciada` | `CrearCuentaDePadre` (inicia sesión al crear la cuenta) | la cuenta | — | `{"origen": "registro"}` |
 | `sesion.iniciada` | `IniciarSesionDemo` (001, se conserva) | la cuenta | — | `{"origen": "modo_demo"}` |
 | `sesion.fallida` | `IniciarSesion` | la cuenta si el correo existe; si no, ninguno | — | `null` (nunca el correo escrito ni la contraseña) |
+| `sesion.bloqueada` | `RegistrarBloqueoDeInicioDeSesion` (desde el *listener* `AuditarBloqueoDeInicioDeSesion` del evento `Lockout`; una vez por bloqueo) | la cuenta si el correo existe; si no, ninguno | — | `null` (nunca el correo escrito) |
 | `sesion.cerrada` | `CerrarSesion` (reemplaza a `CerrarSesionDemo`) | la cuenta | — | `null` |
 | `cuenta.creada` | `CrearCuentaDePadre` | la cuenta nueva | `User` | `{"rol": "padre"}` |
 | `cuenta.creada` | `CrearCuentaDeAdministradora` | ninguno (consola) | `User` | `{"rol": "administradora"}` |
@@ -27,6 +28,10 @@ Ningún registro guarda contraseñas, correos, nombres ni teléfonos como valore
 ```php
 // Devuelve la cuenta si las credenciales son correctas, o null. Registra sesion.iniciada o sesion.fallida.
 IniciarSesion::ejecutar(string $correo, string $contrasena): ?User
+
+// Registra sesion.bloqueada la primera vez que Fortify dispara Lockout para un correo e IP; los
+// demás intentos rechazados del mismo bloqueo no se registran (marca en la caché con su duración).
+RegistrarBloqueoDeInicioDeSesion::ejecutar(Request $request): void
 
 // Registra sesion.cerrada y después cierra, invalida la sesión y regenera el token.
 CerrarSesion::ejecutar(User $cuenta, Session $sesion): void
@@ -46,7 +51,8 @@ VerificarCorreo::ejecutar(User $cuenta): void
 // Devuelve el estado del broker (PASSWORD_RESET, INVALID_TOKEN, INVALID_USER).
 RestablecerContrasena::ejecutar(array $credenciales): string
 
-// Guarda la contraseña nueva, registra y cierra las demás sesiones (conserva $sesionActual).
+// Guarda la contraseña nueva y un remember_token nuevo, registra y cierra las demás sesiones
+// (conserva $sesionActual).
 CambiarContrasena::ejecutar(User $cuenta, string $nueva, string $sesionActual): void
 
 // Guarda los datos; si cambió el correo, lo deja sin verificar y después envía el correo 1.

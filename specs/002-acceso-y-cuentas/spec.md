@@ -184,7 +184,7 @@ Quien instala el sistema (uno de los desarrolladores, o quien lo despliegue en e
 - **FR-017**: Al crear la cuenta, el sistema DEBE dejarla con los avisos activados y el correo sin verificar, iniciar sesión con ella, enviar el correo 1 y mostrar "Revisa tu correo".
 - **FR-018**: Un padre con el correo sin verificar NO DEBE poder abrir ninguna página de padres; solo ve "Revisa tu correo", desde donde puede reenviar el correo, comprobar si ya verificó, corregir su correo (con su contraseña actual) o cerrar sesión. La verificación se exige solo a las cuentas de padre.
 - **FR-019**: El enlace de verificación DEBE ir firmado, pertenecer a una sola cuenta, vencer a las 24 horas y dejar de tener efecto una vez verificado el correo; abrirlo sin sesión pide iniciar sesión primero.
-- **FR-020**: El reenvío del correo 1 DEBE limitarse a 1 por minuto y 6 por hora por cuenta.
+- **FR-020**: El reenvío del correo 1 DEBE limitarse a 1 por minuto y 6 por hora por cuenta. "Corregir mi correo" DEBE limitarse a 6 envíos por hora por cuenta, y "Crea tu cuenta" a 10 envíos por hora por dirección IP (revisión del PR #7). Si falla el envío del correo al reenviarlo, la persona DEBE ver un aviso de error, no la página de error.
 
 **Recuperación de contraseña**
 
@@ -253,7 +253,7 @@ Quien instala el sistema (uno de los desarrolladores, o quien lo despliegue en e
 
 ## Supuestos
 
-- Los límites concretos (5 intentos de inicio de sesión por minuto; 1 reenvío por minuto y 6 por hora para los correos 1 y 2) no están definidos en los documentos; se toman como valores razonables y se pueden ajustar sin cambiar el comportamiento.
+- Los límites concretos (5 intentos de inicio de sesión por minuto; 1 reenvío por minuto y 6 por hora para los correos 1 y 2; 6 por hora para "Corregir mi correo" y 10 por hora por IP para "Crea tu cuenta") no están definidos en los documentos; se toman como valores razonables y se pueden ajustar sin cambiar el comportamiento.
 - El teléfono es de México (10 dígitos), como en el ejemplo de los diseños ("646 123 4567").
 - Al crear la cuenta, el padre queda con sesión iniciada para que "Revisa tu correo" pueda reenviar el correo y comprobar la verificación (diseño `P03`).
 - Si alguien intenta registrarse con un correo ya registrado, se le dice que ya existe una cuenta: la constitución solo exige no revelar los correos registrados en la recuperación de contraseña, y avisarlo evita cuentas duplicadas de la misma familia.

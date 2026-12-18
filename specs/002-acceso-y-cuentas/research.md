@@ -59,7 +59,11 @@ Fortify inicia la sesión solo si recibe la cuenta y después regenera el identi
 - **Reemplazar la *pipeline* con `Fortify::authenticateThrough()`**: necesita una clase "pipe" fuera de `app/Acciones/` y no aporta nada.
 - ***Listener* del evento `Failed`**: con `authenticateUsing()`, el evento llega sin la cuenta y habría que buscarla dos veces.
 
-Los intentos que el limitador rechaza (§7) no se registran: no se llegó a revisar ninguna contraseña.
+Los intentos que el limitador rechaza (§7) no se registran como `sesion.fallida`: no se llegó a revisar ninguna contraseña. El bloqueo sí se registra, **una vez**, como `sesion.bloqueada` (revisión del PR #7): el *listener* `AuditarBloqueoDeInicioDeSesion` recibe el evento `Lockout` de Fortify y llama a la acción `RegistrarBloqueoDeInicioDeSesion`, que deja una marca en la caché con la duración del bloqueo (clave con hash, porque la del limitador puede llevar el correo).
+
+**Sin "Recordarme" (FR-005; revisión del PR #7)**: el formulario no tiene la casilla, pero Fortify llama a `login($cuenta, $request->boolean('remember'))`, así que una petición con `remember=1` crearía la cookie de larga duración y se saltaría el vencimiento de 60 minutos. `FortifyServiceProvider` fija `remember` en `false` en el `LoginRequest` (`afterResolving`) antes de la *pipeline*. Además, `CambiarContrasena` y `RestablecerContrasena` cambian el `remember_token`.
+
+**Tiempo de respuesta (revisión del PR #7)**: si el correo no existe o la cuenta no tiene contraseña, `IniciarSesion` compara contra un hash de relleno (generado una vez con la configuración de hashing y guardado en la caché), para que el tiempo no delate qué correos existen. Se suma al `Timebox` que Fortify ya aplica con `authenticateUsing`.
 
 ## §4. El enlace de recuperación no lleva el correo en la dirección
 
@@ -110,6 +114,8 @@ El controlador propio `NuevaContrasenaController@mostrar` descifra `cuenta`. Si 
 | Enlace de recuperación por correo | Broker (`config/auth.php`: `throttle` 60) | 1 por minuto | La misma respuesta que un envío correcto (§5). |
 | `recuperar-contrasena` (`RateLimiter::for`) | Ruta `password.email` | 6 por hora por IP | `back()` con un aviso de advertencia ("Espera unos minutos antes de volver a intentarlo"), igual para cualquier correo. |
 | `reenviar-verificacion` (`RateLimiter::for`) | Ruta `verification.send` | 1 por minuto y 6 por hora por cuenta | `back()` con un aviso de advertencia. |
+| `crear-cuenta` (`RateLimiter::for`; revisión del PR #7) | Ruta `registro.guardar` | 10 por hora por IP (deja margen para varias familias en la misma red) | `back()` con un aviso de advertencia. |
+| `corregir-correo` (`RateLimiter::for`; revisión del PR #7) | Ruta `verification.corregir.guardar` | 6 por hora por cuenta (pide la contraseña y envía el correo 1) | `back()` con un aviso de advertencia. |
 
 **Por qué estas respuestas**: los limitadores con `->response()` evitan la página 429, que la 001 no tiene en español.
 
@@ -133,7 +139,7 @@ El controlador propio `NuevaContrasenaController@mostrar` descifra `cuenta`. Si 
 
 **Decisión**: una implementación propia del contrato `LoginResponse` de Fortify (`App\Http\Respuestas\RespuestaInicioDeSesion`) toma la dirección guardada en `url.intended` y busca su ruta:
 
-- Si la ruta no tiene el parámetro `rol`, o si su `rol` coincide con el de la cuenta, la persona va ahí.
+- Si la ruta no tiene el parámetro `rol`, o si el Gate `acceder-como-rol` permite ese `rol` a la cuenta (`Gate::forUser($cuenta)->allows(...)`, el mismo Gate que protege la ruta), la persona va ahí.
 - Si no, va a `route($cuenta->rol->rutaInicio())`.
 
 Las páginas por rol ya fijan `rol` con `defaults()` desde la 001.

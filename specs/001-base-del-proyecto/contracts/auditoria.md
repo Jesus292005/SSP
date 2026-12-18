@@ -40,7 +40,7 @@ public function ejecutar(string $accion, ?Model $entidad = null, array $campos =
 | Acción | Cuándo | `campos` |
 |---|---|---|
 | `sesion.iniciada` | Entrar con "Entrar como…" (acción `IniciarSesionDemo`) | `{"origen": "modo_demo"}` |
-| `sesion.cerrada` | "Cerrar sesión" en la 001 (acción `CerrarSesionDemo`) | `{"origen": "modo_demo"}` |
+| `sesion.cerrada` | "Cerrar sesión" (acción `CerrarSesion` desde la 002, que reemplazó a `CerrarSesionDemo`; también en el modo demo) | `null` (ya no lleva `origen`) |
 
 ### Acciones de sesión del modo demo
 
@@ -52,12 +52,12 @@ public function ejecutar(User $usuario, Session $sesion): void
 // DB::transaction: Auth::login($usuario) + RegistrarEnAuditoria('sesion.iniciada', null, ['origen' => 'modo_demo'], $usuario);
 // después: $sesion->regenerate();
 
-// app/Acciones/CerrarSesionDemo.php
-public function ejecutar(User $usuario, Session $sesion): void
-// DB::transaction: RegistrarEnAuditoria('sesion.cerrada', null, ['origen' => 'modo_demo'], $usuario);
+// app/Acciones/CerrarSesion.php (002; reemplazó a CerrarSesionDemo)
+public function ejecutar(User $cuenta, Session $sesion): void
+// DB::transaction: RegistrarEnAuditoria('sesion.cerrada', null, [], $cuenta);
 // después: Auth::logout(); $sesion->invalidate(); $sesion->regenerateToken();
 ```
 
-`Session` es `Illuminate\Contracts\Session\Session`. La 002 reemplaza las dos acciones por el inicio y el cierre de sesión reales.
+`Session` es `Illuminate\Contracts\Session\Session`. `IniciarSesionDemo` se conserva; el cierre de sesión es el mismo con o sin modo demo (`CerrarSesion`, contrato de auditoría de la 002).
 
 Cada funcionalidad agrega sus acciones a este catálogo en `docs/manual-tecnico/auditoria.md`. La 002 reemplaza los dos registros de la tabla por los del inicio y cierre de sesión reales (con otro `origen`).

@@ -55,7 +55,7 @@ Reglas para los seeders del demo: solo datos simulados (nunca datos reales de me
 
 ## Entrar como…
 
-`/demo/entrar-como` (también es la entrada del sistema mientras no exista iniciar sesión, FR-053):
+`/demo/entrar-como` (se llega desde la franja "Modo demo" de "Iniciar sesión"):
 
 - Lista a los usuarios agrupados por rol, con su nombre y la descripción del rol. Sin datos de menores.
 - "Entrar" envía un formulario `POST` con el `user_id` en el cuerpo (nunca en la URL) y con el token CSRF. Sin token, responde 419.
@@ -63,18 +63,18 @@ Reglas para los seeders del demo: solo datos simulados (nunca datos reales de me
 - Si el usuario ya no existe (por ejemplo, porque se volvió a preparar el escenario), vuelve al selector con un aviso de error.
 - Si no hay usuarios, muestra un estado vacío con la indicación de ejecutar `demo:preparar`.
 
-"Cerrar sesión" registra `sesion.cerrada` (`App\Acciones\CerrarSesionDemo`) y regresa al selector.
+"Cerrar sesión" es el mismo de siempre desde la 002: `App\Acciones\CerrarSesion` registra `sesion.cerrada` (sin `origen`), cierra la sesión y lleva a "Iniciar sesión", donde la franja "Modo demo" lleva de vuelta al selector. `CerrarSesionDemo` ya no existe.
 
 ## Aviso "Modo demo"
 
-`<x-aviso-modo-demo />` pinta una franja con "Modo demo" y el enlace "Entrar como…". No pinta nada si el modo demo está inactivo. Ya lo incluyen los dos layouts; **la 002 debe incluirlo en la pantalla de iniciar sesión**.
+`<x-aviso-modo-demo />` pinta una franja con "Modo demo" y el enlace "Entrar como…". No pinta nada si el modo demo está inactivo. Lo incluyen los tres layouts (`app`, `publico` y `acceso`), así que también aparece en "Iniciar sesión".
 
-## Qué reemplaza la 002
+## Qué reemplazó la 002
 
-La 002 crea el inicio y el cierre de sesión reales. Entonces:
+La 002 creó el inicio y el cierre de sesión reales:
 
-- La entrada del sistema pasa a ser la pantalla de iniciar sesión (con el aviso "Modo demo").
-- `CerrarSesionDemo` y la ruta `cerrar-sesion` provisional se reemplazan por el cierre de sesión real.
+- La entrada del sistema es la pantalla de iniciar sesión (con la franja "Modo demo").
+- `CerrarSesionDemo` se reemplazó por `CerrarSesion`, y la ruta `cerrar-sesion` usa `CerrarSesionController`.
 - El selector "Entrar como…" sigue existiendo, solo en local con el modo demo activo.
 
 ## Tiempos medidos
