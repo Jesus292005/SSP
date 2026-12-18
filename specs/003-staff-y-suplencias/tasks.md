@@ -312,17 +312,17 @@ description: "Lista de tareas de la funcionalidad 003 · Staff y suplencias"
 
 **Propósito**: modo demo, documentación, "Piezas ya disponibles" y la validación completa.
 
-- [ ] T059 [P] Crear `database/seeders/Demo/DemoStaffSeeder.php` según research §11: una suplencia vigente para la primera cuenta de staff, una cuenta nueva con la invitación sin aceptar (con token aleatorio) y otra de las 4 cuentas desactivada. Agregarlo al final de `demo.seeders` en `config/demo.php`. Ampliar `tests/Feature/Demo/PrepararDemoTest.php` y comprobar `sail artisan demo:preparar --force`.
-- [ ] T060 [P] "Entrar como…" solo con staff activa (research §3): filtrar el selector en `app/Http/Controllers/Demo/EntrarComoController.php` y rechazar las demás cuentas de staff en `app/Http/Requests/Demo/EntrarComoRequest.php`. Ampliar `tests/Feature/Demo/EntrarComoTest.php`, incluida la suplente del escenario, que entra con sus permisos de suplente. Son piezas de la 001: avisar en el pull request.
-- [ ] T061 [P] Actualizar el manual de usuario: `docs/manual-usuario/administradora.md` (invitar, la lista, reenviar y cancelar, editar, desactivar, reactivar, el correo de restablecer y las suplencias) y `docs/manual-usuario/staff.md` (activar la cuenta, cuenta desactivada y qué cambia durante una suplencia).
-- [ ] T062 [P] Actualizar el manual técnico:
+- [X] T059 [P] Crear `database/seeders/Demo/DemoStaffSeeder.php` según research §11: una suplencia vigente para la primera cuenta de staff, una cuenta nueva con la invitación sin aceptar (con token aleatorio) y otra de las 4 cuentas desactivada. Agregarlo al final de `demo.seeders` en `config/demo.php`. Ampliar `tests/Feature/Demo/PrepararDemoTest.php` y comprobar `sail artisan demo:preparar --force`.
+- [X] T060 [P] "Entrar como…" solo con staff activa (research §3): filtrar el selector en `app/Http/Controllers/Demo/EntrarComoController.php` y rechazar las demás cuentas de staff en `app/Http/Requests/Demo/EntrarComoRequest.php`. Ampliar `tests/Feature/Demo/EntrarComoTest.php`, incluida la suplente del escenario, que entra con sus permisos de suplente. Son piezas de la 001: avisar en el pull request.
+- [X] T061 [P] Actualizar el manual de usuario: `docs/manual-usuario/administradora.md` (invitar, la lista, reenviar y cancelar, editar, desactivar, reactivar, el correo de restablecer y las suplencias) y `docs/manual-usuario/staff.md` (activar la cuenta, cuenta desactivada y qué cambia durante una suplencia).
+- [X] T062 [P] Actualizar el manual técnico:
   - `docs/manual-tecnico/arquitectura.md`: rol efectivo, Gate y Policies, enlace de invitación firmado con token, correo dentro de la transacción y la hora ambigua.
   - `docs/manual-tecnico/auditoria.md`: catálogo de contracts/auditoria.md con la funcionalidad `003`.
   - `docs/manual-tecnico/instalacion.md`: `APP_TIMEZONE`, los datos locales en UTC que se regeneran y la convención de no usar valores por defecto de la base para fechas.
   - `docs/manual-tecnico/modo-demo.md`: `DemoStaffSeeder`.
   - `docs/manual-tecnico/interfaz.md`: la ventana "Invitar staff" y las pantallas de activación.
-- [ ] T063 [P] Actualizar `docs/glosario.md` con "Rol efectivo" (`RolEfectivo`), "Invitación de staff" (`InvitacionStaff`) y `EstadoSuplencia`.
-- [ ] T064 Actualizar "Piezas ya disponibles" en `CLAUDE.md`:
+- [X] T063 [P] Actualizar `docs/glosario.md` con "Rol efectivo" (`RolEfectivo`), "Invitación de staff" (`InvitacionStaff`) y `EstadoSuplencia`.
+- [X] T064 Actualizar "Piezas ya disponibles" en `CLAUDE.md`:
   - enums `RolEfectivo`, `EstadoCuentaStaff`, `MetodoActivacion` y `EstadoSuplencia`;
   - `User::rolEfectivo()` y `rutaInicio()`, y los modelos `InvitacionStaff` y `Suplencia`;
   - `StaffPolicy` y `SuplenciaPolicy`;
@@ -334,7 +334,7 @@ description: "Lista de tareas de la funcionalidad 003 · Staff y suplencias"
   - `DemoStaffSeeder`.
 
   Marcar como resueltos los avisos para la 003 y la fila de la zona horaria. Agregar los avisos para la 004, la 007 y de la 006 a la 016 del plan (punto de atención 7).
-- [ ] T065 Revisar con `grep -rn` que ningún archivo de `app/`, `routes/` ni `resources/views/` usa `Log`, `logger()` ni `{!! !!}` con datos de usuario, ni pone un correo o un nombre en una URL, y que ninguna migración nueva usa `useCurrent()`. Ejecutar `sail pest`, `sail pint --test` y `sail php vendor/bin/phpstan analyse` completos, sin errores.
+- [X] T065 Revisar con `grep -rn` que ningún archivo de `app/`, `routes/` ni `resources/views/` usa `Log`, `logger()` ni `{!! !!}` con datos de usuario, ni pone un correo o un nombre en una URL, y que ninguna migración nueva usa `useCurrent()`. Ejecutar `sail pest`, `sail pint --test` y `sail php vendor/bin/phpstan analyse` completos, sin errores.
 - [ ] T066 Seguir la verificación a mano de `specs/003-staff-y-suplencias/quickstart.md`: historias 1 a 5, y la revisión visual y de JavaScript en 360 px y escritorio, Android y iPhone. Anotar el resultado en la descripción del pull request, junto con la lista de piezas de la 001 y la 002 que cambiaron (T013, T014, T017, T019, T051 y T060).
 
 ---

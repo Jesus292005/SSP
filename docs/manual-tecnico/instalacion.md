@@ -88,6 +88,13 @@ Para apagar todo: `./vendor/bin/sail down` (los datos de MySQL se conservan en u
 
 La sesión usa `SESSION_LIFETIME=60` y `SESSION_SECURE_COOKIE=true` (constitución, "Sesiones"). Con la cookie `Secure`, el navegador solo la envía por HTTPS o a `localhost`: para probar desde otro equipo o un celular usa `https://` (ver abajo).
 
+### Zona horaria
+
+Todas las fechas se guardan y se muestran en `America/Tijuana` (`APP_TIMEZONE` en `.env`; es también el valor por defecto de `config/app.php`). La sesión de MySQL se queda en UTC a propósito: así las columnas guardan exactamente la hora local que manda la aplicación.
+
+- **Convención**: las migraciones no usan valores por defecto de la base para fechas (`useCurrent()`, `CURRENT_TIMESTAMP`); las acciones guardan `now()`. `tests/Feature/Entorno/ZonaHorariaTest.php` lo comprueba.
+- **Datos locales anteriores a la 003**: se guardaron en UTC. No se migran: regenera la base con `./vendor/bin/sail artisan migrate:fresh` (o `demo:preparar`).
+
 ## 4. Correo local con Mailpit
 
 En local, ningún correo sale a internet: todos llegan a Mailpit. El `.env` ya trae `MAIL_MAILER=smtp`, `MAIL_HOST=mailpit` y `MAIL_PORT=1025`.

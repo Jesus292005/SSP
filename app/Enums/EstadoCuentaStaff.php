@@ -47,4 +47,15 @@ enum EstadoCuentaStaff: string
             self::Desactivada => 3,
         };
     }
+
+    /**
+     * Estados con los que una cuenta de staff no puede entrar, como texto para consultas
+     * ("Entrar como…" del modo demo).
+     *
+     * @return list<string>
+     */
+    public static function sinAcceso(): array
+    {
+        return [self::InvitacionEnviada->value, self::Desactivada->value];
+    }
 }
