@@ -3,12 +3,17 @@
 namespace App\Http\Controllers\Administracion;
 
 use App\Acciones\CancelarInvitacion;
+use App\Acciones\DesactivarCuentaDeStaff;
+use App\Acciones\EditarCuentaDeStaff;
+use App\Acciones\EnviarRestablecimientoDeContrasena;
 use App\Acciones\InvitarStaff;
+use App\Acciones\ReactivarCuentaDeStaff;
 use App\Acciones\ReenviarInvitacion;
 use App\Enums\EstadoCuentaStaff;
 use App\Enums\Rol;
 use App\Enums\TipoAviso;
 use App\Http\Controllers\Controller;
+use App\Http\Requests\Administracion\EditarCuentaDeStaffRequest;
 use App\Http\Requests\Administracion\InvitarStaffRequest;
 use App\Models\Suplencia;
 use App\Models\User;
@@ -36,6 +41,7 @@ class StaffController extends Controller
         $cuentas = User::query()
             ->where('rol', Rol::Staff)
             ->with('invitacionVigente')
+            ->withExists(['suplencias as tiene_suplencia' => fn ($consulta) => $consulta->programadasOVigentes()])
             ->orderByRaw('FIELD(estado_staff, '.implode(', ', array_fill(0, count($estadosEnOrden), '?')).')', $estadosEnOrden)
             ->orderBy('apellido_paterno')
             ->orderBy('apellido_materno')
@@ -96,6 +102,70 @@ class StaffController extends Controller
             'tipo' => TipoAviso::Exito->value,
             'titulo' => 'Invitación cancelada',
             'texto' => 'Su enlace ya no sirve. Puedes volver a invitar ese correo.',
+        ]);
+    }
+
+    public function editar(User $cuenta): View
+    {
+        return view('administracion.staff.editar', [
+            'cuenta' => $cuenta,
+            'correoEditable' => $cuenta->estado_staff === EstadoCuentaStaff::InvitacionEnviada,
+        ]);
+    }
+
+    public function actualizar(EditarCuentaDeStaffRequest $request, User $cuenta, EditarCuentaDeStaff $editarCuenta): RedirectResponse
+    {
+        /** @var User $administradora */
+        $administradora = $request->user();
+        /** @var array{nombre: string, apellido_paterno: string, apellido_materno: string|null, email?: string} $datos */
+        $datos = $request->validated();
+
+        $cambioElCorreo = $editarCuenta->ejecutar($administradora, $cuenta, $datos);
+
+        return redirect()->route('administracion.staff')->with('aviso', $cambioElCorreo
+            ? ['tipo' => TipoAviso::Exito->value, 'titulo' => 'Enviamos la invitación al correo nuevo', 'texto' => 'El enlace anterior ya no sirve.']
+            : ['tipo' => TipoAviso::Exito->value, 'titulo' => 'Cambios guardados', 'texto' => null]);
+    }
+
+    public function enviarRestablecimiento(Request $request, User $cuenta, EnviarRestablecimientoDeContrasena $enviarRestablecimiento): RedirectResponse
+    {
+        /** @var User $administradora */
+        $administradora = $request->user();
+
+        $enviarRestablecimiento->ejecutar($administradora, $cuenta);
+
+        return back()->with('aviso', [
+            'tipo' => TipoAviso::Exito->value,
+            'titulo' => 'Correo enviado',
+            'texto' => 'Le enviamos un enlace para crear una nueva contraseña. Vence en 60 minutos.',
+        ]);
+    }
+
+    public function desactivar(Request $request, User $cuenta, DesactivarCuentaDeStaff $desactivarCuenta): RedirectResponse
+    {
+        /** @var User $administradora */
+        $administradora = $request->user();
+
+        $desactivarCuenta->ejecutar($administradora, $cuenta);
+
+        return back()->with('aviso', [
+            'tipo' => TipoAviso::Exito->value,
+            'titulo' => 'Cuenta desactivada',
+            'texto' => 'Ya no puede entrar. Sus sesiones abiertas se cerraron.',
+        ]);
+    }
+
+    public function reactivar(Request $request, User $cuenta, ReactivarCuentaDeStaff $reactivarCuenta): RedirectResponse
+    {
+        /** @var User $administradora */
+        $administradora = $request->user();
+
+        $reactivarCuenta->ejecutar($administradora, $cuenta);
+
+        return back()->with('aviso', [
+            'tipo' => TipoAviso::Exito->value,
+            'titulo' => 'Cuenta reactivada',
+            'texto' => 'Puede volver a entrar con su contraseña.',
         ]);
     }
 

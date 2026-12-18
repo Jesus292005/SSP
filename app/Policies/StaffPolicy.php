@@ -28,6 +28,26 @@ class StaffPolicy
         return $this->esAdministradora($usuario);
     }
 
+    public function editar(User $usuario, User $cuenta): Response
+    {
+        return $this->decidirSobreCuenta($usuario, $cuenta, true);
+    }
+
+    public function enviarRestablecimiento(User $usuario, User $cuenta): Response
+    {
+        return $this->decidirSobreCuenta($usuario, $cuenta, $cuenta->estado_staff === EstadoCuentaStaff::Activa);
+    }
+
+    public function desactivar(User $usuario, User $cuenta): Response
+    {
+        return $this->decidirSobreCuenta($usuario, $cuenta, $cuenta->estado_staff === EstadoCuentaStaff::Activa);
+    }
+
+    public function reactivar(User $usuario, User $cuenta): Response
+    {
+        return $this->decidirSobreCuenta($usuario, $cuenta, $cuenta->estado_staff === EstadoCuentaStaff::Desactivada);
+    }
+
     public function reenviarInvitacion(User $usuario, User $cuenta): Response
     {
         return $this->decidirSobreCuenta($usuario, $cuenta, $cuenta->estado_staff === EstadoCuentaStaff::InvitacionEnviada);

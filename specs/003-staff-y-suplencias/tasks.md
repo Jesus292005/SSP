@@ -256,7 +256,7 @@ description: "Lista de tareas de la funcionalidad 003 · Staff y suplencias"
 
 ### Pruebas de la historia 4
 
-- [ ] T048 [P] [US4] Crear `tests/Feature/Staff/EditarCuentaDeStaffTest.php` con lo que lista quickstart (historia 4):
+- [X] T048 [P] [US4] Crear `tests/Feature/Staff/EditarCuentaDeStaffTest.php` con lo que lista quickstart (historia 4):
   - "Editar" en las tres clases de fila;
   - nombre y apellidos, con `cuenta.editada` solo con los nombres de los campos, y nada en la auditoría si no hubo cambios;
   - el correo de una invitación: correo 3 al correo nuevo, enlace anterior anulado, `correo.cambiado` e `invitacion.reenviada` sin correos, y el correo repetido se rechaza;
@@ -265,7 +265,7 @@ description: "Lista de tareas de la funcionalidad 003 · Staff y suplencias"
   - el límite `envios-de-la-administradora`: el envío 31 de la hora, contando también los reenvíos de invitación, no envía nada y regresa con el aviso de advertencia; cambiar el correo de una invitación cuenta dentro del límite (con el límite alcanzado no se guarda nada, tampoco el nombre, y sale el aviso de advertencia), y un cambio solo de nombre no cuenta;
   - 403 para suplente, staff y padre, `login` sin sesión y 404 con `{cuenta}` de una administradora o un padre;
   - una falla de transporte al cambiar el correo no guarda nada.
-- [ ] T049 [P] [US4] Crear `tests/Feature/Staff/DesactivarYReactivarTest.php` con lo que lista quickstart (historia 4):
+- [X] T049 [P] [US4] Crear `tests/Feature/Staff/DesactivarYReactivarTest.php` con lo que lista quickstart (historia 4):
   - "Desactivar" solo en las filas activas y "Reactivar" solo en las desactivadas, y la confirmación avisa de la suplencia cuando hay una;
   - desactivar: estado, `desactivada_en`, sesiones cerradas (filas de `sessions`), tokens de recuperación borrados, suplencias programadas y vigentes revocadas con `suplencia.revocada` (motivo `cuenta_desactivada`) y `cuenta.desactivada` con `sesiones_cerradas`;
   - una sesión abierta de la cuenta desactivada pide iniciar sesión en la petición siguiente;
@@ -277,27 +277,27 @@ description: "Lista de tareas de la funcionalidad 003 · Staff y suplencias"
 
 ### Implementación de la historia 4
 
-- [ ] T050 [P] [US4] Crear `app/Http/Requests/Administracion/EditarCuentaDeStaffRequest.php` con `NormalizaContacto`: nombre(s), apellido paterno y apellido materno opcional. El correo se valida (formato y único en `users`, sin contar la propia cuenta) solo si la cuenta está en `invitacion_enviada`; en otro caso se ignora (FR-014a).
-- [ ] T051 [P] [US4] Crear la excepción `app/Excepciones/CuentaDesactivada.php` (research §3):
+- [X] T050 [P] [US4] Crear `app/Http/Requests/Administracion/EditarCuentaDeStaffRequest.php` con `NormalizaContacto`: nombre(s), apellido paterno y apellido materno opcional. El correo se valida (formato y único en `users`, sin contar la propia cuenta) solo si la cuenta está en `invitacion_enviada`; en otro caso se ignora (FR-014a).
+- [X] T051 [P] [US4] Crear la excepción `app/Excepciones/CuentaDesactivada.php` (research §3):
   - En `app/Acciones/IniciarSesion.php`: si la contraseña es correcta y la cuenta es staff desactivada, registrar `sesion.fallida` con `{"motivo": "cuenta_desactivada"}` y lanzar `CuentaDesactivada`.
   - En `app/Providers/FortifyServiceProvider.php`: el *closure* de `authenticateUsing` la convierte en `ValidationException` sobre `email` con `auth.desactivada`.
 
   Son piezas de la 002: avisar en el pull request.
-- [ ] T052 [US4] Agregar a `app/Policies/StaffPolicy.php` `editar` (solo la administradora, cualquier estado), `enviarRestablecimiento` y `desactivar` (con la cuenta activa) y `reactivar` (con la cuenta desactivada), según research §9.
-- [ ] T053 [US4] Crear la acción `app/Acciones/EditarCuentaDeStaff.php`. Dentro de una `DB::transaction` con la cuenta bloqueada:
+- [X] T052 [US4] Agregar a `app/Policies/StaffPolicy.php` `editar` (solo la administradora, cualquier estado), `enviarRestablecimiento` y `desactivar` (con la cuenta activa) y `reactivar` (con la cuenta desactivada), según research §9.
+- [X] T053 [US4] Crear la acción `app/Acciones/EditarCuentaDeStaff.php`. Dentro de una `DB::transaction` con la cuenta bloqueada:
   - guardar nombre y apellidos y registrar `cuenta.editada` con los nombres de los campos que cambiaron (sin cambios no se registra);
   - si la cuenta está en `invitacion_enviada` y el correo cambió: guardarlo, registrar `correo.cambiado` y llamar a `ReenviarInvitacion` (T045), que aplica el límite de envíos (research §4). Si se superó, la excepción revierte también el cambio de nombre.
 
   Devuelve si cambió el correo, para elegir el aviso.
-- [ ] T054 [P] [US4] Crear la acción `app/Acciones/EnviarRestablecimientoDeContrasena.php`: en una `DB::transaction`, `Password::broker()->createToken($cuenta)`, registrar `contrasena.restablecimiento_enviado` y `$cuenta->sendPasswordResetNotification($token)` (research §4). El envío va dentro de `LimitarEnviosDeLaAdministradora` (T045), que comparte el contador con los reenvíos.
-- [ ] T055 [P] [US4] Crear la acción `app/Acciones/DesactivarCuentaDeStaff.php`. Dentro de una `DB::transaction` con la cuenta bloqueada:
+- [X] T054 [P] [US4] Crear la acción `app/Acciones/EnviarRestablecimientoDeContrasena.php`: en una `DB::transaction`, `Password::broker()->createToken($cuenta)`, registrar `contrasena.restablecimiento_enviado` y `$cuenta->sendPasswordResetNotification($token)` (research §4). El envío va dentro de `LimitarEnviosDeLaAdministradora` (T045), que comparte el contador con los reenvíos.
+- [X] T055 [P] [US4] Crear la acción `app/Acciones/DesactivarCuentaDeStaff.php`. Dentro de una `DB::transaction` con la cuenta bloqueada:
   - guardar data-model.md `User.estado_staff` (`desactivada`) y `User.desactivada_en`;
   - revocar cada suplencia programada o vigente (data-model.md `Suplencia.revocada_en` y `Suplencia.revocada_por`) y registrar un `suplencia.revocada` por cada una, con motivo `cuenta_desactivada`;
   - borrar sus filas de `password_reset_tokens`;
   - llamar a `CerrarOtrasSesiones($cuenta, null)` y registrar `cuenta.desactivada` con `sesiones_cerradas`.
-- [ ] T056 [P] [US4] Crear la acción `app/Acciones/ReactivarCuentaDeStaff.php`: en una `DB::transaction`, devolver data-model.md `User.estado_staff` a `activa`, dejar nulo `User.desactivada_en` (conserva `User.activada_en` y `User.metodo_activacion`) y registrar `cuenta.reactivada`.
-- [ ] T057 [US4] Agregar a `StaffController` `editar`, `actualizar`, `desactivar`, `reactivar` y `enviarRestablecimiento`, con sus rutas en `routes/web.php` (contracts/rutas.md). Al actualizar, el aviso es "Enviamos la invitación al correo nuevo" si cambió el correo.
-- [ ] T058 [US4] Crear `resources/views/administracion/staff/editar.blade.php` con `<x-layouts.app>`:
+- [X] T056 [P] [US4] Crear la acción `app/Acciones/ReactivarCuentaDeStaff.php`: en una `DB::transaction`, devolver data-model.md `User.estado_staff` a `activa`, dejar nulo `User.desactivada_en` (conserva `User.activada_en` y `User.metodo_activacion`) y registrar `cuenta.reactivada`.
+- [X] T057 [US4] Agregar a `StaffController` `editar`, `actualizar`, `desactivar`, `reactivar` y `enviarRestablecimiento`, con sus rutas en `routes/web.php` (contracts/rutas.md). Al actualizar, el aviso es "Enviamos la invitación al correo nuevo" si cambió el correo.
+- [X] T058 [US4] Crear `resources/views/administracion/staff/editar.blade.php` con `<x-layouts.app>`:
   - los campos de nombre;
   - el correo, editable solo en una invitación sin aceptar; en las otras cuentas se muestra sin poder cambiarlo;
   - "Enviar correo para restablecer la contraseña" (formulario POST), solo con `@can('enviarRestablecimiento', $cuenta)`.

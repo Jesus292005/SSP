@@ -125,6 +125,31 @@ Route::middleware(['auth', 'cache.headers:private;no_store'])->group(function ()
                 ->middleware('can:invitar,App\Models\User')
                 ->name('administracion.staff.invitar');
 
+            Route::get('/{cuenta}/editar', 'editar')
+                ->defaults('rol', 'administradora')
+                ->middleware('can:editar,cuenta')
+                ->name('administracion.staff.editar');
+
+            Route::put('/{cuenta}', 'actualizar')
+                ->defaults('rol', 'administradora')
+                ->middleware('can:editar,cuenta')
+                ->name('administracion.staff.actualizar');
+
+            Route::put('/{cuenta}/desactivar', 'desactivar')
+                ->defaults('rol', 'administradora')
+                ->middleware('can:desactivar,cuenta')
+                ->name('administracion.staff.desactivar');
+
+            Route::put('/{cuenta}/reactivar', 'reactivar')
+                ->defaults('rol', 'administradora')
+                ->middleware('can:reactivar,cuenta')
+                ->name('administracion.staff.reactivar');
+
+            Route::post('/{cuenta}/restablecer-contrasena', 'enviarRestablecimiento')
+                ->defaults('rol', 'administradora')
+                ->middleware('can:enviarRestablecimiento,cuenta')
+                ->name('administracion.staff.restablecer-contrasena');
+
             Route::post('/{cuenta}/reenviar-invitacion', 'reenviarInvitacion')
                 ->defaults('rol', 'administradora')
                 ->middleware('can:reenviarInvitacion,cuenta')
