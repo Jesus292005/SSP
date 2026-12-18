@@ -2,6 +2,8 @@
 
 namespace App\Acciones;
 
+use App\Enums\EstadoCuentaStaff;
+use App\Excepciones\CuentaDesactivada;
 use App\Models\User;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
@@ -23,6 +25,8 @@ class IniciarSesion
     /**
      * Devuelve la cuenta si las credenciales son correctas, o null.
      *
+     * @throws CuentaDesactivada si la contraseña es correcta pero la cuenta de staff está desactivada.
+     *
      * Un intento fallido se registra ligado a la cuenta si el correo existe y, si no, sin
      * cuenta. El correo escrito y la contraseña nunca se guardan.
      */
@@ -31,6 +35,15 @@ class IniciarSesion
         $cuenta = User::query()->where('email', Str::lower(trim($correo)))->first();
 
         $esCorrecta = $this->contrasenaCorrecta($cuenta, $contrasena);
+
+        // 003 (research §3): con la contraseña correcta, una cuenta de staff desactivada no entra y
+        // recibe un mensaje propio. Con una incorrecta sigue el mensaje genérico, para no revelar
+        // qué cuentas existen.
+        if ($esCorrecta && $cuenta?->estado_staff === EstadoCuentaStaff::Desactivada) {
+            DB::transaction(fn () => $this->registrarEnAuditoria->ejecutar('sesion.fallida', null, ['motivo' => 'cuenta_desactivada'], $cuenta));
+
+            throw new CuentaDesactivada;
+        }
 
         DB::transaction(function () use ($cuenta, $esCorrecta): void {
             if ($esCorrecta) {

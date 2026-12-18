@@ -3,8 +3,10 @@
 namespace App\Providers;
 
 use App\Enums\Rol;
+use App\Enums\RolEfectivo;
 use App\Enums\TipoAviso;
 use App\Models\User;
+use App\Policies\StaffPolicy;
 use Illuminate\Auth\Notifications\ResetPassword;
 use Illuminate\Auth\Notifications\VerifyEmail;
 use Illuminate\Cache\RateLimiting\Limit;
@@ -39,7 +41,7 @@ class AppServiceProvider extends ServiceProvider
     }
 
     /**
-     * Límites propios de la 002 (research §7). El de iniciar sesión lo da Fortify.
+     * Límites propios de la 002 (research §7) y de la 003. El de iniciar sesión lo da Fortify.
      */
     private function definirLimitesDeIntentos(): void
     {
@@ -68,6 +70,12 @@ class AppServiceProvider extends ServiceProvider
         // como el reenvío.
         RateLimiter::for('corregir-correo', fn (Request $request): Limit => Limit::perHour(6)
             ->by('corregir-correo|'.$request->user()?->getAuthIdentifier())
+            ->response($avisoDeEspera));
+
+        // Activar la cuenta de staff (003, research §5): 10 por minuto por IP en GET y POST, para
+        // frenar intentos de adivinar enlaces. Es el throttle:10,1 del contrato, con el aviso de espera.
+        RateLimiter::for('activar-cuenta', fn (Request $request): Limit => Limit::perMinute(10)
+            ->by('activar-cuenta|'.$request->ip())
             ->response($avisoDeEspera));
     }
 
@@ -99,16 +107,26 @@ class AppServiceProvider extends ServiceProvider
     }
 
     /**
-     * Gate de las páginas de cada rol (research §9). Se usa en las rutas con
-     * `can:acceder-como-rol,<rol>`; el rol llega como texto (valor del enum Rol).
+     * Gate de las páginas de cada rol (research §9 de la 002 y §2 de la 003). Se usa en las rutas
+     * con `can:acceder-como-rol,<rol>`; el rol llega como texto (valor del enum Rol).
+     *
+     * Las páginas de administración admiten a la suplente vigente. Las de staff, a toda cuenta
+     * staff, también durante una suplencia. Las acciones exclusivas de la administradora no
+     * bastan con este Gate: llevan su Policy (StaffPolicy y SuplenciaPolicy).
      */
     private function definirGates(): void
     {
-        Gate::define('acceder-como-rol', fn (User $usuario, string $rol): bool => $usuario->rol->value === $rol);
+        Gate::define('acceder-como-rol', fn (User $usuario, string $rol): bool => match ($rol) {
+            Rol::Administradora->value => in_array($usuario->rolEfectivo(), [RolEfectivo::Administradora, RolEfectivo::Suplente], true),
+            default => $usuario->rol->value === $rol,
+        });
 
         // Solo los padres verifican su correo (002, FR-018). Protege las rutas de verificación y
         // "Corregir mi correo" (specs/002-acceso-y-cuentas/contracts/rutas.md).
         Gate::define('verificar-correo-propio', fn (User $usuario): bool => $usuario->rol === Rol::Padre);
+
+        // El modelo User no tiene otra Policy y el nombre en español no se descubre solo (research §9).
+        Gate::policy(User::class, StaffPolicy::class);
     }
 
     /**

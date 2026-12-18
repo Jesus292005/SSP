@@ -43,7 +43,7 @@ class RegistrarEnAuditoria
         try {
             return RegistroAuditoria::create([
                 'user_id' => $usuario?->getKey(),
-                'rol_efectivo' => $usuario?->rolEfectivo(),
+                'rol_efectivo' => $usuario?->rolEfectivo()->value,
                 'accion' => $accion,
                 'entidad_tipo' => $entidad !== null ? class_basename($entidad) : null,
                 'entidad_id' => $entidad?->getKey(),

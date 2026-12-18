@@ -1,7 +1,10 @@
 <?php
 
 use App\Enums\Rol;
+use App\Enums\RolEfectivo;
+use App\Models\InvitacionStaff;
 use App\Models\User;
+use Carbon\CarbonImmutable;
 
 // Se usa make() y no create(): las pruebas unitarias no tocan la base de datos.
 
@@ -35,11 +38,13 @@ it('arma el nombre completo sin dobles espacios cuando no hay apellido materno',
     expect($usuario->nombreCompleto())->toBe('Luis Hernández');
 });
 
-it('devuelve como rol efectivo el valor de su rol', function (Rol $rol) {
+// Sin consultas: solo una cuenta staff activa busca sus suplencias. El caso de staff y de la
+// suplente se prueba en tests/Feature/Staff/RolEfectivoTest.php.
+it('devuelve como rol efectivo el equivalente de su rol si no es staff', function (Rol $rol) {
     $usuario = User::factory()->make(['rol' => $rol]);
 
-    expect($usuario->rolEfectivo())->toBe($rol->value);
-})->with(Rol::cases());
+    expect($usuario->rolEfectivo())->toBe(RolEfectivo::desde($rol));
+})->with([Rol::Administradora, Rol::Padre]);
 
 it('sabe si la cuenta tiene contraseña', function () {
     expect(User::factory()->make()->tieneContrasena())->toBeTrue()
@@ -54,4 +59,41 @@ it('tiene los avisos activados por defecto aunque no se indiquen', function () {
 
 it('crea padres con un teléfono de 10 dígitos', function () {
     expect(User::factory()->padre()->make()->telefono)->toMatch('/^\d{10}$/');
+});
+
+it('sabe si es una cuenta de staff activa', function () {
+    expect(User::factory()->staff()->make()->esStaffActiva())->toBeTrue()
+        ->and(User::factory()->invitado()->make()->esStaffActiva())->toBeFalse()
+        ->and(User::factory()->desactivado()->make()->esStaffActiva())->toBeFalse()
+        ->and(User::factory()->administradora()->make()->esStaffActiva())->toBeFalse();
+});
+
+it('describe la activación de una cuenta activa', function () {
+    $cuenta = User::factory()->staff()->make(['activada_en' => CarbonImmutable::parse('2026-08-12 18:40:00')]);
+
+    expect($cuenta->fechaDeEstadoParaMostrar())->toBe('Activada el 12 ago 2026, 18:40 · con contraseña');
+});
+
+it('describe el envío de una invitación, y si ya venció', function () {
+    $this->travelTo(CarbonImmutable::parse('2026-10-30 12:00:00'));
+    $cuenta = User::factory()->invitado()->make();
+    $invitacion = InvitacionStaff::factory()->make([
+        'user_id' => 1,
+        'enviada_por' => 2,
+        'created_at' => CarbonImmutable::parse('2026-10-28 10:00:00'),
+        'expira_en' => CarbonImmutable::parse('2026-11-04 10:00:00'),
+    ]);
+    $cuenta->setRelation('invitacionVigente', $invitacion);
+
+    expect($cuenta->fechaDeEstadoParaMostrar())->toBe('Enviada el 28 oct 2026 · aún sin activar');
+
+    $this->travelTo(CarbonImmutable::parse('2026-11-04 10:00:00'));
+
+    expect($cuenta->fechaDeEstadoParaMostrar())->toBe('Enviada el 28 oct 2026 · aún sin activar · venció');
+});
+
+it('describe la fecha de desactivación', function () {
+    $cuenta = User::factory()->desactivado()->make(['desactivada_en' => CarbonImmutable::parse('2026-09-03 08:15:00')]);
+
+    expect($cuenta->fechaDeEstadoParaMostrar())->toBe('Desactivada el 3 sep 2026');
 });

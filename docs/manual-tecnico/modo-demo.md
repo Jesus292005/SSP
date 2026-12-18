@@ -40,6 +40,11 @@ Si una migración o un seeder falla, termina con código distinto de 0 y avisa q
 - Correos de los dominios reservados para ejemplos (`example.com`, `example.org` y `example.net`): nunca llega un correo a una persona real.
 - Contraseña aleatoria que no se usa: se entra con el selector.
 
+### Escenario de la 002 y la 003
+
+- `DemoAccesoSeeder` (002): un padre con el correo sin verificar.
+- `DemoStaffSeeder` (003): una suplencia vigente (desde ayer hasta dentro de 14 días) para la primera cuenta de staff, la última cuenta de staff desactivada y una cuenta nueva con la invitación sin aceptar. Su token es aleatorio y no se muestra: para probar la activación, entra como la administradora, usa "Reenviar invitación" y abre el correo en Mailpit.
+
 ### Agregar el seeder de otra funcionalidad
 
 Agrégalo **al final** de la lista en `config/demo.php`; así puede usar los datos de los seeders anteriores:
@@ -61,6 +66,7 @@ Reglas para los seeders del demo: solo datos simulados (nunca datos reales de me
 - "Entrar" envía un formulario `POST` con el `user_id` en el cuerpo (nunca en la URL) y con el token CSRF. Sin token, responde 419.
 - `App\Acciones\IniciarSesionDemo` inicia la sesión y registra `sesion.iniciada` con `{"origen": "modo_demo"}` en la misma transacción, y después regenera el identificador de la sesión.
 - Si el usuario ya no existe (por ejemplo, porque se volvió a preparar el escenario), vuelve al selector con un aviso de error.
+- Desde la 003 solo lista a las cuentas de staff que pueden entrar (activas): una invitación sin aceptar o una cuenta desactivada no aparecen, y `EntrarComoRequest` las rechaza con el mismo aviso. La suplente del escenario entra con sus permisos de suplente.
 - Si no hay usuarios, muestra un estado vacío con la indicación de ejecutar `demo:preparar`.
 
 "Cerrar sesión" es el mismo de siempre desde la 002: `App\Acciones\CerrarSesion` registra `sesion.cerrada` (sin `origen`), cierra la sesión y lleva a "Iniciar sesión", donde la franja "Modo demo" lleva de vuelta al selector. `CerrarSesionDemo` ya no existe.

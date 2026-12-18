@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Demo;
 
 use App\Acciones\IniciarSesionDemo;
+use App\Enums\EstadoCuentaStaff;
 use App\Enums\Rol;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Demo\EntrarComoRequest;
@@ -12,7 +13,8 @@ use Illuminate\Http\RedirectResponse;
 
 /**
  * Selector "Entrar como…" del modo demo (FR-040, FR-042). Solo existe con el modo demo
- * activo (DemoServiceProvider).
+ * activo (DemoServiceProvider). Desde la 003 no lista a staff con la invitación sin aceptar ni
+ * desactivada: tampoco podrían iniciar sesión (research §3).
  */
 class EntrarComoController extends Controller
 {
@@ -23,6 +25,7 @@ class EntrarComoController extends Controller
         foreach (Rol::cases() as $rol) {
             $grupos[$rol->value] = User::query()
                 ->where('rol', $rol)
+                ->where(fn ($consulta) => $consulta->whereNull('estado_staff')->orWhereNotIn('estado_staff', EstadoCuentaStaff::sinAcceso()))
                 ->orderBy('apellido_paterno')
                 ->orderBy('nombre')
                 ->get();
@@ -37,6 +40,6 @@ class EntrarComoController extends Controller
 
         $iniciarSesionDemo->ejecutar($usuario, $request->session());
 
-        return redirect()->route($usuario->rol->rutaInicio());
+        return redirect()->route($usuario->rutaInicio());
     }
 }

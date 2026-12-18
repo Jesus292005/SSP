@@ -1,6 +1,7 @@
 <?php
 
 use App\Models\User;
+use Illuminate\Support\Env;
 use Illuminate\Support\Facades\File;
 
 // Historia 1 de la 002: vencimiento de la sesión (escenario 6; FR-007 y FR-008; research §8).
@@ -26,8 +27,34 @@ it('configura la sesión como pide la constitución', function () {
     // Las pruebas usan sesiones en memoria (phpunit.xml); la aplicación, en la base de datos.
     $ejemplo = File::get(base_path('.env.example'));
     expect($ejemplo)->toContain("SESSION_DRIVER=database\n")
-        ->toContain("SESSION_LIFETIME=60\n")
-        ->toContain("SESSION_SECURE_COOKIE=true\n");
+        ->toContain("SESSION_SECURE_COOKIE=true\n")
+        ->not->toContain('SESSION_LIFETIME');
+});
+
+it('dura 60 minutos aunque el .env diga otra cosa', function () {
+    // Dotenv vuelve a escribir al rearrancar las variables que cargó del .env; con un repositorio
+    // nuevo (Env::enablePutenv() lo reinicia), el valor de la prueba se respeta, como en un servidor.
+    $fijar = function (?string $valor): void {
+        Env::enablePutenv();
+        putenv($valor === null ? 'SESSION_LIFETIME' : "SESSION_LIFETIME={$valor}");
+        if ($valor === null) {
+            unset($_ENV['SESSION_LIFETIME'], $_SERVER['SESSION_LIFETIME']);
+        } else {
+            $_ENV['SESSION_LIFETIME'] = $_SERVER['SESSION_LIFETIME'] = $valor;
+        }
+    };
+
+    try {
+        $fijar('120');
+        $this->refreshApplication();
+        // La transacción de RefreshDatabase quedó en la aplicación anterior (ver arrancarCon).
+        $this->refreshDatabase();
+
+        expect(env('SESSION_LIFETIME'))->toBe('120')
+            ->and(config('session.lifetime'))->toBe(60);
+    } finally {
+        $fijar(null);
+    }
 });
 
 it('marca con una cookie sin datos personales que hubo sesión, y la quita al cerrarla', function () {

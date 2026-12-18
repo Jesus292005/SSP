@@ -19,7 +19,7 @@ class ComprobarVerificacionController extends Controller
         $cuenta = $request->user();
 
         if ($cuenta->hasVerifiedEmail()) {
-            return redirect()->route($cuenta->rol->rutaInicio())->with('aviso', [
+            return redirect()->route($cuenta->rutaInicio())->with('aviso', [
                 'tipo' => TipoAviso::Exito->value,
                 'titulo' => 'Tu correo está verificado',
                 'texto' => 'Ya puedes usar el sistema.',

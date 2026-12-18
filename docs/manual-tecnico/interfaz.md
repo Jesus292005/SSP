@@ -32,9 +32,16 @@ Solo se toca `config/menu.php` (FR-017):
 ],
 ```
 
-- `roles` lleva los valores del enum `Rol` como texto (así funciona `config:cache`).
+- `roles` lleva los valores del enum `RolEfectivo` como texto (así funciona `config:cache`). Desde la 003 incluye `suplente`.
 - `indicador` (opcional) es el nombre de una clase invocable que recibe al `User` y devuelve `bool`; si devuelve `true`, aparece el punto verde.
 - Ocultar una opción **no protege** la ruta: cada ruta lleva su propia autorización (FR-019).
+
+### Pantallas de la 003
+
+- **Staff** (`administracion/staff/index`): una sola lista que en escritorio se acomoda en columnas bajo un encabezado y en el celular es una tarjeta por cuenta, para no repetir los formularios de cada fila. Las acciones de cada fila están en `partes/acciones-de-la-fila.blade.php`, cada una con su `@can`; la suplente ve la lista sin botones.
+- **Ventana "Invitar staff"** (`partes/ventana-invitar.blade.php`): centrada en escritorio y como hoja inferior en el celular. Los errores van en la bolsa `invitar`. Se vuelve a abrir sola (`$abrirInvitar`, que decide el controlador) si hubo errores o si falló el correo (valor *flash* `abrir_invitar`), y el foco va al primer campo con error.
+- **Activación** (`staff/activar-cuenta`, `staff/cuenta-activada` y `staff/enlace-no-valido`): con `<x-layouts.acceso>`, sin "Continuar con Google" (004) ni "Te asignaron a" (007).
+- `<x-estado-vacio>` acepta desde la 003 un *slot* para la acción (por ejemplo, un botón que abre una ventana), además de `accion-texto` y `accion-href`.
 
 ## Paleta
 

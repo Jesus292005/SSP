@@ -55,9 +55,12 @@ it('no marca como actual una opción de otra ruta', function () {
         ->assertDontSee('aria-current="page"', false);
 });
 
-it('no muestra opciones de negocio en la 001', function () {
-    $this->actingAs(User::factory()->administradora()->create())->get('/administracion')
-        ->assertDontSee('data-opcion-menu', false);
+it('muestra a la administradora solo las opciones declaradas para su rol', function () {
+    // En la 001 no había ninguna; la 003 agrega "Staff" (config/menu.php).
+    $html = $this->actingAs(User::factory()->administradora()->create())->get('/administracion')->getContent();
+
+    expect(substr_count($html, 'data-opcion-menu'))->toBe(1)
+        ->and($html)->toContain('href="'.route('administracion.staff').'"');
 });
 
 it('tiene el botón de menú móvil accesible y áreas táctiles de 44 px', function () {
