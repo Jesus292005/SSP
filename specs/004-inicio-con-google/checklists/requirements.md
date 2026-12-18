@@ -14,7 +14,7 @@
 ## Completitud de los requisitos
 
 - [x] No quedan marcas [NEEDS CLARIFICATION]
-- [ ] Los requisitos se pueden probar y no son ambiguos
+- [x] Los requisitos se pueden probar y no son ambiguos
 - [x] Los criterios de éxito se pueden medir
 - [x] Los criterios de éxito no dependen de la tecnología
 - [x] Todos los escenarios de aceptación están definidos
@@ -32,6 +32,6 @@
 ## Notas
 
 - Las 3 marcas [NEEDS CLARIFICATION] se resolvieron el 2026-12-18 (sección "Aclaraciones"): aviso sin crear cuenta (P1: B), vinculación directa que anula la contraseña si el correo nunca se verificó (P2: A) y crear antes una contraseña con el correo 2 (P3: A).
-- Queda un elemento sin marcar porque las propuestas S-01 a S-14 no vienen de los documentos y se revisan en `/speckit-clarify`.
+- Las propuestas S-01 a S-14 se confirmaron el 2026-12-18 en `/speckit-clarify`, con S-07 cambiado y un caso límite agregado a S-13.
 - Los nombres de clases y columnas (`google_id`, `MetodoActivacion`…) vienen de `docs/modelo-de-datos.md`, del glosario y de la 003; se dejan para poder rastrearlos, igual que en la 002 y la 003.
 - La implementación está bloqueada hasta que la 003 (PR #10) esté en `main`.
