@@ -18,6 +18,24 @@
             @endcan
         </div>
 
+        @if ($cuentas->isEmpty())
+            <x-estado-vacio
+                icono="insignia"
+                titulo="Todavía no hay staff"
+                texto="Invita a las personas que apoyan en los eventos. Recibirán un correo para activar su cuenta."
+                class="mt-6"
+            >
+                @can('invitar', App\Models\User::class)
+                    <x-boton tipo="button" x-on:click="invitar = true">
+                        <x-icono nombre="correo" class="size-5" />
+                        Invitar staff
+                    </x-boton>
+                @endcan
+            </x-estado-vacio>
+        @else
+            @include('administracion.staff.partes.lista')
+        @endif
+
         @can('invitar', App\Models\User::class)
             @include('administracion.staff.partes.ventana-invitar')
         @endcan

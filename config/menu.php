@@ -26,6 +26,9 @@ return [
     'opciones' => [
         // 002: la cuenta propia del padre.
         ['texto' => 'Mi cuenta', 'icono' => 'usuario', 'ruta' => 'familias.mi-cuenta', 'roles' => ['padre']],
+
+        // 003: cuentas de staff y suplencias. La suplente vigente la ve; las acciones no (FR-013).
+        ['texto' => 'Staff', 'icono' => 'insignia', 'ruta' => 'administracion.staff', 'roles' => ['administradora', 'suplente']],
     ],
 
 ];

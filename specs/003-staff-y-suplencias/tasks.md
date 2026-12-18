@@ -148,7 +148,7 @@ description: "Lista de tareas de la funcionalidad 003 · Staff y suplencias"
 
 ### Pruebas de la historia 2
 
-- [ ] T032 [P] [US2] Crear `tests/Feature/Staff/ListaDeStaffTest.php` con lo que lista quickstart (historia 2):
+- [X] T032 [P] [US2] Crear `tests/Feature/Staff/ListaDeStaffTest.php` con lo que lista quickstart (historia 2):
   - filas por estado con su etiqueta, su fecha y su método, y la invitación vencida indicada;
   - orden por estado y por apellido paterno;
   - estado vacío con "Invitar staff";
@@ -160,8 +160,8 @@ description: "Lista de tareas de la funcionalidad 003 · Staff y suplencias"
 
 ### Implementación de la historia 2
 
-- [ ] T033 [US2] Completar `StaffController@index`: todas las cuentas con `rol = staff`, con `invitacionVigente` cargada, ordenadas con `EstadoCuentaStaff::orden()` y luego por `apellido_paterno` (FR-011).
-- [ ] T034 [US2] En `resources/views/administracion/staff/index.blade.php`, pintar la lista de los diseños `11` (tabla en escritorio) y `M11` (tarjetas en el celular), sin la columna "Eventos asignados" (FR-037):
+- [X] T033 [US2] Completar `StaffController@index`: todas las cuentas con `rol = staff`, con `invitacionVigente` cargada, ordenadas con `EstadoCuentaStaff::orden()` y luego por `apellido_paterno` (FR-011).
+- [X] T034 [US2] En `resources/views/administracion/staff/index.blade.php`, pintar la lista de los diseños `11` (tabla en escritorio) y `M11` (tarjetas en el celular), sin la columna "Eventos asignados" (FR-037):
   - cada fila con `<x-avatar>`, nombre completo, correo, `<x-etiqueta-estado>` con `etiqueta()` y `color()`, y `fechaDeEstadoParaMostrar()`;
   - un lugar para las acciones de la fila, que llenan la US3, la US4 y la US5;
   - `<x-estado-vacio>` con la acción "Invitar staff" (solo con `@can('invitar', …)`).

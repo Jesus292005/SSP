@@ -3,6 +3,8 @@
 namespace App\Http\Controllers\Administracion;
 
 use App\Acciones\InvitarStaff;
+use App\Enums\EstadoCuentaStaff;
+use App\Enums\Rol;
 use App\Enums\TipoAviso;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Administracion\InvitarStaffRequest;
@@ -20,7 +22,25 @@ class StaffController extends Controller
 {
     public function index(Request $request): View
     {
+        // El orden de los estados sale de EstadoCuentaStaff::orden(); el de los apellidos, de la
+        // intercalación de MySQL, que ya ordena bien la ñ y los acentos (FR-011).
+        $estadosEnOrden = collect(EstadoCuentaStaff::cases())
+            ->sortBy(fn (EstadoCuentaStaff $estado): int => $estado->orden())
+            ->map(fn (EstadoCuentaStaff $estado): string => $estado->value)
+            ->values()
+            ->all();
+
+        $cuentas = User::query()
+            ->where('rol', Rol::Staff)
+            ->with('invitacionVigente')
+            ->orderByRaw('FIELD(estado_staff, '.implode(', ', array_fill(0, count($estadosEnOrden), '?')).')', $estadosEnOrden)
+            ->orderBy('apellido_paterno')
+            ->orderBy('apellido_materno')
+            ->orderBy('nombre')
+            ->get();
+
         return view('administracion.staff.index', [
+            'cuentas' => $cuentas,
             'abrirInvitar' => $this->debeAbrirInvitar($request),
         ]);
     }
