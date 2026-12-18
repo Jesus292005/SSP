@@ -13,6 +13,7 @@ use Laravel\Fortify\Contracts\FailedPasswordResetLinkRequestResponse;
 use Laravel\Fortify\Contracts\LoginResponse;
 use Laravel\Fortify\Contracts\SuccessfulPasswordResetLinkRequestResponse;
 use Laravel\Fortify\Fortify;
+use Laravel\Fortify\Http\Requests\LoginRequest;
 
 /**
  * Configura la parte del acceso que atiende Fortify (specs/002-acceso-y-cuentas/research.md §1):
@@ -38,6 +39,13 @@ class FortifyServiceProvider extends ServiceProvider
 
     public function boot(): void
     {
+        // Sin "Recordarme" (FR-005): Fortify crea la cookie de larga duración si la petición
+        // trae remember=1, aunque el formulario no tenga la casilla, y esa cookie se saltaría
+        // el vencimiento de 60 minutos. Se anula antes de que el controlador corra su pipeline.
+        $this->app->afterResolving(LoginRequest::class, function (LoginRequest $request): void {
+            $request->merge(['remember' => false]);
+        });
+
         Fortify::loginView(fn () => view('acceso.iniciar-sesion'));
         Fortify::verifyEmailView(fn () => view('acceso.verificar-correo'));
         Fortify::requestPasswordResetLinkView(fn () => view('acceso.recuperar-contrasena'));

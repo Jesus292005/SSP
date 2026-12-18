@@ -3,6 +3,7 @@
 namespace App\Acciones;
 
 use App\Models\User;
+use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Str;
@@ -29,9 +30,7 @@ class IniciarSesion
     {
         $cuenta = User::query()->where('email', Str::lower(trim($correo)))->first();
 
-        $esCorrecta = $cuenta !== null
-            && $cuenta->tieneContrasena()
-            && Hash::check($contrasena, (string) $cuenta->password);
+        $esCorrecta = $this->contrasenaCorrecta($cuenta, $contrasena);
 
         DB::transaction(function () use ($cuenta, $esCorrecta): void {
             if ($esCorrecta) {
@@ -44,5 +43,29 @@ class IniciarSesion
         });
 
         return $esCorrecta ? $cuenta : null;
+    }
+
+    /**
+     * Sin cuenta o sin contraseña también se calcula un hash, contra uno de relleno: así el
+     * tiempo de respuesta es el mismo y no delata qué correos están registrados.
+     */
+    private function contrasenaCorrecta(?User $cuenta, string $contrasena): bool
+    {
+        if ($cuenta === null || ! $cuenta->tieneContrasena()) {
+            Hash::check($contrasena, $this->hashDeRelleno());
+
+            return false;
+        }
+
+        return Hash::check($contrasena, (string) $cuenta->password);
+    }
+
+    /**
+     * Se genera una sola vez con la configuración de hashing actual (mismo costo que las
+     * contraseñas reales) y se guarda en la caché para no pagar un Hash::make en cada intento.
+     */
+    private function hashDeRelleno(): string
+    {
+        return (string) Cache::rememberForever('iniciar-sesion.hash-de-relleno', fn (): string => Hash::make(Str::random(40)));
     }
 }

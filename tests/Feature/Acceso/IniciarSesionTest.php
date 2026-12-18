@@ -3,6 +3,8 @@
 use App\Enums\Rol;
 use App\Models\RegistroAuditoria;
 use App\Models\User;
+use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Cache;
 
 // Historia 1 de la 002: iniciar sesión con correo y contraseña (escenarios 1 a 4, 7 y 8;
 // FR-001 a FR-005, FR-009 y FR-010). La contraseña de las factories es "password".
@@ -130,6 +132,61 @@ it('rechaza el sexto intento en un minuto sin revisar la contraseña e indica la
     expect(session('errors')->first('email'))->toStartWith('Demasiados intentos. Intenta de nuevo en');
     $this->assertGuest();
     expect(RegistroAuditoria::where('accion', 'sesion.fallida')->count())->toBe(5);
+});
+
+it('no crea la cookie "recordarme" aunque la petición traiga remember=1', function () {
+    $usuario = User::factory()->padre()->create();
+
+    $this->post(route('login.store'), ['email' => $usuario->email, 'password' => 'password', 'remember' => '1'])
+        ->assertRedirect(route('familias.inicio'))
+        ->assertCookieMissing(Auth::guard('web')->getRecallerName());
+
+    $this->assertAuthenticatedAs($usuario);
+});
+
+it('compara contra un hash de relleno cuando el correo no existe o la cuenta no tiene contraseña', function (string $caso) {
+    $correo = $caso === 'sin contraseña'
+        ? User::factory()->administradora()->sinContrasena()->create()->email
+        : 'nadie@example.com';
+
+    $this->post(route('login.store'), ['email' => $correo, 'password' => 'otra-contrasena']);
+
+    expect(Cache::get('iniciar-sesion.hash-de-relleno'))->toBeString()->toStartWith('$2y$');
+})->with(['correo inexistente', 'sin contraseña']);
+
+it('registra una sola vez cada bloqueo del límite de intentos, ligado a la cuenta', function () {
+    $usuario = User::factory()->padre()->create();
+    $intentar = fn () => $this->post(route('login.store'), ['email' => $usuario->email, 'password' => 'otra-contrasena']);
+
+    foreach (range(1, 5) as $intento) {
+        $intentar();
+    }
+    expect(RegistroAuditoria::where('accion', 'sesion.bloqueada')->count())->toBe(0);
+
+    $intentar();
+    $intentar();
+
+    $registro = RegistroAuditoria::where('accion', 'sesion.bloqueada')->sole();
+    expect($registro->user_id)->toBe($usuario->id)
+        ->and($registro->campos)->toBeNull();
+
+    // Un bloqueo nuevo, después de que vence el anterior, se registra otra vez.
+    $this->travel(61)->seconds();
+    foreach (range(1, 6) as $intento) {
+        $intentar();
+    }
+    expect(RegistroAuditoria::where('accion', 'sesion.bloqueada')->count())->toBe(2);
+});
+
+it('registra el bloqueo sin cuenta y sin guardar el correo escrito', function () {
+    foreach (range(1, 6) as $intento) {
+        $this->post(route('login.store'), ['email' => 'secreto@example.com', 'password' => 'otra-contrasena']);
+    }
+
+    $registro = RegistroAuditoria::where('accion', 'sesion.bloqueada')->sole();
+    expect($registro->user_id)->toBeNull()
+        ->and($registro->campos)->toBeNull()
+        ->and(json_encode($registro->getAttributes()))->not->toContain('secreto');
 });
 
 it('lleva a su página inicial a quien ya tiene sesión y abre iniciar sesión', function () {

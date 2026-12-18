@@ -57,6 +57,18 @@ class AppServiceProvider extends ServiceProvider
             Limit::perMinute(1)->by('minuto|'.$request->user()?->getAuthIdentifier())->response($avisoDeEspera),
             Limit::perHour(6)->by('hora|'.$request->user()?->getAuthIdentifier())->response($avisoDeEspera),
         ]);
+
+        // Crear cuenta envía el correo 1 y su validación dice si un correo ya está registrado:
+        // se limita por IP. El valor deja margen para varias familias en la misma red (FIAD).
+        RateLimiter::for('crear-cuenta', fn (Request $request): Limit => Limit::perHour(10)
+            ->by('crear-cuenta|'.$request->ip())
+            ->response($avisoDeEspera));
+
+        // "Corregir mi correo" pide la contraseña y envía el correo 1: se limita por cuenta,
+        // como el reenvío.
+        RateLimiter::for('corregir-correo', fn (Request $request): Limit => Limit::perHour(6)
+            ->by('corregir-correo|'.$request->user()?->getAuthIdentifier())
+            ->response($avisoDeEspera));
     }
 
     /**

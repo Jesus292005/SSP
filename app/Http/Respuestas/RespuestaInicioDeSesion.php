@@ -5,6 +5,7 @@ namespace App\Http\Respuestas;
 use App\Models\User;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Facades\Route;
 use Laravel\Fortify\Contracts\LoginResponse;
 use Symfony\Component\HttpKernel\Exception\HttpException;
@@ -14,7 +15,8 @@ use Symfony\Component\HttpKernel\Exception\HttpException;
  *
  * Regresa a la página que intentaba abrir si su rol puede verla; si no, va a la página
  * inicial de su rol. Las páginas de cada rol fijan el parámetro "rol" con defaults() desde
- * la 001, así que basta comparar ese parámetro con el rol de la cuenta.
+ * la 001; se pregunta al mismo Gate acceder-como-rol que protege la ruta, para que la 003
+ * (rol efectivo) no tenga que cambiar esta clase.
  */
 class RespuestaInicioDeSesion implements LoginResponse
 {
@@ -50,6 +52,6 @@ class RespuestaInicioDeSesion implements LoginResponse
 
         $rol = $ruta->defaults['rol'] ?? null;
 
-        return $rol === null || $rol === $cuenta->rol->value;
+        return $rol === null || Gate::forUser($cuenta)->allows('acceder-como-rol', [$rol]);
     }
 }

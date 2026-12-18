@@ -34,7 +34,9 @@ Route::middleware('guest')->group(function () {
     Route::post('/iniciar-sesion', [AuthenticatedSessionController::class, 'store'])->name('login.store');
 
     Route::get('/crear-cuenta', [RegistroController::class, 'mostrar'])->name('registro');
-    Route::post('/crear-cuenta', [RegistroController::class, 'guardar'])->name('registro.guardar');
+    Route::post('/crear-cuenta', [RegistroController::class, 'guardar'])
+        ->middleware('throttle:crear-cuenta')
+        ->name('registro.guardar');
 
     // Recuperación de contraseña (research §4 y §5).
     Route::get('/recuperar-contrasena', [PasswordResetLinkController::class, 'create'])->name('password.request');
@@ -82,7 +84,9 @@ Route::middleware(['auth', 'cache.headers:private;no_store'])->group(function ()
             ->middleware('throttle:reenviar-verificacion')
             ->name('verification.send');
         Route::get('/verificar-correo/corregir', [CorregirCorreoController::class, 'mostrar'])->name('verification.corregir');
-        Route::put('/verificar-correo/corregir', [CorregirCorreoController::class, 'guardar'])->name('verification.corregir.guardar');
+        Route::put('/verificar-correo/corregir', [CorregirCorreoController::class, 'guardar'])
+            ->middleware('throttle:corregir-correo')
+            ->name('verification.corregir.guardar');
         Route::get('/verificar-correo/{id}/{hash}', VerificarCorreoController::class)
             ->middleware('throttle:6,1')
             ->name('verification.verify');

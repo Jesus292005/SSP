@@ -150,6 +150,23 @@ it('no devuelve las contraseñas al formulario si hay errores', function () {
         ->assertSessionMissing('_old_input.password_confirmation');
 });
 
+it('limita los envíos de crear cuenta a diez por hora por IP', function () {
+    foreach (range(1, 10) as $envio) {
+        $this->from(route('registro'))
+            ->post(route('registro.guardar'), datosDeRegistro(['nombre' => '']))
+            ->assertSessionHasErrors('nombre');
+    }
+
+    $this->from(route('registro'))
+        ->post(route('registro.guardar'), datosDeRegistro())
+        ->assertRedirect(route('registro'))
+        ->assertSessionHas('aviso.tipo', 'advertencia');
+
+    expect(User::count())->toBe(0);
+    $this->assertGuest();
+    Notification::assertNothingSent();
+});
+
 it('lleva a su página inicial a quien ya tiene sesión y abre crear cuenta', function () {
     $this->actingAs(User::factory()->staff()->create())
         ->get(route('registro'))

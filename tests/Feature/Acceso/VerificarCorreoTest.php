@@ -5,6 +5,7 @@ use App\Models\User;
 use Illuminate\Auth\Notifications\VerifyEmail;
 use Illuminate\Support\Facades\Notification;
 use Illuminate\Support\Facades\URL;
+use Symfony\Component\Mailer\Exception\TransportException;
 
 // Historia 2 de la 002: verificar el correo (escenarios 4 a 11; FR-018 a FR-020 y FR-026a).
 
@@ -156,6 +157,17 @@ it('reenvía el correo 1 y limita los reenvíos a uno por minuto y seis por hora
     Notification::assertSentToTimes($cuenta, VerifyEmail::class, 6);
 });
 
+it('muestra un aviso de error si no se puede reenviar el correo 1', function () {
+    $cuenta = User::factory()->padre()->unverified()->create();
+    Notification::shouldReceive('send')->andThrow(new TransportException('falla simulada'));
+
+    $this->actingAs($cuenta)
+        ->from(route('verification.notice'))
+        ->post(route('verification.send'))
+        ->assertRedirect(route('verification.notice'))
+        ->assertSessionHas('aviso.tipo', 'error');
+});
+
 it('"Ya verifiqué mi correo" regresa con un aviso si aún no verifica', function () {
     $this->actingAs(User::factory()->padre()->unverified()->create())
         ->from(route('verification.notice'))
@@ -248,6 +260,23 @@ it('no corrige el correo con la contraseña incorrecta o un correo de otra cuent
     'correo de otra cuenta' => [['email' => 'Ocupado@example.com', 'contrasena_actual' => 'password'], 'email'],
     'correo sin formato' => [['email' => 'bien', 'contrasena_actual' => 'password'], 'email'],
 ]);
+
+it('limita "Corregir mi correo" a seis envíos por hora por cuenta', function () {
+    $cuenta = User::factory()->padre()->unverified()->create(['email' => 'mal@example.com']);
+    $this->actingAs($cuenta)->from(route('verification.corregir'));
+
+    foreach (range(1, 6) as $envio) {
+        $this->put(route('verification.corregir.guardar'), ['email' => 'bien@example.com', 'contrasena_actual' => 'otra'])
+            ->assertSessionHasErrors('contrasena_actual');
+    }
+
+    $this->put(route('verification.corregir.guardar'), ['email' => 'bien@example.com', 'contrasena_actual' => 'password'])
+        ->assertRedirect(route('verification.corregir'))
+        ->assertSessionHas('aviso.tipo', 'advertencia');
+
+    expect($cuenta->fresh()->email)->toBe('mal@example.com');
+    Notification::assertNothingSent();
+});
 
 it('lleva a "Mi cuenta" a quien ya verificó y abre corregir mi correo', function () {
     $this->actingAs(User::factory()->padre()->create())

@@ -158,6 +158,7 @@ it('no acepta el correo de otra cuenta', function () {
 });
 
 it('cambia la contraseña, conserva la sesión actual y cierra las demás', function () {
+    $tokenAnterior = $this->padre->getRememberToken();
     $this->actingAs($this->padre)->get(route('familias.mi-cuenta'));
     $sesionActual = session()->getId();
     foreach ([[$this->padre, $sesionActual], [$this->padre, 'otro-dispositivo']] as [$duena, $id]) {
@@ -175,6 +176,7 @@ it('cambia la contraseña, conserva la sesión actual y cierra las demás', func
         ->assertRedirect(route('familias.mi-cuenta'))
         ->assertSessionHas('aviso.tipo', 'exito');
 
+    expect($this->padre->fresh()->getRememberToken())->not->toBe($tokenAnterior)->not->toBeEmpty();
     expect(Hash::check('contrasena-nueva', $this->padre->fresh()->password))->toBeTrue()
         ->and(DB::table('sessions')->where('user_id', $this->padre->id)->pluck('id')->all())->toBe([$sesionActual]);
     $this->assertAuthenticatedAs($this->padre);

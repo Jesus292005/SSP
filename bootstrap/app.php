@@ -77,11 +77,21 @@ return Application::configure(basePath: dirname(__DIR__))
             return false;
         });
 
-        // Si falla el envío del correo 2, "Recupera tu contraseña" responde igual que siempre:
-        // un error solo con los correos registrados revelaría cuáles existen (research §5).
+        // Si falla el envío de un correo que Fortify manda desde su controlador. "Recupera tu
+        // contraseña" responde igual que siempre: un error solo con los correos registrados
+        // revelaría cuáles existen (research §5).
         $exceptions->render(function (TransportExceptionInterface $error, Request $request) {
             if ($request->routeIs('password.email')) {
                 return back()->withInput($request->only('email'))->with('enlace_enviado', true);
+            }
+
+            // "Reenviar correo": aviso de error en "Revisa tu correo" en lugar de la página 500.
+            if ($request->routeIs('verification.send')) {
+                return back()->with('aviso', [
+                    'tipo' => TipoAviso::Error->value,
+                    'titulo' => 'No pudimos enviarte el correo',
+                    'texto' => 'Inténtalo de nuevo en unos minutos.',
+                ]);
             }
 
             return null;
