@@ -107,6 +107,10 @@ it('pinta el ícono de flecha a la izquierda (002)', function () {
     expect(Blade::render('<x-icono nombre="flecha-izquierda" />'))->toContain('M19 12H5');
 });
 
+it('pinta el ícono de triángulo de alerta (003)', function () {
+    expect(Blade::render('<x-icono nombre="triangulo-alerta" />'))->toContain('M12 9v4');
+});
+
 it('arma la confirmación como diálogo con CSRF, método y botón rojo si es destructiva', function () {
     $html = Blade::render('<x-confirmacion id="desactivar" titulo="¿Desactivar la cuenta?" texto="Podrás reactivarla." accion="/cuentas/1" metodo="DELETE" boton="Desactivar" destructiva />');
 

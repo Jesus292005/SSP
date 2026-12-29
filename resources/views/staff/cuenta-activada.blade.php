@@ -8,7 +8,7 @@
     </span>
 
     <h1 class="mt-6 text-3xl font-bold">Tu cuenta está lista</h1>
-    <p class="mt-2 text-texto-secundario">A partir de ahora entras con <strong class="font-semibold text-texto">{{ $cuenta->email }}</strong> y tu contraseña.</p>
+    <p class="mt-2 text-texto-secundario">A partir de ahora entras con <strong class="font-semibold wrap-anywhere text-texto">{{ $cuenta->email }}</strong> y tu contraseña.</p>
 
     <div class="mt-8">
         <x-boton :href="route($cuenta->rutaInicio())" ancho-completo>Ir a mis eventos</x-boton>

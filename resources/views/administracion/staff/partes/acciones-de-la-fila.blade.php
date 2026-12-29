@@ -13,7 +13,7 @@
     </form>
 @endcan
 @can('desactivar', $cuenta)
-    <x-boton tipo="button" variante="secundario" class="text-error-oscuro" x-data x-on:click="$dispatch('abrir-confirmacion', 'desactivar-{{ $cuenta->id }}')">Desactivar</x-boton>
+    <x-boton tipo="button" variante="secundario" class="text-error-oscuro!" x-data x-on:click="$dispatch('abrir-confirmacion', 'desactivar-{{ $cuenta->id }}')">Desactivar</x-boton>
     <x-confirmacion
         id="desactivar-{{ $cuenta->id }}"
         titulo="¿Desactivar la cuenta?"
@@ -36,7 +36,7 @@
     />
 @endcan
 @can('cancelarInvitacion', $cuenta)
-    <x-boton tipo="button" variante="secundario" class="text-error-oscuro" x-data x-on:click="$dispatch('abrir-confirmacion', 'cancelar-invitacion-{{ $cuenta->id }}')">Cancelar invitación</x-boton>
+    <x-boton tipo="button" variante="secundario" class="text-error-oscuro!" x-data x-on:click="$dispatch('abrir-confirmacion', 'cancelar-invitacion-{{ $cuenta->id }}')">Cancelar invitación</x-boton>
     <x-confirmacion
         id="cancelar-invitacion-{{ $cuenta->id }}"
         titulo="¿Cancelar la invitación?"

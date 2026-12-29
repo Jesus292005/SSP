@@ -4,7 +4,7 @@
 --}}
 <x-layouts.acceso titulo="Este enlace ya no es válido">
     <span class="flex size-16 items-center justify-center rounded-full bg-advertencia-suave text-advertencia-oscuro">
-        <x-icono nombre="alerta" class="size-7" />
+        <x-icono nombre="triangulo-alerta" class="size-7" />
     </span>
 
     <h1 class="mt-6 text-3xl font-bold">Este enlace ya no es válido</h1>

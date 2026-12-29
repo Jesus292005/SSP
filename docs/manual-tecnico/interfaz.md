@@ -97,7 +97,7 @@ Declarada una sola vez en el `@theme` de `resources/css/app.css`, con nombres en
 | `<x-etiqueta-estado color="…">` | Píldora de estado: `verde`, `ambar`, `rojo`, `azul` o `gris`. |
 | `<x-estado-vacio>` | Ícono, título, texto y una acción opcional. |
 | `<x-avisos-breves>` | Avisos que se quitan solos a los 5 segundos. Ya lo incluyen los dos layouts. |
-| `<x-icono nombre="…">` | Ícono de Lucide. Decorativo salvo que reciba `etiqueta`. La 002 agrega `flecha-izquierda`. |
+| `<x-icono nombre="…">` | Ícono de Lucide. Decorativo salvo que reciba `etiqueta`. La 002 agrega `flecha-izquierda` y la 003, `triangulo-alerta` (el `alerta` de los avisos breves es solo "!"). |
 | `<x-avatar>` y `<x-logotipos>` | Iniciales de la persona y logotipos de la UABC y la FIAD. |
 
 ### Correos

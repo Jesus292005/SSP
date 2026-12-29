@@ -87,7 +87,7 @@
             <section aria-labelledby="sec-iconos" class="rounded-2xl border border-borde bg-white p-6 lg:col-span-2">
                 <h2 id="sec-iconos" class="text-lg font-semibold">Íconos</h2>
                 <ul class="mt-4 grid grid-cols-3 gap-4 sm:grid-cols-7">
-                    @foreach (['inicio', 'calendario', 'personas', 'insignia', 'grafica', 'documento', 'usuario', 'salir', 'menu', 'cerrar', 'palomita', 'alerta', 'info', 'correo'] as $icono)
+                    @foreach (['inicio', 'calendario', 'personas', 'insignia', 'grafica', 'documento', 'usuario', 'salir', 'menu', 'cerrar', 'palomita', 'alerta', 'triangulo-alerta', 'info', 'correo'] as $icono)
                         <li class="flex flex-col items-center gap-1 text-xs text-texto-secundario">
                             <x-icono :nombre="$icono" class="size-6 text-texto" />
                             {{ $icono }}
