@@ -7,6 +7,7 @@ use App\Http\Controllers\Acceso\GoogleController;
 use App\Http\Controllers\Acceso\NuevaContrasenaController;
 use App\Http\Controllers\Acceso\RegistroController;
 use App\Http\Controllers\Acceso\VerificarCorreoController;
+use App\Http\Controllers\Administracion\AuditoriaController;
 use App\Http\Controllers\Administracion\CancelarEventoController;
 use App\Http\Controllers\Administracion\EventoController;
 use App\Http\Controllers\Administracion\StaffController;
@@ -217,6 +218,12 @@ Route::middleware(['auth', 'cache.headers:private;no_store'])->group(function ()
         ->defaults('rol', 'administradora')
         ->middleware(['can:acceder-como-rol,rol', 'can:quitar,suplencia'])
         ->name('administracion.suplencias.quitar');
+
+    // "Auditoría" (016; contracts/rutas.md). El Gate deja pasar a la suplente; la Policy, no.
+    Route::get('/administracion/auditoria', AuditoriaController::class)
+        ->defaults('rol', 'administradora')
+        ->middleware(['can:acceder-como-rol,rol', 'can:verLista,App\Models\RegistroAuditoria'])
+        ->name('administracion.auditoria');
 
     // Sección "Eventos" (007; contracts/rutas.md). La suplente puede lo mismo que la administradora; el
     // estado del evento decide qué permite EventoPolicy.
