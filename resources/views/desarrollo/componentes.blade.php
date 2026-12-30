@@ -59,6 +59,7 @@
                 <div class="mt-4 space-y-4">
                     <x-campo nombre="ejemplo_nombre" etiqueta="Nombre" ayuda="Como aparece en la identificación." requerido />
                     <x-campo nombre="ejemplo_correo" etiqueta="Correo" tipo="email" valor="persona@example.com" />
+                    <x-campo nombre="ejemplo_texto" etiqueta="Texto largo" tipo="textarea" ejemplo="Describe la temática y las actividades." />
                 </div>
             </section>
 
@@ -70,6 +71,19 @@
                     <x-etiqueta-estado color="rojo">Alergia / Error</x-etiqueta-estado>
                     <x-etiqueta-estado color="azul">Informativo</x-etiqueta-estado>
                     <x-etiqueta-estado color="gris">Neutro / Borrador</x-etiqueta-estado>
+                </div>
+            </section>
+
+            <section aria-labelledby="sec-eventos" class="rounded-2xl border border-borde bg-white p-6">
+                <h2 id="sec-eventos" class="text-lg font-semibold">Fecha de evento y menú de acciones</h2>
+                <div class="mt-4 flex flex-wrap items-center gap-3">
+                    <x-fecha-de-evento :fecha="today()" tono="fuerte" />
+                    <x-fecha-de-evento :fecha="today()" tono="suave" />
+                    <x-fecha-de-evento :fecha="today()" />
+                    <x-menu-de-acciones id="menu-ejemplo" etiqueta="Más opciones del ejemplo">
+                        <a href="{{ route('desarrollo.componentes') }}">Un enlace</a>
+                        <button type="button" x-on:click="cerrar(); $dispatch('abrir-confirmacion', 'ejemplo-normal')">Abrir una confirmación</button>
+                    </x-menu-de-acciones>
                 </div>
             </section>
 
@@ -87,7 +101,7 @@
             <section aria-labelledby="sec-iconos" class="rounded-2xl border border-borde bg-white p-6 lg:col-span-2">
                 <h2 id="sec-iconos" class="text-lg font-semibold">Íconos</h2>
                 <ul class="mt-4 grid grid-cols-3 gap-4 sm:grid-cols-7">
-                    @foreach (['inicio', 'calendario', 'personas', 'insignia', 'grafica', 'documento', 'usuario', 'salir', 'menu', 'cerrar', 'palomita', 'alerta', 'triangulo-alerta', 'info', 'correo'] as $icono)
+                    @foreach (['inicio', 'calendario', 'personas', 'insignia', 'grafica', 'documento', 'usuario', 'salir', 'menu', 'cerrar', 'palomita', 'alerta', 'triangulo-alerta', 'info', 'correo', 'mas', 'puntos', 'candado'] as $icono)
                         <li class="flex flex-col items-center gap-1 text-xs text-texto-secundario">
                             <x-icono :nombre="$icono" class="size-6 text-texto" />
                             {{ $icono }}

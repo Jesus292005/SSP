@@ -115,4 +115,17 @@ return [
         'name' => env('MAIL_FROM_NAME', env('APP_NAME', 'Laravel')),
     ],
 
+    /*
+    |--------------------------------------------------------------------------
+    | Conexión de cola de los correos a muchas cuentas (007)
+    |--------------------------------------------------------------------------
+    |
+    | App\Jobs\EnviarCorreoACuentas usa esta conexión y no QUEUE_CONNECTION. Con "background" los
+    | correos salen en un proceso aparte al terminar la respuesta, sin un worker permanente.
+    | Ver docs/manual-tecnico/correos-en-segundo-plano.md.
+    |
+    */
+
+    'cola' => env('COLA_DE_CORREOS', 'background'),
+
 ];
