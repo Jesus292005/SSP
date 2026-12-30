@@ -13,7 +13,7 @@
 
 ## Requisitos completos
 
-- [ ] No quedan marcas [NEEDS CLARIFICATION]
+- [x] No quedan marcas [NEEDS CLARIFICATION]
 - [x] Los requisitos se pueden probar y no son ambiguos
 - [x] Los criterios de éxito son medibles
 - [x] Los criterios de éxito no dependen de la tecnología
@@ -31,4 +31,4 @@
 
 ## Notas
 
-- P1 (FR-019) se resolvió el 2026-12-29. Falta P2 (FR-016), que decide Jesus.
+- Las 2 preguntas (FR-016 y FR-019) se resolvieron el 2026-12-29; ver "Aclaraciones" en spec.md.
