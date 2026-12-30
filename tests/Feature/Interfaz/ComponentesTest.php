@@ -1,5 +1,7 @@
 <?php
 
+use App\Enums\MotivoDeRechazoConGoogle;
+use App\Enums\OrigenConGoogle;
 use App\Enums\TipoAviso;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Blade;
@@ -261,4 +263,34 @@ it('ofrece la página de componentes solo en local', function () {
         ->assertSee('Componentes')
         ->assertSee('data-componente="estado-vacio"', false)
         ->assertSee('role="dialog"', false);
+});
+
+it('pinta "Continuar con Google" como formulario con CSRF, origen y logotipo local (004)', function () {
+    $html = Blade::render('<x-boton-google accion="/x" :origen="$origen" ayuda="Usa tu cuenta" />', ['origen' => OrigenConGoogle::Registro]);
+
+    expect($html)->toContain('method="POST"')
+        ->toContain('name="_token"')
+        ->toContain('name="origen" value="registro"')
+        ->toContain('<svg')
+        ->toContain('min-h-11')
+        ->toContain('Usa tu cuenta')
+        ->not->toContain('<img');
+
+    config(['services.google.client_id' => null]);
+    expect(trim(Blade::render('<x-boton-google accion="/x" />')))->toBe('');
+});
+
+it('explica cada rechazo de Google con un mensaje fijo (004)', function (MotivoDeRechazoConGoogle $motivo) {
+    session()->now('rechazo_google', $motivo->value);
+    $html = html_entity_decode(Blade::render('<x-rechazo-google />'));
+
+    expect($html)->toContain('role="alert"')->toContain($motivo->mensaje());
+    expect(str_contains($html, route('registro')))->toBe($motivo === MotivoDeRechazoConGoogle::SinCuenta);
+})->with(MotivoDeRechazoConGoogle::cases());
+
+it('no pinta un rechazo de Google sin motivo o con uno desconocido (004)', function () {
+    expect(trim(Blade::render('<x-rechazo-google />')))->toBe('');
+
+    session()->now('rechazo_google', '<b>otro</b>');
+    expect(trim(Blade::render('<x-rechazo-google />')))->toBe('');
 });

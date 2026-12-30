@@ -12,7 +12,7 @@ dataset('paginas de cada rol', [
 ]);
 
 it('muestra a cada rol su página provisional', function (string $url, Rol $rol) {
-    $usuario = User::factory()->create(['rol' => $rol]);
+    $usuario = User::factory()->{$rol->value}()->create();
 
     $this->actingAs($usuario)->get($url)->assertOk();
 })->with('paginas de cada rol');
@@ -21,7 +21,7 @@ it('niega con 403 la página de un rol a los otros dos roles', function (string 
     $otrosRoles = array_filter(Rol::cases(), fn (Rol $rol) => $rol !== $rolDuenio);
 
     foreach ($otrosRoles as $rol) {
-        $this->actingAs(User::factory()->create(['rol' => $rol]))
+        $this->actingAs(User::factory()->{$rol->value}()->create())
             ->get($url)
             ->assertForbidden();
     }
@@ -32,7 +32,7 @@ it('manda a iniciar sesión a quien no tiene sesión', function (string $url) {
 })->with('paginas de cada rol');
 
 it('redirige la raíz a la página del rol con sesión', function (string $url, Rol $rol) {
-    $this->actingAs(User::factory()->create(['rol' => $rol]))
+    $this->actingAs(User::factory()->{$rol->value}()->create())
         ->get('/')
         ->assertRedirect($url);
 })->with('paginas de cada rol');

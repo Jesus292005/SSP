@@ -14,7 +14,7 @@ dataset('roles con su página', [
 ]);
 
 it('muestra los logotipos, el programa, el subtítulo y la descripción del rol', function (Rol $rol, string $url) {
-    $usuario = User::factory()->create(['rol' => $rol, 'nombre' => 'Lucía', 'apellido_paterno' => 'Ortega']);
+    $usuario = User::factory()->{$rol->value}()->create(['nombre' => 'Lucía', 'apellido_paterno' => 'Ortega']);
 
     $this->actingAs($usuario)->get($url)
         ->assertOk()

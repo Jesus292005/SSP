@@ -29,7 +29,7 @@ beforeEach(function () {
     $this->cuenta = $this->invitacion->user;
 });
 
-it('muestra "Activa tu cuenta" con el correo fijo y sin Google', function () {
+it('muestra "Activa tu cuenta" con el correo fijo', function () {
     $this->get(enlaceDeActivacion($this->invitacion))
         ->assertOk()
         ->assertSee('Activa tu cuenta')
@@ -37,8 +37,7 @@ it('muestra "Activa tu cuenta" con el correo fijo y sin Google', function () {
         ->assertSee('Es el correo con el que te invitaron; no se puede cambiar')
         ->assertSee('Nueva contraseña')
         ->assertSee('Confirmar contraseña')
-        ->assertSee('Crear contraseña y entrar')
-        ->assertDontSee('Google');
+        ->assertSee('Crear contraseña y entrar');
 });
 
 it('activa la cuenta, inicia sesión y muestra "Tu cuenta está lista"', function () {
@@ -66,7 +65,7 @@ it('activa la cuenta, inicia sesión y muestra "Tu cuenta está lista"', functio
         ->assertSee('Ir a mis eventos')
         ->assertSee(route('staff.inicio'))
         ->assertDontSee('Te asignaron a')
-        ->assertDontSee('Google');
+        ->assertSee('con tu contraseña o con "Continuar con Google"', false);
 });
 
 it('registra la activación y el inicio de sesión', function () {
