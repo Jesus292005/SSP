@@ -62,6 +62,7 @@
                     <x-campo nombre="ejemplo_nombre" etiqueta="Nombre" ayuda="Como aparece en la identificación." requerido />
                     <x-campo nombre="ejemplo_correo" etiqueta="Correo" tipo="email" valor="persona@example.com" />
                     <x-campo nombre="ejemplo_texto" etiqueta="Texto largo" tipo="textarea" ejemplo="Describe la temática y las actividades." />
+                    <x-seleccion nombre="ejemplo_seleccion" etiqueta="Lista desplegable" :opciones="['Staff' => ['1' => 'Ana Robles'], 'Padres' => ['2' => 'Luis Vega']]" vacia="Todas" />
                 </div>
             </section>
 
@@ -103,7 +104,7 @@
             <section aria-labelledby="sec-iconos" class="rounded-2xl border border-borde bg-white p-6 lg:col-span-2">
                 <h2 id="sec-iconos" class="text-lg font-semibold">Íconos</h2>
                 <ul class="mt-4 grid grid-cols-3 gap-4 sm:grid-cols-7">
-                    @foreach (['inicio', 'calendario', 'personas', 'insignia', 'grafica', 'documento', 'usuario', 'salir', 'menu', 'cerrar', 'palomita', 'alerta', 'triangulo-alerta', 'info', 'correo', 'mas', 'puntos', 'candado'] as $icono)
+                    @foreach (['inicio', 'calendario', 'personas', 'insignia', 'grafica', 'documento', 'usuario', 'salir', 'menu', 'cerrar', 'palomita', 'alerta', 'triangulo-alerta', 'info', 'correo', 'mas', 'puntos', 'candado', 'desplegar'] as $icono)
                         <li class="flex flex-col items-center gap-1 text-xs text-texto-secundario">
                             <x-icono :nombre="$icono" class="size-6 text-texto" />
                             {{ $icono }}

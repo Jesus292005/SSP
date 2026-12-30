@@ -3,6 +3,8 @@
 namespace App\Models;
 
 use App\Excepciones\RegistroAuditoriaInmutable;
+use Database\Factories\RegistroAuditoriaFactory;
+use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Support\Carbon;
@@ -20,9 +22,13 @@ use Illuminate\Support\Carbon;
  * @property array<string, mixed>|null $campos
  * @property string|null $ip
  * @property Carbon $created_at
+ * @property-read User|null $usuario
  */
 class RegistroAuditoria extends Model
 {
+    /** @use HasFactory<RegistroAuditoriaFactory> */
+    use HasFactory;
+
     public const UPDATED_AT = null;
 
     protected $table = 'registros_auditoria';

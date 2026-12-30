@@ -3,6 +3,7 @@
 namespace App\Acciones;
 
 use App\Excepciones\AuditoriaNoRegistrada;
+use App\Models\ConDatosPersonales;
 use App\Models\RegistroAuditoria;
 use App\Models\User;
 use Illuminate\Database\Eloquent\Model;
@@ -47,7 +48,7 @@ class RegistrarEnAuditoria
                 'accion' => $accion,
                 'entidad_tipo' => $entidad !== null ? class_basename($entidad) : null,
                 'entidad_id' => $entidad?->getKey(),
-                'campos' => $campos === [] ? null : $this->ocultarCifrados($campos, $entidad),
+                'campos' => $campos === [] ? null : $this->ocultarValores($campos, $entidad),
                 'ip' => $this->ipDeLaPeticion(),
             ]);
         } catch (Throwable $error) {
@@ -56,24 +57,27 @@ class RegistrarEnAuditoria
     }
 
     /**
-     * Los campos con cast cifrado se guardan solo con su nombre: el valor nunca llega
-     * a la tabla de auditoría (FR-034).
+     * Los campos con cast cifrado (FR-034) y los que el modelo declara como personales (016, FR-019)
+     * se guardan solo con su nombre: el valor nunca llega a la tabla de auditoría.
      *
      * @param  array<string, mixed>  $campos
      * @return array<string, mixed>
      */
-    private function ocultarCifrados(array $campos, ?Model $entidad): array
+    private function ocultarValores(array $campos, ?Model $entidad): array
     {
         if ($entidad === null) {
             return $campos;
         }
 
         $casts = $entidad->getCasts();
+        $personales = $entidad instanceof ConDatosPersonales ? $entidad->camposPersonales() : [];
 
         foreach (array_keys($campos) as $nombre) {
             $cast = $casts[$nombre] ?? null;
 
-            if (is_string($cast) && (str_starts_with($cast, 'encrypted') || str_contains($cast, 'AsEncrypted'))) {
+            $esCifrado = is_string($cast) && (str_starts_with($cast, 'encrypted') || str_contains($cast, 'AsEncrypted'));
+
+            if ($esCifrado || in_array($nombre, $personales, true)) {
                 $campos[$nombre] = null;
             }
         }

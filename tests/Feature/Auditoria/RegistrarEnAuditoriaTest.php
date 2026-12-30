@@ -23,7 +23,7 @@ it('guarda usuario, rol efectivo, acción, entidad, campos, IP y fecha', functio
     $afectado = User::factory()->padre()->create();
     $this->app['request']->server->set('REMOTE_ADDR', '203.0.113.7');
 
-    $registro = registrarEnAuditoria()->ejecutar('cuenta.editada', $afectado, ['nombre' => 'Laura'], $usuario);
+    $registro = registrarEnAuditoria()->ejecutar('cuenta.editada', $afectado, ['recibe_avisos' => false], $usuario);
 
     $guardado = RegistroAuditoria::findOrFail($registro->id);
     expect($guardado->user_id)->toBe($usuario->id)
@@ -31,7 +31,7 @@ it('guarda usuario, rol efectivo, acción, entidad, campos, IP y fecha', functio
         ->and($guardado->accion)->toBe('cuenta.editada')
         ->and($guardado->entidad_tipo)->toBe('User')
         ->and($guardado->entidad_id)->toBe($afectado->id)
-        ->and($guardado->campos)->toBe(['nombre' => 'Laura'])
+        ->and($guardado->campos)->toBe(['recibe_avisos' => false])
         ->and($guardado->ip)->toBe('203.0.113.7')
         ->and($guardado->created_at->equalTo(now()))->toBeTrue();
 });
