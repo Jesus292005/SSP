@@ -41,7 +41,7 @@ it('muestra cada cuenta con su etiqueta, su fecha y su método', function () {
         ->assertDontSee('venció')
         ->assertSee('Mariana Estrada Gil')
         ->assertSee('Desactivada el 3 sep 2026')
-        ->assertDontSee('Eventos asignados');
+        ->assertSee('Eventos asignados');
 });
 
 it('indica la invitación vencida', function () {

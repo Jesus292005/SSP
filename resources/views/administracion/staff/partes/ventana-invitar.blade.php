@@ -1,7 +1,7 @@
 {{--
     Ventana "Invitar staff" (diseños admin/12 y admin/M12). Centrada en escritorio y como hoja
     inferior en el celular. Se cierra con "Cancelar", la ×, Escape o un clic fuera. El nombre va en
-    tres campos y no hay "Asignar a eventos" hasta la 007 (FR-037). Los errores usan la bolsa
+    tres campos (003, FR-037). "Asignar a eventos" es de la 007 (FR-024). Los errores usan la bolsa
     "invitar"; con errores, el foco va al primer campo con error.
 --}}
 <div
@@ -42,6 +42,29 @@
                 <x-campo nombre="apellido_paterno" etiqueta="Apellido paterno" bolsa="invitar" autocompletar="off" requerido />
                 <x-campo nombre="apellido_materno" etiqueta="Apellido materno" bolsa="invitar" autocompletar="off" ayuda="Opcional." />
                 <x-campo nombre="email" etiqueta="Correo electrónico" tipo="email" bolsa="invitar" autocompletar="off" requerido class="sm:col-span-2" />
+
+                @if ($eventosPorComenzar->isNotEmpty())
+                    <fieldset class="sm:col-span-2">
+                        <legend class="text-sm font-medium text-texto">Asignar a eventos (opcional)</legend>
+                        <div class="mt-1.5 grid gap-2">
+                            @foreach ($eventosPorComenzar as $evento)
+                                <label class="flex min-h-11 items-center gap-3 rounded-lg border border-borde px-3 py-2 text-sm has-focus-visible:outline-2 has-focus-visible:outline-verde-fiad">
+                                    <input type="checkbox" name="eventos[]" value="{{ $evento->id }}" @checked(in_array($evento->id, (array) old('eventos', []))) class="size-5 shrink-0 rounded border-borde accent-verde-fiad">
+                                    <span class="min-w-0 wrap-anywhere">
+                                        {{ $evento->nombre }}
+                                        <span class="block text-xs text-texto-secundario">{{ $evento->fechaParaMostrar() }}</span>
+                                    </span>
+                                </label>
+                            @endforeach
+                        </div>
+                        @if ($errors->invitar->hasAny(['eventos', 'eventos.*']))
+                            <p class="mt-1.5 flex items-center gap-1.5 text-sm text-error-oscuro">
+                                <x-icono nombre="alerta" class="size-4" />
+                                {{ $errors->invitar->first('eventos') ?: $errors->invitar->first('eventos.*') }}
+                            </p>
+                        @endif
+                    </fieldset>
+                @endif
 
                 <p class="flex gap-3 rounded-lg bg-informativo-suave p-4 text-sm text-informativo-oscuro sm:col-span-2">
                     <x-icono nombre="info" class="mt-0.5 size-5 shrink-0" />

@@ -1,19 +1,21 @@
 {{--
     Lista de cuentas de staff (003, historia 2; diseños admin/11 y admin/M11). Es una sola lista:
     en escritorio cada fila se acomoda en columnas bajo un encabezado, y en el celular es una
-    tarjeta. Así los formularios de cada fila no se repiten. Sin "Eventos asignados" hasta la 007.
+    tarjeta. Así los formularios de cada fila no se repiten. "Eventos asignados" son los que no han terminado
+    ni se cancelaron (007, FR-023).
 --}}
 <div class="mt-6 overflow-hidden rounded-xl border border-borde bg-white">
-    <div class="hidden grid-cols-[minmax(0,1.2fr)_minmax(0,1.4fr)_minmax(0,1.5fr)_minmax(0,1.6fr)] gap-4 border-b border-borde bg-fondo px-6 py-3 text-xs font-semibold tracking-wide text-texto-secundario uppercase lg:grid" aria-hidden="true">
+    <div class="hidden grid-cols-[minmax(0,1.3fr)_minmax(0,1.3fr)_minmax(0,1.4fr)_minmax(0,0.8fr)_minmax(0,1.5fr)] gap-4 border-b border-borde bg-fondo px-6 py-3 text-xs font-semibold tracking-wide text-texto-secundario uppercase lg:grid" aria-hidden="true">
         <span>Nombre</span>
         <span>Correo</span>
         <span>Cuenta</span>
+        <span>Eventos asignados</span>
         <span class="text-right">Acciones</span>
     </div>
 
     <ul role="list" class="divide-y divide-borde">
         @foreach ($cuentas as $cuenta)
-            <li class="grid gap-3 p-4 lg:grid-cols-[minmax(0,1.2fr)_minmax(0,1.4fr)_minmax(0,1.5fr)_minmax(0,1.6fr)] lg:items-center lg:gap-4 lg:px-6" data-cuenta="{{ $cuenta->id }}">
+            <li class="grid gap-3 p-4 lg:grid-cols-[minmax(0,1.3fr)_minmax(0,1.3fr)_minmax(0,1.4fr)_minmax(0,0.8fr)_minmax(0,1.5fr)] lg:items-center lg:gap-4 lg:px-6" data-cuenta="{{ $cuenta->id }}">
                 <div class="flex min-w-0 items-center gap-3">
                     <x-avatar :usuario="$cuenta" />
                     <div class="min-w-0">
@@ -28,6 +30,10 @@
                     @endif
                     <p class="text-sm text-texto-secundario">{{ $cuenta->fechaDeEstadoParaMostrar() }}</p>
                 </div>
+                <p class="text-sm text-texto">
+                    <span class="text-texto-secundario lg:sr-only">Eventos asignados:</span>
+                    {{ $cuenta->eventosAsignados->map->fechaCorta()->implode(' · ') ?: '—' }}
+                </p>
                 {{-- Todas las acciones son de la administradora: la suplente ve la fila sin botones (FR-013). --}}
                 @can('invitar', App\Models\User::class)
                     <div class="grid grid-cols-2 gap-2 lg:flex lg:flex-wrap lg:justify-end">

@@ -17,7 +17,7 @@
     <x-confirmacion
         id="desactivar-{{ $cuenta->id }}"
         titulo="¿Desactivar la cuenta?"
-        :texto="$cuenta->nombreCompleto().' ya no podrá entrar y sus sesiones abiertas se cerrarán.'.($cuenta->tiene_suplencia ? ' '.$cuenta->nombreCompleto().' perderá también sus permisos de administradora.' : '').' Puedes reactivarla después.'"
+        :texto="$cuenta->nombreCompleto().' ya no podrá entrar y sus sesiones abiertas se cerrarán. Se quitará de los eventos que no han comenzado.'.($cuenta->tiene_suplencia ? ' '.$cuenta->nombreCompleto().' perderá también sus permisos de administradora.' : '').' Puedes reactivarla después, pero tendrás que asignarle eventos de nuevo.'"
         :accion="route('administracion.staff.desactivar', $cuenta)"
         metodo="PUT"
         boton="Desactivar"

@@ -23,6 +23,10 @@ class CuentaActivadaController extends Controller
             return redirect()->route($cuenta->rutaInicio());
         }
 
-        return view('staff.cuenta-activada', ['cuenta' => $cuenta]);
+        return view('staff.cuenta-activada', [
+            'cuenta' => $cuenta,
+            // Los que ya puede ver en "Mis eventos" (007, FR-025).
+            'eventos' => $cuenta->eventosAsignados()->visiblesParaStaff()->sinTerminar()->ordenados()->get(),
+        ]);
     }
 }
