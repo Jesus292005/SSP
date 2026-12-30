@@ -31,4 +31,4 @@
 
 ## Notas
 
-- Faltan por resolver P1 (FR-019) y P2 (FR-016), que decide Jesus.
+- P1 (FR-019) se resolvió el 2026-12-29. Falta P2 (FR-016), que decide Jesus.

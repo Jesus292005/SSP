@@ -36,9 +36,12 @@ Hoy no hay ningún dato personal que corregir, porque los menores todavía no ex
 
 ## Aclaraciones
 
+### Sesión 2026-12-29
+
+- P: ¿Qué guarda la auditoría cuando cambian los datos de un menor o de un tutor? → R: Solo qué campos cambiaron, sin sus valores (FR-019).
+
 ### Preguntas abiertas
 
-- P1: ¿Qué guarda la auditoría cuando cambian los datos de un menor o de un tutor? Propuesta: solo qué campos cambiaron, sin sus valores (FR-019).
 - P2: ¿Se agrega la consulta de todos los registros de un mismo elemento, aunque `docs/funcionalidades.md` solo pide filtros por usuario, acción y fecha? Propuesta: sí (historia 3).
 
 ## Escenarios de usuario y pruebas *(obligatorio)*
@@ -142,7 +145,7 @@ La administradora ve un registro sobre un evento o una cuenta y quiere saber tod
 
 - **FR-017**: Consultar la auditoría NO DEBE crear registros nuevos.
 - **FR-018**: Los registros DEBEN conservarse sin límite de tiempo y sin borrado automático hasta que el aviso de privacidad defina un plazo. Aplicar ese plazo será un cambio aparte.
-- **FR-019**: La auditoría NO DEBE guardar valores de datos personales de menores, tutores, personas autorizadas ni cuentas (nombres, fecha de nacimiento, teléfono, correo, dirección, escuela, datos de salud, contacto de emergencia, fotos), estén cifrados o no: solo el nombre del campo que cambió. Los datos de los eventos, que no son personales, sí guardan su valor. [NEEDS CLARIFICATION: P1]
+- **FR-019**: La auditoría NO DEBE guardar valores de datos personales de menores, tutores, personas autorizadas ni cuentas (nombres, fecha de nacimiento, teléfono, correo, dirección, escuela, datos de salud, contacto de emergencia, fotos), estén cifrados o no: solo el nombre del campo que cambió. Los datos de los eventos, que no son personales, sí guardan su valor.
 - **FR-020**: `docs/modelo-de-datos.md`, `docs/decisiones-funcionales.md`, `docs/manual-tecnico/auditoria.md` (con su ejemplo) y los avisos de `CLAUDE.md` para la 005 y siguientes DEBEN decir lo mismo que FR-019.
 
 **Interfaz**
