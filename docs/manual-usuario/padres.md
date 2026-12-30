@@ -44,7 +44,7 @@ Cuando se abren las inscripciones de un evento te llega el correo **"Nuevo event
 En el menú, toca **"Mi cuenta"**. Ahí puedes:
 
 - **Datos de contacto**: cambiar tu nombre, apellidos, teléfono y correo, y tocar "Guardar cambios". La etiqueta "Correo verificado" indica que tu correo está confirmado.
-  - **Para cambiar tu correo** escribe también tu **contraseña actual**. Al guardar, el correo nuevo queda sin verificar: te enviamos "Confirma tu correo" a la nueva dirección y verás "Revisa tu correo" hasta que lo abras.
+  - **Para cambiar tu correo** escribe también tu **contraseña actual**. Te enviamos "Confirma tu correo" a la nueva dirección. **Hasta que abras ese enlace, sigues entrando y recibiendo avisos con tu correo anterior.** Mientras tanto, "Mi cuenta" muestra el correo nuevo y puedes tocar "Reenviar correo" o "Cancelar cambio". Si recuperas tu contraseña antes de confirmarlo, el cambio se cancela.
 - **Avisos de nuevos eventos**: marca o desmarca la casilla y toca "Guardar". Están activados al crear tu cuenta.
 - **Cambiar contraseña**: escribe tu contraseña actual y la nueva dos veces. Tu sesión sigue abierta en este dispositivo y se cierran las de otros dispositivos.
 - **Privacidad**: quién puede ver los datos de tus hijos.

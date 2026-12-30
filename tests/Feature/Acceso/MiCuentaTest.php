@@ -2,10 +2,12 @@
 
 use App\Models\RegistroAuditoria;
 use App\Models\User;
+use Illuminate\Auth\Notifications\ResetPassword;
 use Illuminate\Auth\Notifications\VerifyEmail;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Notification;
+use Symfony\Component\Mailer\Exception\TransportException;
 
 // Historia 4 de la 002: "Mi cuenta" del padre (escenarios 1 a 8; FR-025 a FR-029).
 
@@ -122,26 +124,141 @@ it('pide la contraseña actual correcta para cambiar el correo', function (strin
     Notification::assertNothingSent();
 })->with(['sin contraseña' => '', 'incorrecta' => 'otra-contrasena']);
 
-it('cambia el correo con la contraseña, lo deja sin verificar y lleva a "Revisa tu correo"', function () {
+it('deja el correo nuevo pendiente y conserva el anterior verificado', function () {
     $this->actingAs($this->padre)
+        ->from(route('familias.mi-cuenta'))
         ->put(route('familias.mi-cuenta.datos'), datosDeContacto($this->padre, [
             'email' => ' Nuevo@Example.com ',
             'contrasena_actual' => 'password',
         ]))
-        ->assertRedirect(route('verification.notice'))
+        ->assertRedirect(route('familias.mi-cuenta'))
         ->assertSessionHas('aviso.tipo', 'exito');
 
     $this->padre->refresh();
-    expect($this->padre->email)->toBe('nuevo@example.com')
-        ->and($this->padre->hasVerifiedEmail())->toBeFalse();
-    Notification::assertSentTo($this->padre, VerifyEmail::class);
+    expect($this->padre->email)->toBe('laura@example.com')
+        ->and($this->padre->correo_pendiente)->toBe('nuevo@example.com')
+        ->and($this->padre->hasVerifiedEmail())->toBeTrue();
+    Notification::assertSentTo($this->padre, VerifyEmail::class, fn ($correo, $canales, User $destinataria) => $destinataria->routeNotificationFor('mail') === 'nuevo@example.com'
+        && str_contains($correo->toMail($destinataria)->viewData['enlace'], sha1('nuevo@example.com')));
 
     $registro = RegistroAuditoria::sole();
-    expect($registro->accion)->toBe('correo.cambiado')
+    expect($registro->accion)->toBe('correo.cambio_solicitado')
         ->and($registro->campos)->toBeNull()
         ->and(json_encode($registro->toArray()))->not->toContain('example.com');
 
-    $this->get(route('familias.mi-cuenta'))->assertRedirect(route('verification.notice'));
+    $this->get(route('familias.mi-cuenta'))
+        ->assertOk()
+        ->assertSee('Correo verificado')
+        ->assertSee('Falta verificar tu correo nuevo')
+        ->assertSee('nuevo@example.com')
+        ->assertSee('value="laura@example.com"', false)
+        ->assertSee('action="'.route('familias.mi-cuenta.correo.reenviar').'"', false)
+        ->assertSee('action="'.route('familias.mi-cuenta.correo.cancelar').'"', false);
+});
+
+it('no entra ni recupera la contraseña con el correo pendiente', function () {
+    $this->padre->forceFill(['correo_pendiente' => 'nuevo@example.com'])->save();
+
+    $this->post(route('login.store'), ['email' => 'nuevo@example.com', 'password' => 'password'])->assertSessionHasErrors('email');
+    $this->assertGuest();
+
+    $this->post(route('password.email'), ['email' => 'nuevo@example.com']);
+    Notification::assertNothingSent();
+
+    $this->post(route('password.email'), ['email' => 'laura@example.com']);
+    Notification::assertSentTo($this->padre, ResetPassword::class, fn ($correo, $canales, User $destinataria) => $destinataria->email === 'laura@example.com');
+
+    $this->post(route('login.store'), ['email' => 'laura@example.com', 'password' => 'password']);
+    $this->assertAuthenticatedAs($this->padre);
+});
+
+it('permite registrar una dirección que otra cuenta tiene pendiente', function () {
+    $this->padre->forceFill(['correo_pendiente' => 'nuevo@example.com'])->save();
+
+    $this->post(route('registro.guardar'), [
+        'nombre' => 'Ana', 'apellido_paterno' => 'Ruiz', 'telefono' => '6461112233', 'email' => 'nuevo@example.com',
+        'password' => 'contrasena-nueva', 'password_confirmation' => 'contrasena-nueva',
+    ])->assertSessionHasNoErrors();
+
+    expect(User::where('email', 'nuevo@example.com')->exists())->toBeTrue();
+});
+
+it('reenvía el correo 1 a la dirección pendiente, con límite', function () {
+    $this->padre->forceFill(['correo_pendiente' => 'nuevo@example.com'])->save();
+    $this->actingAs($this->padre)->from(route('familias.mi-cuenta'));
+
+    $this->post(route('familias.mi-cuenta.correo.reenviar'))
+        ->assertRedirect(route('familias.mi-cuenta'))
+        ->assertSessionHas('aviso.tipo', 'exito');
+    $this->post(route('familias.mi-cuenta.correo.reenviar'))->assertSessionHas('aviso.tipo', 'advertencia');
+
+    Notification::assertSentToTimes($this->padre, VerifyEmail::class, 1);
+    Notification::assertSentTo($this->padre, VerifyEmail::class, fn ($correo, $canales, User $destinataria) => $destinataria->email === 'nuevo@example.com');
+});
+
+it('no reenvía ni cancela nada sin un correo pendiente', function () {
+    $this->actingAs($this->padre)->from(route('familias.mi-cuenta'));
+
+    $this->post(route('familias.mi-cuenta.correo.reenviar'))->assertRedirect(route('familias.mi-cuenta'))->assertSessionMissing('aviso');
+    $this->delete(route('familias.mi-cuenta.correo.cancelar'))->assertRedirect(route('familias.mi-cuenta'))->assertSessionMissing('aviso');
+
+    Notification::assertNothingSent();
+    expect(RegistroAuditoria::count())->toBe(0);
+});
+
+it('avisa si no se pudo enviar el correo a la dirección pendiente', function (string $metodo, string $ruta, array $datos, string $tipo) {
+    $this->padre->forceFill(['correo_pendiente' => 'nuevo@example.com'])->save();
+    Notification::shouldReceive('send')->andThrow(new TransportException('nuevo@example.com rechazado'));
+
+    $this->actingAs($this->padre)
+        ->from(route('familias.mi-cuenta'))
+        ->call($metodo, route($ruta), datosDeContacto($this->padre, $datos))
+        ->assertRedirect(route('familias.mi-cuenta'))
+        ->assertSessionHas('aviso.tipo', $tipo);
+
+    expect($this->padre->fresh()->correo_pendiente)->not->toBeNull();
+})->with([
+    'al cambiarlo' => ['PUT', 'familias.mi-cuenta.datos', ['email' => 'otro@example.com', 'contrasena_actual' => 'password'], 'advertencia'],
+    'al reenviar' => ['POST', 'familias.mi-cuenta.correo.reenviar', [], 'error'],
+]);
+
+it('cancela el cambio de correo y lo registra', function () {
+    $this->padre->forceFill(['correo_pendiente' => 'nuevo@example.com'])->save();
+
+    $this->actingAs($this->padre)
+        ->from(route('familias.mi-cuenta'))
+        ->delete(route('familias.mi-cuenta.correo.cancelar'))
+        ->assertRedirect(route('familias.mi-cuenta'))
+        ->assertSessionHas('aviso.tipo', 'exito');
+
+    expect($this->padre->fresh()->only(['email', 'correo_pendiente']))->toBe(['email' => 'laura@example.com', 'correo_pendiente' => null]);
+    $registro = RegistroAuditoria::sole();
+    expect($registro->accion)->toBe('correo.cambio_cancelado')
+        ->and($registro->campos)->toBe(['motivo' => 'cancelado']);
+});
+
+it('conserva el correo pendiente al guardar otros datos', function () {
+    $this->padre->forceFill(['correo_pendiente' => 'nuevo@example.com'])->save();
+
+    $this->actingAs($this->padre)->put(route('familias.mi-cuenta.datos'), datosDeContacto($this->padre, ['telefono' => '6467654321']));
+
+    expect($this->padre->fresh()->only(['telefono', 'correo_pendiente']))->toBe(['telefono' => '6467654321', 'correo_pendiente' => 'nuevo@example.com']);
+    Notification::assertNothingSent();
+});
+
+it('limita los cambios de correo, pero no los demás datos', function () {
+    $this->actingAs($this->padre)->from(route('familias.mi-cuenta'));
+
+    foreach (range(1, 6) as $numero) {
+        $this->put(route('familias.mi-cuenta.datos'), datosDeContacto($this->padre, ['email' => "nuevo{$numero}@example.com", 'contrasena_actual' => 'password']))
+            ->assertSessionHas('aviso.tipo', 'exito');
+    }
+    $this->put(route('familias.mi-cuenta.datos'), datosDeContacto($this->padre, ['email' => 'nuevo7@example.com', 'contrasena_actual' => 'password']))
+        ->assertSessionHas('aviso.tipo', 'advertencia');
+    expect($this->padre->fresh()->correo_pendiente)->toBe('nuevo6@example.com');
+
+    $this->put(route('familias.mi-cuenta.datos'), datosDeContacto($this->padre, ['telefono' => '6467654321']))
+        ->assertSessionHas('aviso.tipo', 'exito');
 });
 
 it('no acepta el correo de otra cuenta', function () {
@@ -240,6 +357,8 @@ it('niega "Mi cuenta" a la administradora y al staff', function (string $estado,
     ['PUT', 'familias.mi-cuenta.datos'],
     ['PUT', 'familias.mi-cuenta.contrasena'],
     ['PUT', 'familias.mi-cuenta.avisos'],
+    ['POST', 'familias.mi-cuenta.correo.reenviar'],
+    ['DELETE', 'familias.mi-cuenta.correo.cancelar'],
 ]);
 
 it('lleva a "Revisa tu correo" al padre sin verificar', function (string $metodo, string $ruta) {
@@ -251,6 +370,8 @@ it('lleva a "Revisa tu correo" al padre sin verificar', function (string $metodo
     ['PUT', 'familias.mi-cuenta.datos'],
     ['PUT', 'familias.mi-cuenta.contrasena'],
     ['PUT', 'familias.mi-cuenta.avisos'],
+    ['POST', 'familias.mi-cuenta.correo.reenviar'],
+    ['DELETE', 'familias.mi-cuenta.correo.cancelar'],
 ]);
 
 it('pide iniciar sesión para "Mi cuenta"', function (string $metodo, string $ruta) {
@@ -260,4 +381,6 @@ it('pide iniciar sesión para "Mi cuenta"', function (string $metodo, string $ru
     ['PUT', 'familias.mi-cuenta.datos'],
     ['PUT', 'familias.mi-cuenta.contrasena'],
     ['PUT', 'familias.mi-cuenta.avisos'],
+    ['POST', 'familias.mi-cuenta.correo.reenviar'],
+    ['DELETE', 'familias.mi-cuenta.correo.cancelar'],
 ]);

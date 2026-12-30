@@ -113,6 +113,14 @@ class UserFactory extends Factory
         return $this->state(fn (array $attributes) => ['recibe_avisos' => false]);
     }
 
+    /**
+     * Padre que pidió cambiar su correo y no ha verificado el nuevo (002, issue #11).
+     */
+    public function conCorreoPendiente(string $correo = 'pendiente@example.com'): static
+    {
+        return $this->state(fn (array $attributes) => ['correo_pendiente' => $correo]);
+    }
+
     public function unverified(): static
     {
         return $this->state(fn (array $attributes) => ['email_verified_at' => null]);

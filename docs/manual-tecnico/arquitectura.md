@@ -108,6 +108,7 @@ Los limitadores propios están en `AppServiceProvider` y responden con un aviso 
 ### Enlaces sin datos personales
 
 - Correo 1: ruta firmada de 24 horas (`auth.verification.expire = 1440`) con el `id` y el `sha1` del correo. `VerificarCorreoController` revisa la firma, el `id` y el `hash` contra la cuenta con sesión y responde con un aviso en lugar de la 403.
+- Cambio de correo en "Mi cuenta": el nuevo se guarda en `users.correo_pendiente` y `email` no cambia hasta que se abre, con la sesión de la cuenta, el enlace enviado a esa dirección (`ConfirmarCorreoPendiente`). Todo lo demás lee `email`, así que un correo mal escrito no da acceso a la cuenta.
 - Correo 2: `/restablecer-contrasena/{token}?cuenta={correo cifrado con Crypt}` (`ResetPassword::createUrlUsing`). El correo viaja después en un campo oculto del formulario.
 
 ### Correos que no se pudieron enviar

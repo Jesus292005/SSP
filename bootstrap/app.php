@@ -96,8 +96,8 @@ return Application::configure(basePath: dirname(__DIR__))
                 ]);
             }
 
-            // "Reenviar correo": aviso de error en "Revisa tu correo" en lugar de la página 500.
-            if ($request->routeIs('verification.send')) {
+            // "Reenviar correo": aviso de error en "Revisa tu correo" o "Mi cuenta" en lugar de la página 500.
+            if ($request->routeIs('verification.send', 'familias.mi-cuenta.correo.reenviar')) {
                 return back()->with('aviso', [
                     'tipo' => TipoAviso::Error->value,
                     'titulo' => 'No pudimos enviarte el correo',

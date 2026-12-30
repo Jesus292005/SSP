@@ -12,11 +12,11 @@ use Symfony\Component\Mailer\Exception\TransportException;
 /**
  * Enlace del correo 1 para la cuenta, como lo arma Laravel.
  */
-function enlaceDeVerificacion(User $cuenta, int $minutos = 1440): string
+function enlaceDeVerificacion(User $cuenta, int $minutos = 1440, ?string $correo = null): string
 {
     return URL::temporarySignedRoute('verification.verify', now()->addMinutes($minutos), [
         'id' => $cuenta->getKey(),
-        'hash' => sha1($cuenta->getEmailForVerification()),
+        'hash' => sha1($correo ?? $cuenta->getEmailForVerification()),
     ]);
 }
 
@@ -282,4 +282,69 @@ it('lleva a "Mi cuenta" a quien ya verificó y abre corregir mi correo', functio
     $this->actingAs(User::factory()->padre()->create())
         ->get(route('verification.corregir'))
         ->assertRedirect(route('familias.mi-cuenta'));
+});
+
+// Issue #11: el correo pendiente reemplaza al anterior solo al verificarse (FR-026b y FR-026c).
+
+it('confirma el correo pendiente con su enlace', function () {
+    $cuenta = User::factory()->padre()->conCorreoPendiente()->create(['email' => 'antes@example.com']);
+
+    $this->actingAs($cuenta)
+        ->get(enlaceDeVerificacion($cuenta, correo: 'pendiente@example.com'))
+        ->assertRedirect(route('familias.mi-cuenta'))
+        ->assertSessionHas('aviso.tipo', 'exito');
+
+    $cuenta->refresh();
+    expect($cuenta->email)->toBe('pendiente@example.com')
+        ->and($cuenta->correo_pendiente)->toBeNull()
+        ->and($cuenta->hasVerifiedEmail())->toBeTrue();
+    $registro = RegistroAuditoria::sole();
+    expect($registro->accion)->toBe('correo.cambiado')->and($registro->campos)->toBeNull();
+});
+
+it('no confirma el correo pendiente con un enlace que no le corresponde', function (Closure $enlace) {
+    $cuenta = User::factory()->padre()->conCorreoPendiente()->create(['email' => 'antes@example.com']);
+    $direccion = $enlace($cuenta);
+
+    $this->actingAs($cuenta)->get($direccion)
+        ->assertRedirect(route('familias.mi-cuenta'))
+        ->assertSessionHas('aviso.tipo', 'error');
+
+    expect($cuenta->fresh()->only(['email', 'correo_pendiente']))->toBe(['email' => 'antes@example.com', 'correo_pendiente' => 'pendiente@example.com'])
+        ->and(RegistroAuditoria::count())->toBe(0);
+})->with([
+    'del correo reemplazado' => [fn (User $cuenta) => enlaceDeVerificacion($cuenta, correo: 'reemplazado@example.com')],
+    'vencido' => [fn (User $cuenta) => enlaceDeVerificacion($cuenta, -1, 'pendiente@example.com')],
+    'alterado' => [fn (User $cuenta) => enlaceDeVerificacion($cuenta, correo: 'pendiente@example.com').'0'],
+    'de otra cuenta' => [fn () => enlaceDeVerificacion(User::factory()->padre()->create(), correo: 'pendiente@example.com')],
+]);
+
+it('no cambia nada si el enlace se abre después de cancelar', function () {
+    $cuenta = User::factory()->padre()->create(['email' => 'antes@example.com']);
+
+    $this->actingAs($cuenta)->get(enlaceDeVerificacion($cuenta, correo: 'pendiente@example.com'))
+        ->assertRedirect(route('familias.inicio'));
+
+    expect($cuenta->fresh()->email)->toBe('antes@example.com');
+});
+
+it('pide la sesión de la cuenta para confirmar el correo pendiente', function () {
+    $cuenta = User::factory()->padre()->conCorreoPendiente()->create(['email' => 'antes@example.com']);
+
+    $this->get(enlaceDeVerificacion($cuenta, correo: 'pendiente@example.com'))->assertRedirect(route('login'));
+
+    expect($cuenta->fresh()->email)->toBe('antes@example.com');
+});
+
+it('descarta el correo pendiente si otra cuenta ya lo usa', function () {
+    $cuenta = User::factory()->padre()->conCorreoPendiente()->create(['email' => 'antes@example.com']);
+    User::factory()->padre()->create(['email' => 'pendiente@example.com']);
+
+    $this->actingAs($cuenta)
+        ->get(enlaceDeVerificacion($cuenta, correo: 'pendiente@example.com'))
+        ->assertRedirect(route('familias.mi-cuenta'))
+        ->assertSessionHas('aviso.titulo', 'No cambiamos tu correo');
+
+    expect($cuenta->fresh()->only(['email', 'correo_pendiente']))->toBe(['email' => 'antes@example.com', 'correo_pendiente' => null])
+        ->and(RegistroAuditoria::sole()->campos)->toBe(['motivo' => 'correo_en_uso']);
 });

@@ -265,3 +265,14 @@ it('responde igual aunque falle el envío del correo 2', function () {
         ->assertRedirect(route('password.request'))
         ->assertSessionHas('enlace_enviado', true);
 });
+
+it('descarta el correo pendiente al restablecer la contraseña', function () {
+    Notification::fake();
+    $cuenta = User::factory()->padre()->conCorreoPendiente()->create();
+    pedirEnlace($cuenta->email);
+
+    $this->post(route('password.update'), datosDeNuevaContrasena(enlaceDeRecuperacion($cuenta)))->assertRedirect(route('login'));
+
+    expect($cuenta->fresh()->correo_pendiente)->toBeNull()
+        ->and(RegistroAuditoria::where('accion', 'correo.cambio_cancelado')->sole()->campos)->toBe(['motivo' => 'contrasena_restablecida']);
+});

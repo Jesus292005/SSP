@@ -98,7 +98,9 @@ Cada funcionalidad agrega aquí las acciones que registra.
 | `contrasena.restablecida` | 002 | Crear la nueva contraseña con el correo 2 (`RestablecerContrasena`) | `null` |
 | `contrasena.cambiada` | 002 | "Cambiar contraseña" en "Mi cuenta" (`CambiarContrasena`) | `null` |
 | `cuenta.editada` | 002 | Cambiar nombre, apellidos o teléfono (`ActualizarDatosDeContacto`); sin cambios no se registra | Nombres de los campos que cambiaron, con valor `null`; nunca `email` |
-| `correo.cambiado` | 002 | Cambiar el correo en "Mi cuenta" o en "Corregir mi correo" (`ActualizarDatosDeContacto`) | `null` (ni el correo anterior ni el nuevo) |
+| `correo.cambiado` | 002 | Confirmar el correo pendiente (`ConfirmarCorreoPendiente`) o "Corregir mi correo" (`ActualizarDatosDeContacto`) | `null` (ni el correo anterior ni el nuevo) |
+| `correo.cambio_solicitado` | 002 | Cambiar el correo en "Mi cuenta" (`ActualizarDatosDeContacto`); falta verificarlo | `null` |
+| `correo.cambio_cancelado` | 002 | Descartar el correo pendiente (`CancelarCambioDeCorreo`): la persona lo cancela, otra cuenta ya lo usa o se restablece la contraseña | `{"motivo": "cancelado"\|"correo_en_uso"\|"contrasena_restablecida"}` |
 | `avisos.cambiados` | 002 | Activar o desactivar los avisos de nuevos eventos (`CambiarAvisos`) | `{"recibe_avisos": true\|false}` |
 | `cuenta.creada` | 003 | Invitar staff (`InvitarStaff`) | `{"rol": "staff"}` |
 | `invitacion.enviada` | 003 | Invitar staff (`InvitarStaff`) | `{"expira_en": "<fecha>"}` |

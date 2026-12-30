@@ -37,6 +37,7 @@ use Illuminate\Notifications\Notifiable;
  * @property string|null $telefono
  * @property bool $recibe_avisos
  * @property string $email
+ * @property string|null $correo_pendiente
  * @property CarbonInterface|null $email_verified_at
  * @property string|null $password
  * @property-read InvitacionStaff|null $invitacionVigente
@@ -79,6 +80,7 @@ class User extends Authenticatable implements MustVerifyEmail
      * @var list<string>
      */
     protected $hidden = [
+        'correo_pendiente',
         'password',
         'remember_token',
     ];
@@ -215,6 +217,21 @@ class User extends Authenticatable implements MustVerifyEmail
         }
 
         parent::sendPasswordResetNotification($token);
+    }
+
+    /**
+     * Correo 1 a la dirección pendiente, con el enlace que la confirma (002, FR-026a). Usa una
+     * copia sin guardar de la cuenta: el enlace y el destinatario salen de `email`.
+     */
+    public function enviarVerificacionDelCorreoPendiente(): void
+    {
+        if ($this->correo_pendiente === null) {
+            return;
+        }
+
+        $destinataria = clone $this;
+        $destinataria->email = $this->correo_pendiente;
+        $destinataria->sendEmailVerificationNotification();
     }
 
     /**
