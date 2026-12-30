@@ -76,7 +76,10 @@
                         </li>
                     @endforeach
                 </ul>
-                <p class="mt-3 text-sm text-texto-secundario">Pueden ver los datos de los menores mientras el evento esté en curso.</p>
+                {{-- En un evento terminado o cancelado ya no pueden verlos. --}}
+                @can('asignarStaff', $evento)
+                    <p class="mt-3 text-sm text-texto-secundario">Pueden ver los datos de los menores mientras el evento esté en curso.</p>
+                @endcan
             @endif
         </section>
 
