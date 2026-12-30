@@ -4,7 +4,7 @@
 
 **Creada**: 2026-12-29
 
-**Estado**: Borrador, con 3 preguntas abiertas (FR-021, FR-026 y FR-032)
+**Estado**: Borrador, con 2 preguntas abiertas (FR-026 y FR-032)
 
 **Entrada**: Descripción del usuario: "Desarrollar la funcionalidad 007 (eventos) según la sección 007 de docs/funcionalidades.md, a partir de main con la 003 integrada."
 
@@ -29,6 +29,12 @@ El programa hace un evento por mes. Con la 007, la administradora o la suplente 
 ### Lo que depende de la 005 y la 008
 
 Las inscripciones y los perfiles de menores todavía no existen. La 007 deja completas las reglas que dependen de ellos (cupo mínimo, "Lleno", lugares disponibles y destinatarios de los correos 6 y 8) y las consulta en un solo lugar. Mientras la 008 no se integre, ese lugar responde que no hay confirmados, ni lista de espera, ni padres por avisar. La 008 lo conecta con sus inscripciones sin cambiar las pantallas ni las acciones de la 007.
+
+## Aclaraciones
+
+### Sesión 2026-12-29
+
+- P: ¿Cuándo se entera el staff de que está asignado a un evento? → R: Al abrir inscripciones. El staff no ve los borradores, y el correo 9 se envía a los asignados cuando se abren las inscripciones (FR-021).
 
 ## Escenarios de usuario y pruebas *(obligatorio)*
 
@@ -89,7 +95,7 @@ La administradora elige quién apoya en cada evento. Cada persona de staff recib
 
 1. **Dado** el formulario del evento o "Asignar staff" (en el menú de la fila y en el detalle), **cuando** la administradora o la suplente marca o desmarca personas y guarda, **entonces** la asignación queda guardada y cada alta y cada baja queda en la auditoría.
 2. **Dado** un evento con inscripciones abiertas o en curso, **cuando** se asigna a una persona con la cuenta activa, **entonces** recibe el correo 9 con fecha, horario, lugar y el botón "Ver mis eventos". Quien ya estaba asignado no lo recibe otra vez.
-3. **Dado** un borrador, **cuando** se asigna a una persona, **entonces** se aplica FR-021.
+3. **Dado** un borrador, **cuando** se asigna a una persona, **entonces** no recibe correo ni ve el evento; al abrir las inscripciones, todos los asignados con la cuenta activa reciben el correo 9 y lo ven en "Mis eventos" (FR-021).
 4. **Dado** un evento finalizado o cancelado, **cuando** alguien intenta cambiar su staff, **entonces** se rechaza.
 5. **Dado** una persona de staff, **cuando** abre su página inicial, **entonces** ve "Mis eventos" (diseños `S01` y `MS01`) solo con los eventos asignados: primero en curso, después próximos y al final los anteriores. Los próximos dicen "Aún no comienza" y los finalizados "Ya no tienes acceso a los datos de este evento."
 6. **Dado** una persona de staff sin eventos, **cuando** abre "Mis eventos", **entonces** ve un estado vacío que explica que ahí aparecerán.
@@ -184,7 +190,7 @@ La administradora cancela un evento con inscripciones abiertas y puede escribir 
 - **FR-018**: Una persona DEBE estar asignada como máximo una vez a cada evento, y un evento puede quedar sin staff en cualquier estado.
 - **FR-019**: Quitar a una persona DEBE surtir efecto en su siguiente petición. No envía correo.
 - **FR-020**: Una persona con la invitación sin aceptar NO DEBE recibir el correo 9; ve sus eventos al activar la cuenta.
-- **FR-021**: El staff NO DEBE ver los borradores en "Mis eventos" ni recibir el correo 9 por ellos: el correo se envía a todos los asignados al abrir inscripciones. [NEEDS CLARIFICATION: ¿el staff se entera desde el borrador, o hasta que se abren las inscripciones?]
+- **FR-021**: El staff NO DEBE ver los borradores en "Mis eventos" ni recibir el correo 9 por ellos: el correo se envía a todos los asignados al abrir inscripciones.
 - **FR-022**: "Mis eventos" DEBE ser la página inicial del staff y estar en su menú y en el de la suplente. Depende de que la cuenta sea de staff, no de su rol efectivo, y muestra solo sus asignaciones, sin datos ni nombres de menores.
 - **FR-023**: "Staff" DEBE mostrar la columna "Eventos asignados" con los eventos en borrador, con inscripciones abiertas y en curso.
 - **FR-024**: "Invitar staff" DEBE permitir elegir eventos en borrador o con inscripciones abiertas; invitar y asignar es una sola operación.

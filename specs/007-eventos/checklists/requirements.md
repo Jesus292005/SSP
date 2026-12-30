@@ -31,4 +31,4 @@
 
 ## Notas
 
-- Quedan 3 preguntas para Jesus: FR-021 (borradores y staff), FR-026 (asignaciones de una cuenta desactivada) y FR-032 (avisar al staff de cambios y cancelaciones).
+- FR-021 (borradores y staff) se resolvió el 2026-12-29. Quedan 2 preguntas para Jesus: FR-026 (asignaciones de una cuenta desactivada) y FR-032 (avisar al staff de cambios y cancelaciones).
