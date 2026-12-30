@@ -66,10 +66,10 @@ it('no marca como actual una opción de otra ruta', function () {
 });
 
 it('muestra a la administradora solo las opciones declaradas para su rol', function () {
-    // En la 001 no había ninguna; la 003 agrega "Staff" y la 007, "Eventos" (config/menu.php).
+    // En la 001 no había ninguna; la 003 agrega "Staff"; la 007, "Eventos", y la 016, "Auditoría" (config/menu.php).
     $html = $this->actingAs(User::factory()->administradora()->create())->get('/administracion')->getContent();
 
-    expect(substr_count($html, 'data-opcion-menu'))->toBe(2)
+    expect(substr_count($html, 'data-opcion-menu'))->toBe(3)
         ->and($html)->toContain('href="'.route('administracion.eventos').'"')
         ->and($html)->toContain('href="'.route('administracion.staff').'"');
 });

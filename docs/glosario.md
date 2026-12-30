@@ -53,4 +53,6 @@ Términos del sistema y el nombre con el que aparecen en el código. Las especif
 | Aviso breve | `<x-avisos-breves>`, flash `aviso`, `TipoAviso` | Mensaje corto en pantalla (éxito, error, advertencia o informativo) que desaparece solo a los 5 segundos. No es un correo ni tiene relación con "Avisos". |
 | Aviso Modo demo | `<x-aviso-modo-demo>` | Franja visible solo con el modo demo activo, con el enlace "Entrar como…". No es un correo ni tiene relación con "Avisos". |
 | Auditoría | `RegistroAuditoria` | Registro de quién hizo qué y cuándo. Solo lo consulta la administradora. |
+| Acción auditada | `AccionAuditada`, `GrupoDeAcciones` | Tipo de movimiento que guarda la auditoría, con su nombre en español y su grupo. |
+| Elemento auditado | `ElementoAuditado` | Tipo de lo que afecta una acción: cuenta, evento o suplencia (y menor, desde la 005). |
 | Modo demo | `demo:preparar` | Datos simulados y selector "Entrar como…", solo en local. |

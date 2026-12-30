@@ -241,6 +241,8 @@ Las imágenes de referencia de cada funcionalidad están listadas en `docs/disen
 
 **Incluye:**
 - Pantalla, solo para la administradora, para consultar el registro de auditoría con filtros por usuario, acción y fecha.
+- Ver todos los registros de un mismo elemento (evento, cuenta o menor).
+- La auditoría no guarda valores de datos personales, solo qué campos cambiaron.
 
 **Diseños:** ver la sección 016 de `docs/disenos/indice.md`.
 

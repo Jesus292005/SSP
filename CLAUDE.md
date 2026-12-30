@@ -133,6 +133,11 @@ Cada funcionalidad actualiza esta lista antes de abrir su pull request, para que
 | Rutas de la 004 | `routes/web.php` y `specs/004-inicio-con-google/contracts/rutas.md` | `google.continuar`, `google.regreso`, `registro.completar*`, `staff.activar.google` y `familias.mi-cuenta.crear-contrasena` (Gate `crear-contrasena-propia`). `password.reset` y `password.update` también funcionan con la sesión de la misma cuenta. Limitador `google` (30/min por IP). | 004 |
 | `<x-boton-google>`, `<x-rechazo-google>` y `<x-separador>` | `resources/views/components/` | Botón con formulario POST, motivo del rechazo (flash `rechazo_google`) y línea con texto al centro. | 004 |
 | `GoogleSimulado` | `tests/Fixtures/GoogleSimulado.php` | Sustituye a Google en las pruebas (`regresar()`, `responder()`, `fallar()`). | 004 |
+| Pantalla "Auditoría" | `routes/web.php` (`administracion.auditoria`), `app/Http/Controllers/Administracion/AuditoriaController.php` y `app/Policies/RegistroAuditoriaPolicy.php` | Consulta de solo lectura, exclusiva de la administradora. Acciones `ConsultarAuditoria`, `DescribirRegistrosDeAuditoria` y `NombrarElementosAuditados`. Para enlazar a la historia de un elemento: `route('administracion.auditoria', ['elemento' => 'Evento', 'elemento_id' => $id])`. | 016 |
+| Catálogos de la auditoría | `app/Enums/AccionAuditada.php`, `GrupoDeAcciones.php`, `ElementoAuditado.php` y `lang/es/auditoria.php` | Nombres en español de acciones, elementos, campos y valores. **Toda acción nueva se agrega a `AccionAuditada`** y a la tabla del manual técnico (`CatalogoDeAccionesTest` falla si no). | 016 |
+| Interfaz `ConDatosPersonales` | `app/Models/ConDatosPersonales.php` | `camposPersonales()`: columnas que `RegistrarEnAuditoria` guarda sin valor. La implementa `User`. | 016 |
+| `<x-seleccion>` | `app/View/Components/Seleccion.php` | Lista desplegable con grupos, error y `old()` (`nombre`, `etiqueta`, `opciones`, `valor`, `vacia`). `<x-icono>` agrega `desplegar`. | 016 |
+| `RegistroAuditoriaFactory` y `DemoAuditoriaSeeder` | `database/` | `de($usuario, $rol)` y `accion($accion, $entidad, $campos)`. Solo para pruebas y demo; la aplicación usa `RegistrarEnAuditoria`. | 016 |
 
 **Avisos para la 003:** resueltos. No se dispara `Registered` al invitar, y el Gate `acceder-como-rol` usa `rolEfectivo()`.
 
@@ -144,6 +149,12 @@ Cada funcionalidad actualiza esta lista antes de abrir su pull request, para que
 
 - **005 (perfiles y eliminar cuenta)**: un padre puede no tener contraseña (`tieneContrasena()` falso). Si eliminar la cuenta pide confirmar con la contraseña, define otra forma para quien solo usa Google.
 - **Cualquier forma nueva de entrar** debe revisar `User::puedeEntrar()`.
+
+**Avisos para las siguientes funcionalidades (de la 016):**
+
+- **005 (menores)**: la auditoría **no guarda valores de datos personales**, cifrados o no. `Menor` y `PersonaRecogida` deben implementar `ConDatosPersonales` con todas sus columnas personales; ninguna prueba detecta si falta. Agrega `Menor` a `ElementoAuditado` ("Menor eliminado").
+- **005 a 014**: agrega tus acciones a `AccionAuditada`, tus modelos a `ElementoAuditado` y a `NombrarElementosAuditados::nombre()`, y tus campos a `lang/es/auditoria.php`. No pases datos personales con una clave propia en `$campos` (por ejemplo, quién trajo al menor).
+- **006**: `menor.consultado` permite responder quién vio los datos de un menor, con "Ver todo lo de este menor".
 
 **Avisos para las siguientes funcionalidades (de la 007):**
 

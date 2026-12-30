@@ -43,7 +43,7 @@ use Illuminate\Notifications\Notifiable;
  * @property string|null $google_id
  * @property-read InvitacionStaff|null $invitacionVigente
  */
-class User extends Authenticatable implements MustVerifyEmail
+class User extends Authenticatable implements ConDatosPersonales, MustVerifyEmail
 {
     /** @use HasFactory<UserFactory> */
     use HasFactory, Notifiable;
@@ -102,6 +102,16 @@ class User extends Authenticatable implements MustVerifyEmail
             'password' => 'hashed',
             'recibe_avisos' => 'boolean',
         ];
+    }
+
+    /**
+     * Datos que la auditoría guarda sin valor (016, FR-019).
+     *
+     * @return list<string>
+     */
+    public function camposPersonales(): array
+    {
+        return ['nombre', 'apellido_paterno', 'apellido_materno', 'telefono', 'email', 'correo_pendiente', 'google_id', 'foto_ruta'];
     }
 
     /**

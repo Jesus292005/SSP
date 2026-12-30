@@ -1,6 +1,6 @@
 # Modelo de datos
 
-**Actualizado:** 2026-12-17
+**Actualizado:** 2026-12-29
 
 Fuentes: constitución, "Decisiones funcionales" y los campos de los diseños (formato de consentimiento).
 
@@ -175,10 +175,10 @@ Solo admite inserciones. Sin `updated_at`.
 
 | Columna | Tipo | Nulo | Notas |
 |---|---|---|---|
-| `user_id` | FK `users` | sí | Nulo para intentos de inicio de sesión fallidos. |
+| `user_id` | FK `users` | sí | Nulo en los intentos de iniciar sesión sin una cuenta, en lo que hace el sistema y al eliminar la cuenta. |
 | `rol_efectivo` | string | sí | Incluye `suplente`. |
 | `accion` | string | no | Por ejemplo `menor.consultado` o `llegada.registrada`. |
 | `entidad_tipo`, `entidad_id` | string, bigint | sí | |
-| `campos` | json | sí | Nombres y valores modificados; de los campos cifrados solo el nombre. |
+| `campos` | json | sí | Nombres de los campos modificados. El valor se guarda solo si no es un dato personal (como los de los eventos). De los datos personales de menores, tutores, personas autorizadas y cuentas, cifrados o no, se guarda solo el nombre del campo. Decisión del 2026-12-29 (016, FR-019). |
 | `ip` | string | sí | |
 | `created_at` | timestamp | no | |

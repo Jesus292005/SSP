@@ -51,6 +51,15 @@ return [
             'after' => 'La hora de fin debe ser posterior a la de inicio.',
             'required_with' => 'Escribe también la hora de fin.',
         ],
+
+        // Filtros de la auditoría (016).
+        'desde' => [
+            'date_format' => 'Escribe una fecha válida.',
+        ],
+        'hasta' => [
+            'date_format' => 'Escribe una fecha válida.',
+            'after_or_equal' => 'La fecha "Hasta" no puede ser anterior a "Desde".',
+        ],
     ],
 
     'attributes' => [
@@ -78,6 +87,11 @@ return [
         'eventos.*' => 'eventos',
         'abrir' => 'abrir inscripciones',
         'mensaje' => 'mensaje',
+        'persona' => 'persona',
+        'accion' => 'acción',
+        'elemento' => 'elemento',
+        'elemento_id' => 'elemento',
+        'page' => 'página',
     ],
 
 ];

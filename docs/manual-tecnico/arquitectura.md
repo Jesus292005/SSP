@@ -53,7 +53,7 @@ Detalles, paleta y componentes en [interfaz](interfaz.md).
 
 ## Auditoría
 
-`RegistrarEnAuditoria` es la única forma de escribir en `registros_auditoria`, siempre dentro de la misma transacción que el cambio. Los registros son inmutables y los campos cifrados se guardan sin su valor. Ver [auditoría](auditoria.md).
+`RegistrarEnAuditoria` es la única forma de escribir en `registros_auditoria`, siempre dentro de la misma transacción que el cambio. Los registros son inmutables y los campos cifrados y los personales (`ConDatosPersonales`, 016) se guardan sin su valor. La administradora los consulta en "Auditoría" (`administracion.auditoria`). Ver [auditoría](auditoria.md).
 
 ## Modo demo
 
@@ -204,7 +204,7 @@ Los correos 4, 6, 8 y 9 salen después de guardar y en segundo plano: ver [corre
 | 002 Acceso y cuentas | **Hecho.** Ver "Acceso y cuentas (002)" arriba. El selector "Entrar como…" sigue existiendo solo en el modo demo. |
 | 003 Staff y suplencias | **Hecho.** Ver "Staff y suplencias (003)" arriba. |
 | 004 Inicio con Google | **Hecho.** Ver "Inicio con Google (004)" arriba. |
-| 005 Perfiles de menores | Agrega su seeder al final de `config/demo.php` y su opción en `config/menu.php`. Usa campos cifrados con la auditoría. |
+| 005 Perfiles de menores | Agrega su seeder al final de `config/demo.php` y su opción en `config/menu.php`. Usa campos cifrados con la auditoría e implementa `ConDatosPersonales` en sus modelos (016). |
 | 007 Eventos | **Hecho.** Ver "Eventos (007)" arriba. |
 | 008 Inscripciones | Completa `ContarInscripciones` y `ObtenerPadresInscritos`, y agrega la confirmación a "Eventos" de los padres. |
 | 015 Panel de inicio | Reemplaza la página inicial provisional de la administradora (`/administracion`) con el panel de inicio. |

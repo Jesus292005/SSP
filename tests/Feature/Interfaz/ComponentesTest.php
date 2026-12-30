@@ -33,6 +33,7 @@ it('imprime escapado el texto de todos los componentes', function (string $plant
         ->toContain('&lt;script&gt;');
 })->with([
     'campo' => ['<x-campo nombre="correo" :etiqueta="$peligroso" :valor="$peligroso" :ayuda="$peligroso" />'],
+    'lista desplegable' => ['<x-seleccion nombre="opcion" :etiqueta="$peligroso" :opciones="[$peligroso => [\'1\' => $peligroso]]" :vacia="$peligroso" />'],
     'confirmación' => ['<x-confirmacion id="c" :titulo="$peligroso" :texto="$peligroso" accion="/x" :boton="$peligroso" />'],
     'etiqueta de estado' => ['<x-etiqueta-estado color="verde">{{ $peligroso }}</x-etiqueta-estado>'],
     'estado vacío' => ['<x-estado-vacio :titulo="$peligroso" :texto="$peligroso" />'],
@@ -293,4 +294,28 @@ it('no pinta un rechazo de Google sin motivo o con uno desconocido (004)', funct
 
     session()->now('rechazo_google', '<b>otro</b>');
     expect(trim(Blade::render('<x-rechazo-google />')))->toBe('');
+});
+
+it('pinta la lista desplegable con grupos, la opción elegida, el valor anterior y el error (016)', function () {
+    compartirErrores([]);
+    $plantilla = '<x-seleccion nombre="persona" etiqueta="Persona" :opciones="[\'Staff\' => [3 => \'Ana\', 4 => \'Luis\'], \'otra\' => \'Otra\']" valor="3" vacia="Todas" />';
+
+    expect(Blade::render($plantilla))
+        ->toContain('<label for="campo-persona"')
+        ->toContain('id="campo-persona"')
+        ->toContain('<option value="">Todas</option>')
+        ->toContain('<optgroup label="Staff">')
+        ->toMatch('/<option value="3"\s+selected>Ana/')
+        ->toMatch('/<option value="4"\s*>Luis/')
+        ->toMatch('/<option value="otra"\s*>Otra/')
+        ->not->toContain('aria-invalid');
+
+    compartirErrores(['persona' => 'Elige otra.']);
+    session()->flashInput(['persona' => '4']);
+    request()->setLaravelSession(session()->driver());
+
+    expect(Blade::render($plantilla))
+        ->toMatch('/<option value="4"\s+selected>Luis/')
+        ->toContain('aria-describedby="campo-persona-error"')
+        ->toContain('Elige otra.');
 });

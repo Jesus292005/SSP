@@ -49,6 +49,8 @@ Si una migración o un seeder falla, termina con código distinto de 0 y avisa q
 
 `DemoEventosSeeder` crea eventos en los cinco estados, con fechas relativas a hoy: uno en curso, uno con inscripciones abiertas, un borrador completo, un borrador sin horario ni lugar, dos finalizados y uno cancelado. Asigna staff en casi todos, incluida la persona con la invitación sin aceptar.
 
+`DemoAuditoriaSeeder` (016) agrega 13 registros de auditoría de los últimos 9 días, dos de ellos de la suplente. Lee lo que crearon los demás seeders, así que va al final.
+
 ### Agregar el seeder de otra funcionalidad
 
 Agrégalo **al final** de la lista en `config/demo.php`; así puede usar los datos de los seeders anteriores:

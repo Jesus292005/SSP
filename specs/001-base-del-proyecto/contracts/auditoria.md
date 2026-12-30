@@ -28,7 +28,7 @@ public function ejecutar(string $accion, ?Model $entidad = null, array $campos =
    });
    ```
    Si la inserción falla, se lanza `AuditoriaNoRegistrada`, la transacción se revierte y la persona ve el aviso genérico (ver `rutas.md`).
-2. **Campos cifrados**: cualquier clave de `$campos` cuyo *cast* en `$entidad` sea `encrypted` o `encrypted:*` se guarda como `clave => null`. El valor nunca llega a la tabla.
+2. **Campos cifrados**: cualquier clave de `$campos` cuyo *cast* en `$entidad` sea `encrypted` o `encrypted:*` se guarda como `clave => null`. El valor nunca llega a la tabla. Desde la 016, también los campos que el modelo declara en `ConDatosPersonales::camposPersonales()`, estén cifrados o no.
 3. **Rol efectivo**: `$usuario->rolEfectivo()`; nulo si no hay usuario.
 4. **IP**: `request()->ip()` cuando hay una petición HTTP; nula en consola.
 5. **Validación**: `$accion` debe cumplir `^[a-z_]+\.[a-z_]+$`; si no, se lanza `InvalidArgumentException` (error de programación, no de la persona).

@@ -86,6 +86,7 @@ Declarada una sola vez en el `@theme` de `resources/css/app.css`, con nombres en
 | Subtítulo y "MENÚ" del menú | texto tenue antialiasado | `#a8d5bb` (5.9:1) | Se fijó un tono que cumple AA. |
 | Página provisional de cada rol y entrada provisional | sin diseño | layout + `<x-estado-vacio>` | La especificación lo indica así (supuestos de la 001). |
 | "Completa tus datos" y "Crear contraseña" en "Mi cuenta" | sin diseño | adaptadas de "Crea tu cuenta" y "Cambiar contraseña" | 004, FR-020 y FR-032. |
+| "Auditoría" | sin diseño | lista de "Eventos" y "Staff", con el detalle en un `<details>` | 016, FR-021. |
 | Avisos breves en escritorio | sin posición definida | arriba a la derecha | En el celular van arriba, como en `M14`. |
 
 ## Componentes
@@ -94,11 +95,12 @@ Declarada una sola vez en el `@theme` de `resources/css/app.css`, con nombres en
 |---|---|
 | `<x-boton>` | Botón o enlace (`variante`: `principal`, `secundario`, `destructivo`; `href`, `deshabilitado`, `ancho-completo`). |
 | `<x-campo>` | Campo con etiqueta, ayuda, error (`aria-invalid` y `aria-describedby`) y valor anterior con `old()`. Con `nombre="datos[x]"` usa la clave `datos.x`. Nunca devuelve el valor de un campo `password`. La 002 agrega `autocompletar` (atributo `autocomplete`), el *slot* `junto_a_etiqueta` (un enlace a la derecha de la etiqueta) y `bolsa` (bolsa de errores con nombre, para repetir un campo en dos formularios de la misma página; también va en el `id`). La 007 agrega `tipo="textarea"` y `ejemplo` (`placeholder`). |
+| `<x-seleccion>` | Lista desplegable con etiqueta, error y valor anterior (`nombre`, `etiqueta`, `opciones`, `valor`, `vacia`). Un arreglo dentro de `opciones` pinta un grupo. 016. |
 | `<x-confirmacion>` | Ventana de confirmación que envía un formulario con CSRF y `@method`. |
 | `<x-etiqueta-estado color="…">` | Píldora de estado: `verde`, `ambar`, `rojo`, `azul` o `gris`. |
 | `<x-estado-vacio>` | Ícono, título, texto y una acción opcional. |
 | `<x-avisos-breves>` | Avisos que se quitan solos a los 5 segundos. Ya lo incluyen los dos layouts. |
-| `<x-icono nombre="…">` | Ícono de Lucide. Decorativo salvo que reciba `etiqueta`. La 002 agrega `flecha-izquierda` y la 003, `triangulo-alerta` (el `alerta` de los avisos breves es solo "!"). La 007 agrega `mas`, `puntos` y `candado`. |
+| `<x-icono nombre="…">` | Ícono de Lucide. Decorativo salvo que reciba `etiqueta`. La 002 agrega `flecha-izquierda` y la 003, `triangulo-alerta` (el `alerta` de los avisos breves es solo "!"). La 007 agrega `mas`, `puntos` y `candado`; la 016, `desplegar`. |
 | `<x-fecha-de-evento>` | Bloque con el mes y el día (`fecha`, `tono`: `fuerte`, `suave` o `gris`; el tono sale de `EstadoEvento::tono()`). 007. |
 | `<x-menu-de-acciones>` | Menú "···" con las opciones en el *slot* (`id`, `etiqueta`). Se usa con teclado: Escape lo cierra y devuelve el foco. Dentro, `cerrar()` lo cierra antes de abrir una confirmación. 007. |
 | `<x-casillas-de-staff>` | Casillas para asignar staff a un evento, con "Invitación enviada" donde aplica. 007. |

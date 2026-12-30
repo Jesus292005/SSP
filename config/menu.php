@@ -34,6 +34,9 @@ return [
 
         // 003: cuentas de staff y suplencias. La suplente vigente la ve; las acciones no (FR-013).
         ['texto' => 'Staff', 'icono' => 'insignia', 'ruta' => 'administracion.staff', 'roles' => ['administradora', 'suplente']],
+
+        // 016: solo la administradora consulta la auditoría.
+        ['texto' => 'Auditoría', 'icono' => 'documento', 'ruta' => 'administracion.auditoria', 'roles' => ['administradora']],
     ],
 
 ];
