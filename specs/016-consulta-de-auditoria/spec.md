@@ -4,7 +4,7 @@
 
 **Creada**: 2026-12-29
 
-**Estado**: Borrador, en revisión por Jesus
+**Estado**: Aprobada por Jesus el 2026-12-29
 
 **Entrada**: Descripción del usuario: "Desarrollar la funcionalidad 016 (consulta de auditoría) según la sección 016 de docs/funcionalidades.md, a partir de main."
 
