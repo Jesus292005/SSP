@@ -55,9 +55,8 @@ Detalles en [contracts/rutas.md](contracts/rutas.md), [contracts/auditoria.md](c
 
 ## Resultado (2026-12-30)
 
-Con Google simulado, en 360, 1024 y 1440 px, sin desbordes ni errores de JavaScript: entrar, cancelar, sin cuenta, registro, crear contraseña desde "Mi cuenta", enlace con la sesión de otra cuenta, activar con otra cuenta de Google y con la correcta, y enlace ya usado. Con Google real en `https://localhost`, Jesus creó una cuenta y volvió a entrar sin problemas. De T030 quedan pendientes activar una cuenta de staff y entrar con una cuenta personal y una UABC.
+Con Google simulado, en 360, 1024 y 1440 px, sin desbordes ni errores de JavaScript: entrar, cancelar, sin cuenta, registro, crear contraseña desde "Mi cuenta", enlace con la sesión de otra cuenta, activar con otra cuenta de Google y con la correcta, y enlace ya usado. Con Google real en `https://localhost` (T030, 2026-12-29), Jesus creó una cuenta, volvió a entrar, activó una cuenta de staff y entró con una cuenta personal y una UABC, sin problemas.
 
 ## Pendientes externos
 
-- **Cuenta UABC real**: pasos 1 y 5.
 - **Android y iPhone**: con los pendientes de la 001 y la 003. Se prueba todo lo demás con correo y contraseña: iniciar sesión, "Crea tu cuenta", "Activa tu cuenta", "Mi cuenta" y el enlace del correo 2, además de cómo se ve el botón de Google. No se prueba "Continuar con Google" ni "Completa tus datos", a la que solo se llega desde Google; su vista de celular se revisa a 360 px en la computadora.

@@ -75,7 +75,7 @@ Al terminar cada tarea pasan las pruebas afectadas, Pint y Larastan. Al terminar
 - [X] T027 [P] Actualizar los manuales de usuario y técnico (incluidos los pasos para crear las credenciales en `instalacion.md`), el catálogo de auditoría, `docs/modelo-de-datos.md` y `docs/glosario.md`.
 - [X] T028 Actualizar "Piezas ya disponibles" en `CLAUDE.md`, marcar resuelto el aviso para la 004 y agregar el de la 005 (un padre puede no tener contraseña).
 - [X] T029 Revisar en el navegador, en 360, 1024 px y escritorio, con Google simulado, y anotar el resultado en quickstart.
-- [ ] T030 Prueba a mano con Google real en `https://localhost` (quickstart, "Verificación a mano"), con una cuenta personal y una UABC. La hace Jesus con sus credenciales.
+- [X] T030 Prueba a mano con Google real en `https://localhost` (quickstart, "Verificación a mano"), con una cuenta personal y una UABC. La hace Jesus con sus credenciales.
 - [X] T031 Actualizar la rama con `main`, correr la suite completa, Pint y Larastan, y abrir el pull request con las piezas de otras funcionalidades que cambiaron.
 
 ---
