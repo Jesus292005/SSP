@@ -62,7 +62,7 @@ Por eso siempre conviene pasar `$entidad`: sin ella, la acción no sabe qué cam
 
 ## Rol efectivo
 
-`rol_efectivo` guarda el rol con el que actuó la persona en ese momento (`$usuario->rolEfectivo()`), no solo su rol de cuenta. En la 001 es siempre el rol de la cuenta. **La 003 (suplencias)** cambia `User::rolEfectivo()` para que, durante una suplencia, devuelva el rol que se está supliendo; la auditoría no necesita cambios.
+`rol_efectivo` guarda el rol con el que actuó la persona en ese momento (`$usuario->rolEfectivo()->value`), no solo su rol de cuenta. Desde la 003 vale `suplente` cuando actúa una persona de staff con una suplencia vigente (FR-033).
 
 ## Qué pasa si falla
 
@@ -100,6 +100,21 @@ Cada funcionalidad agrega aquí las acciones que registra.
 | `cuenta.editada` | 002 | Cambiar nombre, apellidos o teléfono (`ActualizarDatosDeContacto`); sin cambios no se registra | Nombres de los campos que cambiaron, con valor `null`; nunca `email` |
 | `correo.cambiado` | 002 | Cambiar el correo en "Mi cuenta" o en "Corregir mi correo" (`ActualizarDatosDeContacto`) | `null` (ni el correo anterior ni el nuevo) |
 | `avisos.cambiados` | 002 | Activar o desactivar los avisos de nuevos eventos (`CambiarAvisos`) | `{"recibe_avisos": true\|false}` |
+| `cuenta.creada` | 003 | Invitar staff (`InvitarStaff`) | `{"rol": "staff"}` |
+| `invitacion.enviada` | 003 | Invitar staff (`InvitarStaff`) | `{"expira_en": "<fecha>"}` |
+| `invitacion.reenviada` | 003 | "Reenviar invitación" (`ReenviarInvitacion`) o cambiar el correo de una invitación (`EditarCuentaDeStaff`) | `{"expira_en": "<fecha>"}` |
+| `invitacion.cancelada` | 003 | "Cancelar invitación" (`CancelarInvitacion`), con el id de la cuenta eliminada | `null` |
+| `cuenta.activada` | 003 | "Crear contraseña y entrar" (`ActivarCuentaDeStaff`), por la persona de staff | `{"metodo": "contrasena"}` |
+| `sesion.iniciada` | 003 | Al activar la cuenta (`ActivarCuentaDeStaff`) | `{"origen": "activacion"}` |
+| `sesion.fallida` | 003 | Contraseña correcta con la cuenta de staff desactivada (`IniciarSesion`) | `{"motivo": "cuenta_desactivada"}` |
+| `cuenta.editada` | 003 | "Editar" una cuenta de staff con cambios de nombre (`EditarCuentaDeStaff`); sin cambios no se registra | Nombres de los campos que cambiaron, con valor `null` |
+| `correo.cambiado` | 003 | "Editar" con correo nuevo en una invitación sin aceptar (`EditarCuentaDeStaff`) | `null` |
+| `contrasena.restablecimiento_enviado` | 003 | "Enviar correo para restablecer la contraseña" (`EnviarRestablecimientoDeContrasena`) | `null` |
+| `cuenta.desactivada` | 003 | "Desactivar" (`DesactivarCuentaDeStaff`) | `{"sesiones_cerradas": <n>}` |
+| `cuenta.reactivada` | 003 | "Reactivar" (`ReactivarCuentaDeStaff`) | `null` |
+| `suplencia.otorgada` | 003 | "Dar permisos de administradora" (`DarPermisosDeAdministradora`) | `{"user_id": <id>, "inicio": "<fecha>", "fin": "<fecha>"}` |
+| `suplencia.revocada` | 003 | "Quitar" (`QuitarSuplencia`) | `{"motivo": "quitada"}` |
+| `suplencia.revocada` | 003 | Al desactivar la cuenta, una por cada suplencia programada o vigente (`DesactivarCuentaDeStaff`) | `{"motivo": "cuenta_desactivada"}` |
 
 Ningún registro guarda contraseñas, correos, nombres ni teléfonos como valores.
 

@@ -36,7 +36,7 @@ class PaginaError extends Component
             $this->usuario = $usuario instanceof User ? $usuario : null;
         }
 
-        $ruta = $enlaceRuta ?? ($this->usuario !== null ? $this->usuario->rol->rutaInicio() : 'login');
+        $ruta = $enlaceRuta ?? ($this->usuario !== null ? $this->usuario->rutaInicio() : 'login');
 
         $this->enlaceHref = route($ruta);
         $this->enlaceTexto = $enlaceTexto ?? ($this->usuario !== null ? 'Volver al inicio' : 'Iniciar sesión');

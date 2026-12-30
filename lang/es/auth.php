@@ -8,4 +8,7 @@ return [
     'password' => 'La contraseña no es correcta.',
     'throttle' => 'Demasiados intentos. Intenta de nuevo en :seconds segundos.',
 
+    // Solo con la contraseña correcta (003, research §3): con una incorrecta sale "failed".
+    'desactivada' => 'Tu cuenta está desactivada. Comunícate con la administradora del programa.',
+
 ];

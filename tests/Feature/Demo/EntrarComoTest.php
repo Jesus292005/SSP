@@ -2,6 +2,7 @@
 
 use App\Enums\Rol;
 use App\Models\RegistroAuditoria;
+use App\Models\Suplencia;
 use App\Models\User;
 
 // Selector "Entrar como…" del modo demo (FR-040 a FR-042, FR-053).
@@ -73,6 +74,43 @@ it('vuelve al selector con un aviso de error si el usuario no existe', function 
 
     $this->assertGuest();
     expect(RegistroAuditoria::count())->toBe(0);
+});
+
+it('lista solo las cuentas de staff que pueden entrar (003)', function () {
+    User::factory()->staff()->create(['nombre' => 'Activa', 'apellido_paterno' => 'Staff']);
+    User::factory()->invitado()->create(['nombre' => 'Invitada', 'apellido_paterno' => 'Staff']);
+    User::factory()->desactivado()->create(['nombre' => 'Desactivada', 'apellido_paterno' => 'Staff']);
+    User::factory()->administradora()->create(['nombre' => 'Patricia', 'apellido_paterno' => 'Robles']);
+    User::factory()->padre()->create(['nombre' => 'Martha', 'apellido_paterno' => 'Soto']);
+
+    $this->get('/demo/entrar-como')
+        ->assertSee('Activa Staff')
+        ->assertSee('Patricia Robles')
+        ->assertSee('Martha Soto')
+        ->assertDontSee('Invitada Staff')
+        ->assertDontSee('Desactivada Staff');
+});
+
+it('no deja entrar como una cuenta de staff sin activar o desactivada (003)', function (string $estado) {
+    $cuenta = User::factory()->{$estado}()->create();
+
+    $this->withSession(['_token' => TOKEN_DE_PRUEBA])
+        ->post('/demo/entrar-como', ['_token' => TOKEN_DE_PRUEBA, 'user_id' => $cuenta->id])
+        ->assertRedirect(route('demo.selector'))
+        ->assertSessionHas('aviso.tipo', 'error');
+
+    $this->assertGuest();
+})->with(['invitado', 'desactivado']);
+
+it('la suplente entra con sus permisos de suplente (003)', function () {
+    $suplente = Suplencia::factory()->vigente()->create()->user;
+
+    $this->withSession(['_token' => TOKEN_DE_PRUEBA])
+        ->post('/demo/entrar-como', ['_token' => TOKEN_DE_PRUEBA, 'user_id' => $suplente->id])
+        ->assertRedirect(route('administracion.inicio'));
+
+    expect(RegistroAuditoria::sole()->rol_efectivo)->toBe('suplente');
+    $this->get(route('administracion.staff'))->assertOk()->assertSee('Suplente');
 });
 
 it('rechaza con 419 la elección sin token CSRF y no inicia sesión', function () {

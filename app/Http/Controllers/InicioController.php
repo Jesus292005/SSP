@@ -21,7 +21,7 @@ class InicioController extends Controller
             return redirect()->route('login');
         }
 
-        return redirect()->route($usuario->rol->rutaInicio());
+        return redirect()->route($usuario->rutaInicio());
     }
 
     public function provisional(): View
