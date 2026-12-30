@@ -34,12 +34,13 @@ class IniciarSesion
     {
         $cuenta = User::query()->where('email', Str::lower(trim($correo)))->first();
 
-        $esCorrecta = $this->contrasenaCorrecta($cuenta, $contrasena);
+        $contrasenaCorrecta = $this->contrasenaCorrecta($cuenta, $contrasena);
+        $esCorrecta = $contrasenaCorrecta && $cuenta?->puedeEntrar() === true;
 
         // 003 (research §3): con la contraseña correcta, una cuenta de staff desactivada no entra y
         // recibe un mensaje propio. Con una incorrecta sigue el mensaje genérico, para no revelar
         // qué cuentas existen.
-        if ($esCorrecta && $cuenta?->estado_staff === EstadoCuentaStaff::Desactivada) {
+        if ($contrasenaCorrecta && $cuenta?->estado_staff === EstadoCuentaStaff::Desactivada) {
             DB::transaction(fn () => $this->registrarEnAuditoria->ejecutar('sesion.fallida', null, ['motivo' => 'cuenta_desactivada'], $cuenta));
 
             throw new CuentaDesactivada;

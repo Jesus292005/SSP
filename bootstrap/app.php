@@ -2,6 +2,7 @@
 
 use App\Enums\TipoAviso;
 use App\Excepciones\AuditoriaNoRegistrada;
+use App\Excepciones\GoogleNoDisponible;
 use App\Listeners\MarcarSesionPrevia;
 use App\Models\User;
 use Illuminate\Foundation\Application;
@@ -77,6 +78,15 @@ return Application::configure(basePath: dirname(__DIR__))
             return false;
         });
 
+        // La respuesta de Google puede traer códigos o correos en el mensaje (004, research §10).
+        $exceptions->report(function (GoogleNoDisponible $error): false {
+            Log::error('No se pudo continuar con Google.', [
+                'causa' => $error->getPrevious() !== null ? $error->getPrevious()::class : null,
+            ]);
+
+            return false;
+        });
+
         // Si falla el envío de un correo que Fortify manda desde su controlador. "Recupera tu
         // contraseña" responde igual que siempre: un error solo con los correos registrados
         // revelaría cuáles existen (research §5).
@@ -97,7 +107,7 @@ return Application::configure(basePath: dirname(__DIR__))
             }
 
             // "Reenviar correo": aviso de error en "Revisa tu correo" o "Mi cuenta" en lugar de la página 500.
-            if ($request->routeIs('verification.send', 'familias.mi-cuenta.correo.reenviar')) {
+            if ($request->routeIs('verification.send', 'familias.mi-cuenta.correo.reenviar', 'familias.mi-cuenta.crear-contrasena')) {
                 return back()->with('aviso', [
                     'tipo' => TipoAviso::Error->value,
                     'titulo' => 'No pudimos enviarte el correo',
@@ -117,7 +127,10 @@ return Application::configure(basePath: dirname(__DIR__))
                 return response()->json(['message' => $texto], 500);
             }
 
-            return back()->with('aviso', [
+            // Al regresar de Google, "atrás" sería la página de Google (004).
+            $regreso = $request->routeIs('google.regreso') ? redirect()->route('login') : back();
+
+            return $regreso->with('aviso', [
                 'tipo' => TipoAviso::Error->value,
                 'titulo' => $titulo,
                 'texto' => $texto,

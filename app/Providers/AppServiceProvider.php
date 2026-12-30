@@ -80,6 +80,11 @@ class AppServiceProvider extends ServiceProvider
             ->by('corregir-correo|'.$request->user()?->getAuthIdentifier())
             ->response($avisoDeEspera));
 
+        // "Continuar con Google" (004, FR-030).
+        RateLimiter::for('google', fn (Request $request): Limit => Limit::perMinute(30)
+            ->by('google|'.$request->ip())
+            ->response($avisoDeEspera));
+
         // Activar la cuenta de staff (003, research §5): 10 por minuto por IP en GET y POST, para
         // frenar intentos de adivinar enlaces. Es el throttle:10,1 del contrato, con el aviso de espera.
         RateLimiter::for('activar-cuenta', fn (Request $request): Limit => Limit::perMinute(10)
@@ -119,19 +124,22 @@ class AppServiceProvider extends ServiceProvider
      * con `can:acceder-como-rol,<rol>`; el rol llega como texto (valor del enum Rol).
      *
      * Las páginas de administración admiten a la suplente vigente. Las de staff, a toda cuenta
-     * staff, también durante una suplencia. Las acciones exclusivas de la administradora no
+     * staff activa, también durante una suplencia. Las acciones exclusivas de la administradora no
      * bastan con este Gate: llevan su Policy (StaffPolicy y SuplenciaPolicy).
      */
     private function definirGates(): void
     {
         Gate::define('acceder-como-rol', fn (User $usuario, string $rol): bool => match ($rol) {
             Rol::Administradora->value => in_array($usuario->rolEfectivo(), [RolEfectivo::Administradora, RolEfectivo::Suplente], true),
-            default => $usuario->rol->value === $rol,
+            default => $usuario->rol->value === $rol && $usuario->puedeEntrar(),
         });
 
         // Solo los padres verifican su correo (002, FR-018). Protege las rutas de verificación y
         // "Corregir mi correo" (specs/002-acceso-y-cuentas/contracts/rutas.md).
         Gate::define('verificar-correo-propio', fn (User $usuario): bool => $usuario->rol === Rol::Padre);
+
+        // "Crear contraseña" en "Mi cuenta": solo quien no tiene (004, FR-020).
+        Gate::define('crear-contrasena-propia', fn (User $usuario): bool => ! $usuario->tieneContrasena());
 
         // El modelo User no tiene otra Policy y el nombre en español no se descubre solo (research §9).
         Gate::policy(User::class, StaffPolicy::class);

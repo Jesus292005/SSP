@@ -52,6 +52,8 @@
                     <x-boton :href="route('desarrollo.componentes')" variante="secundario">Enlace</x-boton>
                 </div>
                 <x-boton tipo="button" ancho-completo class="mt-3">Ancho completo</x-boton>
+                <x-separador class="my-4">o</x-separador>
+                <x-boton-google :accion="route('google.continuar')" :origen="\App\Enums\OrigenConGoogle::IniciarSesion" ayuda="Necesita las credenciales de Google" />
             </section>
 
             <section aria-labelledby="sec-campos" class="rounded-2xl border border-borde bg-white p-6">
