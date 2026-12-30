@@ -23,7 +23,7 @@ beforeEach(function () {
 /**
  * @return array<string, mixed>
  */
-function datosDeInvitacion(array $eventos): array
+function datosDeInvitacionConEventos(array $eventos): array
 {
     return ['nombre' => 'Daniel', 'apellido_paterno' => 'Castañeda', 'apellido_materno' => '', 'email' => 'daniel@example.com', 'eventos' => $eventos];
 }
@@ -47,7 +47,7 @@ it('no muestra "Asignar a eventos" si no hay ninguno', function () {
 it('invita y asigna en una sola operación, y solo envía el correo 3', function () {
     $eventos = [Evento::factory()->create()->id, Evento::factory()->inscripcionesAbiertas()->create()->id];
 
-    $this->actingAs($this->administradora)->post(route('administracion.staff.invitar'), datosDeInvitacion($eventos))->assertSessionHasNoErrors();
+    $this->actingAs($this->administradora)->post(route('administracion.staff.invitar'), datosDeInvitacionConEventos($eventos))->assertSessionHasNoErrors();
 
     $cuenta = User::where('email', 'daniel@example.com')->sole();
     expect($cuenta->eventosAsignados()->orderBy('eventos.id')->pluck('eventos.id')->all())->toBe($eventos)
@@ -61,12 +61,12 @@ it('no invita si un evento ya no admite staff, y conserva lo marcado', function 
     $evento = Evento::factory()->{$estado}()->create();
 
     $this->actingAs($this->administradora)->from(route('administracion.staff'))
-        ->post(route('administracion.staff.invitar'), datosDeInvitacion([$abierto->id, $evento->id]))
+        ->post(route('administracion.staff.invitar'), datosDeInvitacionConEventos([$abierto->id, $evento->id]))
         ->assertSessionHasErrors(['eventos.1'], null, 'invitar');
 
     expect(User::where('email', 'daniel@example.com')->exists())->toBeFalse();
     $html = $this->followingRedirects()->from(route('administracion.staff'))
-        ->post(route('administracion.staff.invitar'), datosDeInvitacion([$abierto->id, $evento->id]))
+        ->post(route('administracion.staff.invitar'), datosDeInvitacionConEventos([$abierto->id, $evento->id]))
         ->assertSee('ya no está disponible')
         ->getContent();
     expect($html)->toMatch('/name="eventos\[\]" value="'.$abierto->id.'"\s+checked/');
@@ -76,7 +76,7 @@ it('no deja la cuenta ni las asignaciones si falla el correo de invitación', fu
     $evento = Evento::factory()->create();
     Mail::shouldReceive('to->send')->andThrow(new TransportException('falla'));
 
-    $this->actingAs($this->administradora)->post(route('administracion.staff.invitar'), datosDeInvitacion([$evento->id]));
+    $this->actingAs($this->administradora)->post(route('administracion.staff.invitar'), datosDeInvitacionConEventos([$evento->id]));
 
     expect($evento->staff()->count())->toBe(0)->and(User::where('email', 'daniel@example.com')->exists())->toBeFalse();
 });
