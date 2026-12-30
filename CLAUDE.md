@@ -126,13 +126,24 @@ Cada funcionalidad actualiza esta lista antes de abrir su pull request, para que
 | Rutas de eventos | `routes/web.php` y `specs/007-eventos/contracts/rutas.md` | `administracion.eventos*`, `familias.eventos` y `staff.inicio` ("Mis eventos", ya no es provisional). | 007 |
 | `<x-fecha-de-evento>`, `<x-menu-de-acciones>` y `<x-casillas-de-staff>` | `resources/views/components/` | Bloque de mes y día (`fecha`, `tono`), menú "···" accesible con teclado (`id`, `etiqueta`, *slot*) y casillas para asignar staff. `<x-campo>` agrega `tipo="textarea"` y `ejemplo`; `<x-icono>`, `mas`, `puntos` y `candado`. | 007 |
 | `DemoEventosSeeder` | `database/seeders/Demo/DemoEventosSeeder.php` | Eventos en los cinco estados, con staff asignado. | 007 |
+| `User::puedeEntrar()` y vínculo con Google | `app/Models/User.php` | `puedeEntrar()` es la única regla sobre el estado de la cuenta: úsala en cualquier forma nueva de entrar. `tieneGoogle()`; `google_id` está en `$hidden`. *Factory*: `conGoogle()` y `soloGoogle()`. | 004 |
+| `app/Google/` | `Google.php`, `CuentaDeGoogle.php` y `ProcesoConGoogle.php` | Único lugar que usa Socialite. `Google::estaConfigurado()` decide si se muestran el botón y sus textos. Ver `docs/manual-tecnico/arquitectura.md`. | 004 |
+| Enums y excepciones de la 004 | `app/Enums/` y `app/Excepciones/` | `OrigenConGoogle`, `MotivoDeRechazoConGoogle` (`mensaje()`), `EntradaConGoogleRechazada` y `GoogleNoDisponible` (se registra sin su mensaje). | 004 |
+| Acciones de la 004 | `app/Acciones/` | `EntrarConGoogle`, `CrearCuentaDePadreConGoogle` y `EnviarEnlaceParaCrearContrasena`. `ActivarCuentaDeStaff` recibe una contraseña o una `CuentaDeGoogle`. | 004 |
+| Rutas de la 004 | `routes/web.php` y `specs/004-inicio-con-google/contracts/rutas.md` | `google.continuar`, `google.regreso`, `registro.completar*`, `staff.activar.google` y `familias.mi-cuenta.crear-contrasena` (Gate `crear-contrasena-propia`). `password.reset` y `password.update` también funcionan con la sesión de la misma cuenta. Limitador `google` (30/min por IP). | 004 |
+| `<x-boton-google>`, `<x-rechazo-google>` y `<x-separador>` | `resources/views/components/` | Botón con formulario POST, motivo del rechazo (flash `rechazo_google`) y línea con texto al centro. | 004 |
+| `GoogleSimulado` | `tests/Fixtures/GoogleSimulado.php` | Sustituye a Google en las pruebas (`regresar()`, `responder()`, `fallar()`). | 004 |
 
 **Avisos para la 003:** resueltos. No se dispara `Registered` al invitar, y el Gate `acceder-como-rol` usa `rolEfectivo()`.
 
 **Avisos para las siguientes funcionalidades (de la 003):**
 
-- **004 (Google)**: la acción de entrar con Google debe rechazar a la staff no activa, igual que `IniciarSesion` (lanzar `CuentaDesactivada`), y activar la cuenta con `MetodoActivacion::Google` usando `ActivarCuentaDeStaff` o una variante. Agrega "Continuar con Google" a `staff/activar-cuenta` y la mención en el correo 3.
 - **006 a 016**: la suplente vigente entra a todas las páginas de `administradora` por el Gate. Si una acción es exclusiva de la administradora (nombrar suplentes, gestionar staff, consultar la auditoría), protégela con una Policy que exija `RolEfectivo::Administradora` (ver `specs/003-staff-y-suplencias/contracts/rol-efectivo.md`).
+
+**Avisos para las siguientes funcionalidades (de la 004):**
+
+- **005 (perfiles y eliminar cuenta)**: un padre puede no tener contraseña (`tieneContrasena()` falso). Si eliminar la cuenta pide confirmar con la contraseña, define otra forma para quien solo usa Google.
+- **Cualquier forma nueva de entrar** debe revisar `User::puedeEntrar()`.
 
 **Avisos para las siguientes funcionalidades (de la 007):**
 

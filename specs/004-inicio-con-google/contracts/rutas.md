@@ -68,4 +68,4 @@ Si se anuló la contraseña (FR-014a), la persona entra con el aviso "Vinculamos
 | `google.continuar`, `google.regreso`, `registro.completar*` | Página inicial del rol | Permitido | Sin credenciales de Google: 404 en las dos primeras |
 | `staff.activar.google` | Inicio con aviso; no consume | Solo con enlace válido | Token o firma alterados: no válido |
 | `familias.mi-cuenta.crear-contrasena` | 403 a administradora, staff, suplente y padre con contraseña; sin verificar → "Revisa tu correo" | `login` | — |
-| `password.reset`, `password.update` | Permitido con un enlace válido | Permitido con un enlace válido de su cuenta | Con sesión de otra cuenta, aviso para cerrar sesión, sin cambios |
+| `password.reset`, `password.update` | Permitido con un enlace válido de su cuenta | Permitido con un enlace válido | Con sesión de otra cuenta, aviso para cerrar sesión, sin cambios |

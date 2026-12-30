@@ -102,7 +102,7 @@ Primero aparecen las activas, luego las invitaciones y al final las desactivadas
 3. Si quieres, marca los eventos en los que va a apoyar (borradores o con inscripciones abiertas).
 4. Toca **Enviar invitación**.
 
-La persona recibe el correo **"Te invitaron como staff del programa"** con el botón "Activar mi cuenta". El enlace vence en 7 días y sirve una sola vez. Si el correo ya tiene una cuenta (de cualquier rol), la ventana te lo indica. Si el servidor de correo falla, no se guarda nada y la ventana se vuelve a abrir con lo que escribiste, para que lo intentes de nuevo.
+La persona recibe el correo **"Te invitaron como staff del programa"** con el botón "Activar mi cuenta" y puede activarla con Google o con una contraseña. Con Google, tiene que usar la cuenta del correo que escribiste. El enlace vence en 7 días y sirve una sola vez. Si el correo ya tiene una cuenta (de cualquier rol), la ventana te lo indica. Si el servidor de correo falla, no se guarda nada y la ventana se vuelve a abrir con lo que escribiste, para que lo intentes de nuevo.
 
 ### Reenviar o cancelar una invitación
 

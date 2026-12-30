@@ -12,6 +12,7 @@ Términos del sistema y el nombre con el que aparecen en el código. Las especif
 | Estado de la suplencia | `EstadoSuplencia` | Programada, vigente, vencida o revocada. Se calcula con las fechas y `revocada_en`; no se guarda. |
 | Invitación de staff | `InvitacionStaff` | Enlace firmado de un solo uso, válido 7 días, con el que una persona de staff activa su cuenta. Se guarda solo la huella del token. |
 | Estado de la cuenta de staff | `EstadoCuentaStaff` | Activa, invitación enviada o desactivada. |
+| Vínculo con Google | `users.google_id`, `User::tieneGoogle()` | Relación entre una cuenta del sistema y una cuenta de Google. Se crea la primera vez que la persona usa "Continuar con Google". |
 | Staff | `Rol::Staff` | Persona de UABC que apoya en los eventos. Solo ve datos de menores de su evento asignado mientras está en curso. |
 | Padre | `Rol::Padre` | Madre, padre o tutor con cuenta en el sistema. Es el Tutor 1 de sus hijos. |
 | Tutor 1 | `Menor::cuenta` | Dueño de la cuenta a la que está vinculado el menor. Cada menor tiene una sola cuenta. Es el único que registra llegada y salida con QR. |

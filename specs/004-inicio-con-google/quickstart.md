@@ -53,6 +53,10 @@ Detalles en [contracts/rutas.md](contracts/rutas.md), [contracts/auditoria.md](c
 
 **Revisión visual**: 360 px y escritorio contra `01`, `M01`, `S07`, `MS07`, `S08`, `MS08`, `S09` y `MS09`, con las diferencias de FR-032. El botón se usa con teclado y su foco es visible.
 
+## Resultado (2026-12-30)
+
+Con Google simulado, en 360, 1024 y 1440 px, sin desbordes ni errores de JavaScript: entrar, cancelar, sin cuenta, registro, crear contraseña desde "Mi cuenta", enlace con la sesión de otra cuenta, activar con otra cuenta de Google y con la correcta, y enlace ya usado. Queda pendiente la prueba con Google real (T030).
+
 ## Pendientes externos
 
 - **Cuenta UABC real**: pasos 1 y 5.

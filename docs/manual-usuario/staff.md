@@ -7,10 +7,10 @@ El staff apoya a la administradora durante los eventos.
 La administradora te invita con tu correo. Te llega **"Te invitaron como staff del programa"**:
 
 1. Toca **Activar mi cuenta**. El enlace vence en 7 días y sirve una sola vez.
-2. En "Activa tu cuenta" verás tu correo (no se puede cambiar). Escribe tu contraseña dos veces (mínimo 8 caracteres).
-3. Toca **Crear contraseña y entrar**. Verás "Tu cuenta está lista" con los eventos a los que ya te asignaron y, con "Ir a mis eventos", tu página inicial.
+2. En "Activa tu cuenta" toca **Continuar con Google** y elige la cuenta del correo con el que te invitaron; o crea una contraseña: tu correo no se puede cambiar. Escribe tu contraseña dos veces (mínimo 8 caracteres).
+3. Si creaste una contraseña, toca **Crear contraseña y entrar**. Verás "Tu cuenta está lista" con los eventos a los que ya te asignaron y, con "Ir a mis eventos", tu página inicial.
 
-Si ves **"Este enlace ya no es válido"**, la invitación venció, ya se usó, se reenvió o se canceló. Si ya activaste tu cuenta, entra con tu correo y contraseña. Si no, pide a la administradora que te reenvíe la invitación.
+Si ves **"Este enlace ya no es válido"**, la invitación venció, ya se usó, se reenvió o se canceló. Si ya activaste tu cuenta, entra con tu correo y contraseña, o con Google. Si no, pide a la administradora que te reenvíe la invitación.
 
 Si abres el enlace con otra sesión iniciada en ese navegador, el sistema te pide cerrarla primero.
 
