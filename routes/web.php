@@ -5,13 +5,18 @@ use App\Http\Controllers\Acceso\CorregirCorreoController;
 use App\Http\Controllers\Acceso\NuevaContrasenaController;
 use App\Http\Controllers\Acceso\RegistroController;
 use App\Http\Controllers\Acceso\VerificarCorreoController;
+use App\Http\Controllers\Administracion\CancelarEventoController;
+use App\Http\Controllers\Administracion\EventoController;
 use App\Http\Controllers\Administracion\StaffController;
+use App\Http\Controllers\Administracion\StaffDelEventoController;
 use App\Http\Controllers\Administracion\SuplenciaController;
 use App\Http\Controllers\CerrarSesionController;
+use App\Http\Controllers\Familias\EventosController;
 use App\Http\Controllers\Familias\MiCuentaController;
 use App\Http\Controllers\InicioController;
 use App\Http\Controllers\Staff\ActivarCuentaController;
 use App\Http\Controllers\Staff\CuentaActivadaController;
+use App\Http\Controllers\Staff\MisEventosController;
 use Illuminate\Foundation\Http\Middleware\PreventRequestForgery;
 use Illuminate\Support\Facades\Route;
 use Laravel\Fortify\Http\Controllers\AuthenticatedSessionController;
@@ -67,7 +72,8 @@ Route::middleware(['auth', 'cache.headers:private;no_store'])->group(function ()
         ->middleware('can:acceder-como-rol,rol')
         ->name('administracion.inicio');
 
-    Route::get('/staff', [InicioController::class, 'provisional'])
+    // "Mis eventos" es la página inicial del staff (007, FR-022).
+    Route::get('/staff', MisEventosController::class)
         ->defaults('rol', 'staff')
         ->middleware('can:acceder-como-rol,rol')
         ->name('staff.inicio');
@@ -81,6 +87,12 @@ Route::middleware(['auth', 'cache.headers:private;no_store'])->group(function ()
         ->defaults('rol', 'padre')
         ->middleware(['can:acceder-como-rol,rol', 'verified'])
         ->name('familias.inicio');
+
+    // Eventos con inscripciones abiertas y en curso (007, historia 2).
+    Route::get('/familias/eventos', EventosController::class)
+        ->defaults('rol', 'padre')
+        ->middleware(['can:acceder-como-rol,rol', 'verified'])
+        ->name('familias.eventos');
 
     // "Mi cuenta" del padre (002, historia 4).
     Route::middleware(['can:acceder-como-rol,rol', 'verified'])
@@ -177,6 +189,73 @@ Route::middleware(['auth', 'cache.headers:private;no_store'])->group(function ()
         ->defaults('rol', 'administradora')
         ->middleware(['can:acceder-como-rol,rol', 'can:quitar,suplencia'])
         ->name('administracion.suplencias.quitar');
+
+    // Sección "Eventos" (007; contracts/rutas.md). La suplente puede lo mismo que la administradora; el
+    // estado del evento decide qué permite EventoPolicy.
+    Route::middleware('can:acceder-como-rol,rol')
+        ->prefix('/administracion/eventos')
+        ->controller(EventoController::class)
+        ->group(function () {
+            Route::get('/', 'index')
+                ->defaults('rol', 'administradora')
+                ->middleware('can:verLista,App\Models\Evento')
+                ->name('administracion.eventos');
+
+            Route::post('/', 'guardar')
+                ->defaults('rol', 'administradora')
+                ->middleware('can:crear,App\Models\Evento')
+                ->name('administracion.eventos.guardar');
+
+            Route::get('/crear', 'crear')
+                ->defaults('rol', 'administradora')
+                ->middleware('can:crear,App\Models\Evento')
+                ->name('administracion.eventos.crear');
+
+            Route::get('/{evento}', 'ver')
+                ->defaults('rol', 'administradora')
+                ->middleware('can:ver,evento')
+                ->name('administracion.eventos.ver');
+
+            Route::get('/{evento}/editar', 'editar')
+                ->defaults('rol', 'administradora')
+                ->middleware('can:editar,evento')
+                ->name('administracion.eventos.editar');
+
+            Route::put('/{evento}', 'actualizar')
+                ->defaults('rol', 'administradora')
+                ->middleware('can:editar,evento')
+                ->name('administracion.eventos.actualizar');
+
+            Route::delete('/{evento}', 'eliminar')
+                ->defaults('rol', 'administradora')
+                ->middleware('can:eliminar,evento')
+                ->name('administracion.eventos.eliminar');
+
+            Route::post('/{evento}/abrir-inscripciones', 'abrirInscripciones')
+                ->defaults('rol', 'administradora')
+                ->middleware('can:abrirInscripciones,evento')
+                ->name('administracion.eventos.abrir');
+
+            Route::get('/{evento}/cancelar', [CancelarEventoController::class, 'mostrar'])
+                ->defaults('rol', 'administradora')
+                ->middleware('can:cancelar,evento')
+                ->name('administracion.eventos.cancelar');
+
+            Route::put('/{evento}/cancelar', [CancelarEventoController::class, 'guardar'])
+                ->defaults('rol', 'administradora')
+                ->middleware('can:cancelar,evento')
+                ->name('administracion.eventos.cancelar.guardar');
+
+            Route::get('/{evento}/staff', [StaffDelEventoController::class, 'mostrar'])
+                ->defaults('rol', 'administradora')
+                ->middleware('can:asignarStaff,evento')
+                ->name('administracion.eventos.staff');
+
+            Route::put('/{evento}/staff', [StaffDelEventoController::class, 'guardar'])
+                ->defaults('rol', 'administradora')
+                ->middleware('can:asignarStaff,evento')
+                ->name('administracion.eventos.staff.guardar');
+        });
 
     Route::post('/cerrar-sesion', CerrarSesionController::class)->name('cerrar-sesion');
 });

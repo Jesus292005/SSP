@@ -24,6 +24,11 @@
 return [
 
     'opciones' => [
+        // 007: eventos. La suplente gestiona eventos y además puede estar asignada a algunos.
+        ['texto' => 'Eventos', 'icono' => 'calendario', 'ruta' => 'administracion.eventos', 'roles' => ['administradora', 'suplente']],
+        ['texto' => 'Mis eventos', 'icono' => 'calendario', 'ruta' => 'staff.inicio', 'roles' => ['staff', 'suplente']],
+        ['texto' => 'Eventos', 'icono' => 'calendario', 'ruta' => 'familias.eventos', 'roles' => ['padre']],
+
         // 002: la cuenta propia del padre.
         ['texto' => 'Mi cuenta', 'icono' => 'usuario', 'ruta' => 'familias.mi-cuenta', 'roles' => ['padre']],
 

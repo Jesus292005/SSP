@@ -45,6 +45,16 @@ it('muestra cada opción del menú solo a los roles indicados y resalta la actua
         ->assertDontSee('Opción solo de staff');
 });
 
+it('mantiene marcada la opción en sus subpáginas (007)', function () {
+    config(['menu.opciones' => [
+        ['texto' => 'Staff', 'icono' => 'insignia', 'ruta' => 'administracion.staff', 'roles' => ['administradora']],
+    ]]);
+    $cuenta = User::factory()->staff()->create();
+
+    $this->actingAs(User::factory()->administradora()->create())->get(route('administracion.staff.editar', $cuenta))
+        ->assertSee('aria-current="page"', false);
+});
+
 it('no marca como actual una opción de otra ruta', function () {
     config(['menu.opciones' => [
         ['texto' => 'Otra sección', 'icono' => 'documento', 'ruta' => 'raiz', 'roles' => ['staff']],
@@ -56,10 +66,11 @@ it('no marca como actual una opción de otra ruta', function () {
 });
 
 it('muestra a la administradora solo las opciones declaradas para su rol', function () {
-    // En la 001 no había ninguna; la 003 agrega "Staff" (config/menu.php).
+    // En la 001 no había ninguna; la 003 agrega "Staff" y la 007, "Eventos" (config/menu.php).
     $html = $this->actingAs(User::factory()->administradora()->create())->get('/administracion')->getContent();
 
-    expect(substr_count($html, 'data-opcion-menu'))->toBe(1)
+    expect(substr_count($html, 'data-opcion-menu'))->toBe(2)
+        ->and($html)->toContain('href="'.route('administracion.eventos').'"')
         ->and($html)->toContain('href="'.route('administracion.staff').'"');
 });
 
