@@ -39,6 +39,10 @@ La 002 abre el sistema a personas reales: hasta ahora (001) solo se entraba con 
 - P: ¿Cómo corrige el padre un correo mal escrito antes de verificarlo? → R: Desde "Revisa tu correo", con el enlace "Corregir mi correo": escribe el correo nuevo y su contraseña actual, y el correo 1 se envía a la nueva dirección.
 - P: ¿Cómo obtiene la administradora su primera contraseña? → R: El paso de instalación crea la cuenta sin contraseña y le envía a la encargada el correo 2 ("Crea una nueva contraseña"); nadie más conoce su contraseña.
 
+### Sesión 2026-12-29 (issue #11)
+
+- P: Si el padre escribe mal su correo nuevo, quien tenga esa dirección puede recuperar la contraseña y quedarse con la cuenta y los datos de los hijos. ¿Cómo se evita? → R: El correo nuevo queda pendiente y el anterior se sigue usando para todo hasta verificar el nuevo. Se decidió el 2026-12-18 resolverlo antes de la 004. Reemplaza la segunda respuesta de la sesión 2026-12-17.
+
 ## Escenarios de usuario y pruebas *(obligatorio)*
 
 ### Historia de usuario 1 - Iniciar y cerrar sesión con correo y contraseña (Prioridad: P1)
@@ -117,7 +121,11 @@ Un padre con sesión abre "Mi cuenta" desde el menú lateral para corregir su no
 
 1. **Dado** un padre con sesión y correo verificado, **cuando** abre "Mi cuenta", **entonces** ve tres secciones (como en los diseños `P11` y `MP11`): "Datos de contacto" con su nombre, apellidos, teléfono y correo, y la etiqueta "Correo verificado"; "Cambiar contraseña"; y "Privacidad"; además del control para activar o desactivar los avisos de nuevos eventos.
 2. **Dado** "Datos de contacto", **cuando** el padre cambia su nombre, apellidos o teléfono con datos válidos y presiona "Guardar cambios", **entonces** los datos se guardan, ve un aviso de éxito y el cambio queda en la auditoría con los nombres de los campos modificados.
-3. **Dado** "Datos de contacto", **cuando** el padre cambia su correo, **entonces** el sistema le pide su contraseña actual; si es correcta, guarda el correo nuevo como no verificado, envía el correo 1 al correo nuevo, lleva al padre a "Revisa tu correo" (donde solo puede reenviar, comprobar o cerrar sesión hasta verificarlo) y registra el cambio en la auditoría; si la contraseña es incorrecta, no se guarda ningún cambio y el error aparece junto al campo de la contraseña.
+3. **Dado** "Datos de contacto", **cuando** el padre cambia su correo, **entonces** el sistema le pide su contraseña actual; si es correcta, guarda el correo nuevo como pendiente, envía el correo 1 a la dirección nueva y registra la solicitud en la auditoría. El padre sigue en "Mi cuenta" y usa su correo anterior para todo hasta que verifique el nuevo. Si la contraseña es incorrecta, no se guarda ningún cambio y el error aparece junto al campo de la contraseña.
+3a. **Dado** un padre con un correo pendiente, **cuando** abre "Mi cuenta", **entonces** ve su correo actual con "Correo verificado", el correo pendiente, y las opciones "Reenviar correo" y "Cancelar cambio".
+3b. **Dado** un padre con un correo pendiente, **cuando** abre con su sesión el enlace vigente que llegó a esa dirección, **entonces** el correo nuevo reemplaza al anterior y queda verificado, ve un aviso de éxito y el cambio queda en la auditoría.
+3c. **Dado** un correo pendiente, **cuando** el padre cancela el cambio, lo reemplaza por otro o restablece su contraseña con el correo 2, **entonces** el enlace enviado antes a la dirección pendiente deja de servir y su correo no cambia.
+3d. **Dado** un correo pendiente que otra cuenta registró mientras tanto, **cuando** el padre abre el enlace, **entonces** su correo no cambia, el pendiente se descarta y ve un aviso de que ese correo ya pertenece a otra cuenta.
 4. **Dado** "Datos de contacto", **cuando** un dato no es válido o el correo nuevo ya pertenece a otra cuenta, **entonces** nada se guarda y el error aparece junto a su campo.
 5. **Dado** "Cambiar contraseña", **cuando** el padre escribe su contraseña actual correcta y una nueva de al menos 8 caracteres repetida igual, **entonces** la contraseña cambia, su sesión actual sigue abierta, las demás sesiones de la cuenta se cierran, ve un aviso de éxito y el cambio queda en la auditoría.
 6. **Dado** "Cambiar contraseña", **cuando** la contraseña actual es incorrecta, la nueva es demasiado corta o no coincide con la repetición, **entonces** no cambia y el error aparece junto al campo correspondiente.
@@ -197,7 +205,10 @@ Quien instala el sistema (uno de los desarrolladores, o quien lo despliegue en e
 
 - **FR-025**: El sistema DEBE ofrecer "Mi cuenta" solo a las cuentas de padre con el correo verificado, como opción del menú lateral, y negarla en el servidor (403) a los demás roles. En la 002, la administradora y el staff cambian su contraseña solo con "Recuperar contraseña" (FR-021 a FR-024); su pantalla para editar datos y contraseña queda para una funcionalidad posterior.
 - **FR-026**: "Datos de contacto" DEBE permitir editar nombre(s), apellido paterno, apellido materno, teléfono y correo, con las mismas reglas que el registro (FR-013 a FR-015).
-- **FR-026a**: Cambiar el correo DEBE exigir la contraseña actual. Al guardarlo, el correo nuevo queda sin verificar, se envía el correo 1 a la dirección nueva y el padre queda limitado a "Revisa tu correo" (FR-018) hasta verificarla.
+- **FR-026a**: Cambiar el correo en "Mi cuenta" DEBE exigir la contraseña actual. El correo nuevo queda pendiente y se le envía el correo 1; hasta que se verifique, el sistema DEBE seguir usando el anterior para iniciar sesión, recuperar la contraseña y enviar avisos, y el padre conserva el acceso a sus páginas. Un correo pendiente NO DEBE servir para entrar ni para recuperar la contraseña, ni impide que otra persona registre esa dirección.
+- **FR-026b**: El correo pendiente reemplaza al anterior solo al abrir, con la sesión de esa cuenta, el enlace vigente enviado a esa dirección, y solo si ninguna otra cuenta lo usa en ese momento.
+- **FR-026c**: "Mi cuenta" DEBE mostrar el correo pendiente y permitir reenviar su enlace (con los límites de FR-020) o cancelar el cambio. Hay un solo correo pendiente por cuenta: pedir otro cambio lo reemplaza. Restablecer la contraseña con el correo 2 lo descarta, por si el cambio lo pidió otra persona.
+- **FR-026d**: "Corregir mi correo", desde "Revisa tu correo", conserva su comportamiento: la cuenta nunca ha tenido un correo verificado, así que no hay uno anterior que conservar.
 - **FR-027**: "Cambiar contraseña" DEBE pedir la contraseña actual, la nueva y su repetición; al cambiarla, conserva la sesión actual y cierra las demás sesiones de la cuenta.
 - **FR-028**: El padre DEBE poder activar y desactivar los avisos de nuevos eventos; la preferencia se guarda en la cuenta y, por defecto, está activada.
 - **FR-029**: "Mi cuenta" DEBE mostrar la etiqueta "Correo verificado" y la sección "Privacidad" con el texto de los diseños, marcando como pendiente el aviso de privacidad y el tiempo de conservación de los datos.
@@ -212,7 +223,7 @@ Quien instala el sistema (uno de los desarrolladores, o quien lo despliegue en e
 
 **Auditoría y privacidad**
 
-- **FR-032**: El sistema DEBE registrar en la auditoría, con la acción de la 001 y dentro del mismo cambio: inicio de sesión, cierre de sesión, intento fallido de inicio de sesión, cuenta de padre creada, correo verificado, contraseña restablecida por enlace, contraseña cambiada desde "Mi cuenta", datos de contacto editados (solo los nombres de los campos), correo cambiado (sin guardar el correo anterior ni el nuevo) y avisos activados o desactivados, y cuenta de administradora creada.
+- **FR-032**: El sistema DEBE registrar en la auditoría, con la acción de la 001 y dentro del mismo cambio: inicio de sesión, cierre de sesión, intento fallido de inicio de sesión, cuenta de padre creada, correo verificado, contraseña restablecida por enlace, contraseña cambiada desde "Mi cuenta", datos de contacto editados (solo los nombres de los campos), cambio de correo solicitado, cancelado y completado (sin guardar el correo anterior ni el nuevo) y avisos activados o desactivados, y cuenta de administradora creada.
 - **FR-033**: Un intento fallido se registra ligado a la cuenta si el correo escrito pertenece a una; si no, se registra sin cuenta y sin guardar el correo escrito. Ninguna contraseña se guarda en la auditoría, ni siquiera cifrada.
 - **FR-034**: Ningún correo, nombre, teléfono ni contraseña DEBE aparecer en direcciones, mensajes de error ni registros técnicos de la aplicación.
 

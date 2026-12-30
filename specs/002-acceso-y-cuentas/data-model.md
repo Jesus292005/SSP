@@ -16,6 +16,14 @@ Migración nueva: `database/migrations/2026_12_17_000000_agregar_contacto_y_avis
 
 `down()` quita las dos columnas y devuelve `password` a no nula. Si existen filas con `password` nula, `down()` falla con un error claro en lugar de inventar contraseñas.
 
+### `correo_pendiente` (issue #11)
+
+Migración nueva: `database/migrations/2026_12_30_000000_agregar_correo_pendiente_a_users_table.php`.
+
+| Columna | Tipo | Nulo | Notas |
+|---|---|---|---|
+| `correo_pendiente` | string(255), después de `email` | sí | Correo nuevo que falta verificar. **No es único**: así no impide que su dueño lo registre. Fuera de `$fillable` y en `$hidden`; lo escriben solo las acciones. |
+
 ### Columnas que la 002 usa sin cambiarlas
 
 - **De Laravel**: `email` (único, guardado en minúsculas), `email_verified_at` y `remember_token`. Este último no se usa, porque no hay "Recordarme" (FR-005).
@@ -51,8 +59,9 @@ Migración nueva: `database/migrations/2026_12_17_000000_agregar_contacto_y_avis
 
 ```
 [crear cuenta] ──► sin verificar ──(abre el enlace vigente)──► verificada
-                       ▲                                           │
-                       └──────(cambia su correo en "Mi cuenta")────┘
+                                                                   │
+              (cambia su correo en "Mi cuenta": sigue verificada    │
+               y guarda correo_pendiente hasta abrir el enlace) ◄──┘
   (sin verificar: "Corregir mi correo" cambia el correo y sigue sin verificar)
 ```
 
