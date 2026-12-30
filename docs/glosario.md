@@ -1,6 +1,6 @@
 # Glosario
 
-**Actualizado:** 2026-12-18
+**Actualizado:** 2026-12-30
 
 Términos del sistema y el nombre con el que aparecen en el código. Las especificaciones, el código y los manuales usan estos términos y no sinónimos.
 
@@ -25,9 +25,13 @@ Términos del sistema y el nombre con el que aparecen en el código. Las especif
 | Vínculo | `Menor::cuenta_id` | Relación entre un menor y la cuenta de su Tutor 1. |
 | Solicitud de vínculo | `SolicitudVinculo` | Petición de un padre para vincular a su cuenta a un menor registrado sin cuenta. La aprueba la administradora o la suplente. |
 | Evento | `Evento` | Taller de un solo día. Se nombra "Evento del <día> de <mes>". |
+| Estado del evento | `EstadoEvento` | Borrador, inscripciones abiertas, en curso, finalizado o cancelado. |
+| Borrador | `EstadoEvento::Borrador` | Evento en preparación: solo lo ven la administradora y la suplente. |
+| Staff asignado | `Evento::staff()`, `User::eventosAsignados()` | Personas de staff que apoyan en un evento. |
 | Cupo | `Evento::cupo` | Número máximo de menores confirmados. |
 | Lleno | `Evento::estaLleno()` | Etiqueta que se muestra cuando los confirmados igualan el cupo. No es un estado. |
 | Abrir inscripciones | `AbrirInscripciones` | Hace visible el evento para los padres y envía el correo "Nuevo evento". |
+| Cancelar evento | `CancelarEvento` | Cancela un evento con inscripciones abiertas, con un mensaje opcional. |
 | Comenzar evento | `ComenzarEvento` | Pasa el evento a "en curso" y da acceso al staff asignado. |
 | Finalizar evento | `FinalizarEvento` | Cierra el evento y retira el acceso del staff. |
 | Inscripción | `Inscripcion` | Registro de un menor en un evento: su estado, consentimiento y asistencia. |

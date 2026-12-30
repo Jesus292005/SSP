@@ -116,14 +116,29 @@ Cada funcionalidad actualiza esta lista antes de abrir su pull request, para que
 | Falla de correo en la administración | `bootstrap/app.php` | El `render` de `TransportExceptionInterface` responde `back()->withInput()` con un aviso de error en `administracion.staff.*` y `administracion.suplencias.*`; en `administracion.staff.invitar` agrega el *flash* `abrir_invitar`. | 003 |
 | Sección "Staff" | `routes/web.php`, `app/Http/Controllers/Administracion/` y `resources/views/administracion/staff/` | `administracion.staff*` y `administracion.suplencias.quitar`; las acciones de cada fila van en `partes/acciones-de-la-fila.blade.php`, cada una con su `@can`. Rutas de activación `staff.activar` y `staff.activar.guardar` (fuera del grupo con sesión, sin `guest`) y `staff.cuenta-activada`. | 003 |
 | `DemoStaffSeeder` | `database/seeders/Demo/DemoStaffSeeder.php` | Suplencia vigente para la primera cuenta de staff, la última desactivada y una invitación sin aceptar. "Entrar como…" solo lista staff que puede entrar. | 003 |
+| Modelo `Evento` y enum `EstadoEvento` | `app/Models/Evento.php` y `app/Enums/EstadoEvento.php` | Estados (`etiqueta()`, `color()`, `tono()`). Textos para vistas y correos: `fechaParaMostrar()`, `fechaCorta()`, `horarioParaMostrar()` y `lugarParaMostrar()`; `datosObligatoriosVacios()`, `datosQueFaltanParaAbrir()`, `lugaresDisponibles($confirmados)`, `estaLleno($confirmados)` y `esDeHoy()`. *Scopes* `sinTerminar()`, `porComenzar()`, `finalizados()`, `visiblesParaPadres()`, `visiblesParaStaff()` y `ordenados()`. `token_entrada` y `secreto_salida` están en `$hidden`. `User::eventosAsignados()`. | 007 |
+| `EventoFactory` | `database/factories/EventoFactory.php` | Borrador completo; estados `incompleto()`, `inscripcionesAbiertas()`, `enCurso()`, `finalizado()` y `cancelado()`. | 007 |
+| `EventoPolicy` | `app/Policies/EventoPolicy.php` | `verLista`, `crear`, `ver`, `editar`, `eliminar`, `abrirInscripciones`, `cancelar` y `asignarStaff`: administradora o suplente, según el estado. | 007 |
+| Acciones de la 007 | `app/Acciones/` | `CrearEvento`, `EditarEvento`, `EliminarEvento`, `AbrirInscripciones`, `AsignarStaff`, `CancelarEvento`, `SincronizarStaffDelEvento` (altas y bajas auditadas; úsala siempre para `evento_staff`) y `ObtenerStaffAsignable`. Bloquean la fila del evento y vuelven a revisar el estado. | 007 |
+| `ContarInscripciones` y `ObtenerPadresInscritos` | `app/Acciones/` | Confirmados y lista de espera por evento, y cuentas de los padres inscritos. **Devuelven ceros y una lista vacía hasta la 008**, que cambia solo su cuerpo. Se resuelven con el contenedor; las pruebas los sustituyen con `tests/Fixtures/InscripcionesSimuladas.php`. | 007 |
+| Trabajo `EnviarCorreoACuentas` | `app/Jobs/EnviarCorreoACuentas.php` y `config/mail.php` (`cola`, `COLA_DE_CORREOS`) | `despuesDeGuardar($correo, $ids)` dentro de la transacción: un correo por cuenta, en segundo plano y solo si la transacción termina bien. Úsalo para cualquier correo a varias cuentas. Ver `docs/manual-tecnico/correos-en-segundo-plano.md`. | 007 |
+| Correos 4, 6, 8 y 9 | `app/Mail/` (`NuevoEvento`, `EventoCancelado`, `CambioEnElEvento` y `AsignacionAUnEvento`) y `resources/views/correos/` | Copian los textos del evento al crearse. `correos.datos-del-evento` pinta fecha, horario y lugar. | 007 |
+| Rutas de eventos | `routes/web.php` y `specs/007-eventos/contracts/rutas.md` | `administracion.eventos*`, `familias.eventos` y `staff.inicio` ("Mis eventos", ya no es provisional). | 007 |
+| `<x-fecha-de-evento>`, `<x-menu-de-acciones>` y `<x-casillas-de-staff>` | `resources/views/components/` | Bloque de mes y día (`fecha`, `tono`), menú "···" accesible con teclado (`id`, `etiqueta`, *slot*) y casillas para asignar staff. `<x-campo>` agrega `tipo="textarea"` y `ejemplo`; `<x-icono>`, `mas`, `puntos` y `candado`. | 007 |
+| `DemoEventosSeeder` | `database/seeders/Demo/DemoEventosSeeder.php` | Eventos en los cinco estados, con staff asignado. | 007 |
 
 **Avisos para la 003:** resueltos. No se dispara `Registered` al invitar, y el Gate `acceder-como-rol` usa `rolEfectivo()`.
 
 **Avisos para las siguientes funcionalidades (de la 003):**
 
 - **004 (Google)**: la acción de entrar con Google debe rechazar a la staff no activa, igual que `IniciarSesion` (lanzar `CuentaDesactivada`), y activar la cuenta con `MetodoActivacion::Google` usando `ActivarCuentaDeStaff` o una variante. Agrega "Continuar con Google" a `staff/activar-cuenta` y la mención en el correo 3.
-- **007 (eventos)**: "Mis eventos" del staff usa `rol === Rol::Staff`, no el rol efectivo. Decide qué pasa con las asignaciones de una cuenta desactivada y agrega "Asignar a eventos" a la ventana "Invitar staff", la columna "Eventos asignados" y "Te asignaron a" en "Tu cuenta está lista".
 - **006 a 016**: la suplente vigente entra a todas las páginas de `administradora` por el Gate. Si una acción es exclusiva de la administradora (nombrar suplentes, gestionar staff, consultar la auditoría), protégela con una Policy que exija `RolEfectivo::Administradora` (ver `specs/003-staff-y-suplencias/contracts/rol-efectivo.md`).
+
+**Avisos para las siguientes funcionalidades (de la 007):**
+
+- **008 (inscripciones)**: completa el cuerpo de `ContarInscripciones` y `ObtenerPadresInscritos`, sin cambiar lo que reciben y devuelven. Al confirmar, bloquea primero la fila del evento (`lockForUpdate`) y después cuenta: así el cupo no falla con dos peticiones a la vez. Agrega la confirmación a `familias/eventos`: el botón del correo 4 ya lleva ahí.
+- **009 (día del evento)**: agrega "Comenzar" y "Finalizar" a `EventoPolicy` y a la lista, guarda `comenzado_en` y `finalizado_en`, y activa "Entrar al evento" en "Mis eventos" (hoy aparece deshabilitado). El acceso del staff exige estar asignado y que el evento esté en curso.
+- **012 (QR)**: `token_entrada` y `secreto_salida` ya se generan al crear cada evento. No los muestres fuera de sus pantallas ni los registres en la auditoría.
 
 ===
 

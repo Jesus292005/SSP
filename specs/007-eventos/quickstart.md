@@ -43,3 +43,18 @@ En 360 px y en escritorio, con el escenario demo:
 4. **Staff**: "Mis eventos" muestra sus eventos y ningún borrador. **Suplente**: tiene "Eventos" y "Mis eventos".
 5. **Padre**: ve los eventos abiertos y en curso, y el lleno no aparece hasta la 008.
 6. Invita a una persona con un evento marcado, actívala desde Mailpit y revisa "Te asignaron a".
+
+## Resultado de la revisión en el navegador (T041)
+
+2026-12-30, Chromium con el escenario demo, en 360, 1024, 1280 y 1440 px. No se probó en un celular físico.
+
+| Punto | Resultado |
+|---|---|
+| 1 | Correcto. "Evento del 8 de febrero" y "Horario por definir"; el menú "···" se abre con el teclado, Escape lo cierra y devuelve el foco; abrir un borrador incompleto lleva a editar con los campos marcados. |
+| 2 | Correcto. La página respondió en 0.15 s; llegaron 20 correos "Nuevo evento" (uno por padre verificado) y 2 "Te asignaron a", cada uno con un solo destinatario. |
+| 3 | Correcto. 2 correos "Cambio en" con el dato anterior y el nuevo, y 2 "Se canceló" con el mensaje en dos líneas. |
+| 4 | Correcto. |
+| 5 | Correcto. "Lleno" se comprueba en las pruebas automáticas con inscripciones simuladas. |
+| 6 | Correcto. |
+
+Sin errores en la consola ni desplazamiento horizontal. Se corrigió que, a 1024 px, la etiqueta "Inscripciones abiertas" quedara encima del cupo: las listas de "Eventos" y "Staff" son tarjetas hasta 1280 px.

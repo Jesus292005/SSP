@@ -25,7 +25,7 @@ Tablas de `docs/modelo-de-datos.md`, sin cambios en sus columnas. Ninguna fecha 
 
 ## Enum `EstadoEvento`
 
-`borrador` (gris), `inscripciones_abiertas` (azul), `en_curso` (verde), `finalizado` (gris), `cancelado` (rojo). Métodos `etiqueta()` y `color()`.
+`borrador` (gris), `inscripciones_abiertas` (azul), `en_curso` (verde), `finalizado` (gris), `cancelado` (rojo). Métodos `etiqueta()`, `color()` y `tono()` (color del bloque de la fecha).
 
 | Desde | Hacia | Acción | Condición |
 |---|---|---|---|
@@ -39,7 +39,7 @@ Tablas de `docs/modelo-de-datos.md`, sin cambios en sus columnas. Ninguna fecha 
 - `staff()`: relación con `users` por `evento_staff`. `creadoPor()`.
 - `nombrePorFecha(CarbonInterface)`, `datosQueFaltanParaAbrir()`, `lugaresDisponibles(int $confirmados)` y `estaLleno(int $confirmados)`.
 - Textos para las vistas y los correos: `fechaParaMostrar()` ("Viernes 27 de noviembre de 2026"), `horarioParaMostrar()` ("09:00 – 13:00" o "Horario por definir") y `lugarParaMostrar()`.
-- *Scopes*: `proximosYEnCurso()`, `finalizados()`, `visiblesParaPadres()` (en curso, o abiertas con fecha de hoy en adelante), `visiblesParaStaff()` (todos menos borrador), `sinTerminar()` (borrador, abiertas y en curso) y `ordenados()` (FR-014).
+- *Scopes*: `finalizados()`, `visiblesParaPadres()` (en curso, o abiertas con fecha de hoy en adelante), `visiblesParaStaff()` (todos menos borrador), `sinTerminar()` (borrador, abiertas y en curso; es también el filtro "Próximos y en curso"), `porComenzar()` (borrador y abiertas) y `ordenados()` (FR-014).
 
 `User` agrega `eventosAsignados()`.
 

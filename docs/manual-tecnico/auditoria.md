@@ -115,8 +115,15 @@ Cada funcionalidad agrega aquí las acciones que registra.
 | `suplencia.otorgada` | 003 | "Dar permisos de administradora" (`DarPermisosDeAdministradora`) | `{"user_id": <id>, "inicio": "<fecha>", "fin": "<fecha>"}` |
 | `suplencia.revocada` | 003 | "Quitar" (`QuitarSuplencia`) | `{"motivo": "quitada"}` |
 | `suplencia.revocada` | 003 | Al desactivar la cuenta, una por cada suplencia programada o vigente (`DesactivarCuentaDeStaff`) | `{"motivo": "cuenta_desactivada"}` |
+| `evento.creado` | 007 | Crear un evento (`CrearEvento`) | Los datos iniciales del evento |
+| `evento.editado` | 007 | "Editar" con al menos un cambio (`EditarEvento`); sin cambios no se registra | `{"<campo>": {"antes": …, "despues": …}}`, solo de los que cambiaron |
+| `evento.eliminado` | 007 | "Eliminar" un borrador (`EliminarEvento`), con el id del evento borrado | `{"nombre": "…", "fecha": "…"}` |
+| `evento.inscripciones_abiertas` | 007 | Abrir inscripciones, desde la lista o al guardar (`AbrirInscripciones`) | `null` |
+| `evento.cancelado` | 007 | "Cancelar evento" (`CancelarEvento`) | `{"mensaje": "…"}` |
+| `evento.staff_asignado` | 007 | Una por cada persona asignada (`SincronizarStaffDelEvento`; también al invitar con eventos) | `{"user_id": <id>}` |
+| `evento.staff_quitado` | 007 | Una por cada persona quitada (`SincronizarStaffDelEvento`) o al desactivar su cuenta (`DesactivarCuentaDeStaff`) | `{"user_id": <id>}`, con `"motivo": "cuenta_desactivada"` en el segundo caso |
 
-Ningún registro guarda contraseñas, correos, nombres ni teléfonos como valores.
+Ningún registro guarda contraseñas, correos, teléfonos ni nombres de personas como valores. Los de eventos sí guardan los datos del evento (nombre, lugar, horario…), que no son personales; nunca los códigos de entrada y salida.
 
 ## Cómo se prueba
 
