@@ -13,7 +13,7 @@
     <div class="mt-8 flex flex-col gap-4">
         <section class="rounded-xl border border-borde bg-white p-4" aria-labelledby="titulo-ya-activaste">
             <h2 id="titulo-ya-activaste" class="font-semibold">¿Ya activaste tu cuenta?</h2>
-            <p class="mt-2 text-sm text-texto-secundario">Entra con tu correo y contraseña. Si no recuerdas tu contraseña, usa "¿Olvidaste tu contraseña?".</p>
+            <p class="mt-2 text-sm text-texto-secundario">{{ \App\Google\Google::estaConfigurado() ? 'Entra con tu correo y contraseña, o con "Continuar con Google".' : 'Entra con tu correo y contraseña.' }} Si no recuerdas tu contraseña, usa "¿Olvidaste tu contraseña?".</p>
             <x-boton :href="route('login')" variante="secundario" ancho-completo class="mt-4">Ir a iniciar sesión</x-boton>
         </section>
 

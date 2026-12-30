@@ -106,6 +106,22 @@ class UserFactory extends Factory
     }
 
     /**
+     * Cuenta vinculada a Google que conserva su contraseña (004).
+     */
+    public function conGoogle(?string $googleId = null): static
+    {
+        return $this->state(fn (array $attributes) => ['google_id' => $googleId ?? fake()->unique()->numerify('#####################')]);
+    }
+
+    /**
+     * Cuenta que solo entra con Google (004).
+     */
+    public function soloGoogle(?string $googleId = null): static
+    {
+        return $this->conGoogle($googleId)->sinContrasena();
+    }
+
+    /**
      * Padre que desactivó los avisos de nuevos eventos (002).
      */
     public function sinAvisos(): static

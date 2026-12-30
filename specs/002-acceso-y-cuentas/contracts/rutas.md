@@ -16,8 +16,8 @@ Con sesión, el middleware `guest` redirige a `Rol::rutaInicio()` (FR-009).
 | POST | `/crear-cuenta` | `registro.guardar` | `RegistroController@guardar` (`CrearCuentaRequest` → `CrearCuentaDePadre`); limitador `crear-cuenta` | Correcto: inicia sesión, envía el correo 1 y redirige a `verification.notice` con un aviso de éxito. Error de validación: regresa con los errores y los datos (sin contraseñas). Si se rebasa el límite por IP: `back()` con un aviso de advertencia. |
 | GET | `/recuperar-contrasena` | `password.request` | Fortify `PasswordResetLinkController@create` → `Fortify::requestPasswordResetLinkView` | Vista `acceso/recuperar-contrasena`. Con `enlace_enviado` en la sesión, muestra la caja "Revisa tu correo" y "Enviar de nuevo". |
 | POST | `/recuperar-contrasena` | `password.email` | Fortify `PasswordResetLinkController@store`; limitador `recuperar-contrasena` | **Siempre** `back()->withInput(['email'])->with('enlace_enviado', true)`, exista o no el correo (research §5). Si se rebasa el límite por IP: `back()` con un aviso de advertencia. |
-| GET | `/restablecer-contrasena/{token}` | `password.reset` | `NuevaContrasenaController@mostrar` | Parámetro `cuenta` (correo cifrado) en la consulta. Válido y vigente: vista `acceso/nueva-contrasena`. Vencido, usado o alterado: vista `acceso/enlace-no-valido` con el botón "Pedir un enlace nuevo" (→ `password.request`). |
-| POST | `/restablecer-contrasena` | `password.update` | `NuevaContrasenaController@guardar` (`CrearNuevaContrasenaRequest` → `RestablecerContrasena`) | Correcto: redirige a `login` con un aviso de éxito. Token no válido: vista `acceso/enlace-no-valido`. Error de validación: regresa con los errores. |
+| GET | `/restablecer-contrasena/{token}` | `password.reset` | `NuevaContrasenaController@mostrar` | Parámetro `cuenta` (correo cifrado) en la consulta. Válido y vigente: vista `acceso/nueva-contrasena`. Vencido, usado o alterado: vista `acceso/enlace-no-valido` con el botón "Pedir un enlace nuevo" (→ `password.request`). Desde la 004 también se abre con sesión (004, FR-019a). |
+| POST | `/restablecer-contrasena` | `password.update` | `NuevaContrasenaController@guardar` (`CrearNuevaContrasenaRequest` → `RestablecerContrasena`) | Correcto: redirige a `login` con un aviso de éxito. Token no válido: vista `acceso/enlace-no-valido`. Error de validación: regresa con los errores. Con la sesión de la misma cuenta, la cierra; con la de otra, no cambia nada y pide cerrarla (004, FR-019a). |
 
 ## Rutas con sesión
 
@@ -65,5 +65,5 @@ La 001 ya declara las rutas `administracion.inicio`, `staff.inicio` y `familias.
 | `verification.notice`, `verification.comprobar`, `verification.send`, `verification.verify`, `verification.corregir` y `verification.corregir.guardar` | 403 | 403 | Permitido | Redirige a `login` |
 | `verification.verify` con la firma vencida o alterada | — | — | `verification.notice` con un aviso de error; el correo no se verifica | Redirige a `login` |
 | `verification.verify` con el `id` de otra cuenta | — | — | Ninguna de las dos cuentas cambia | — |
-| `login`, `registro`, `password.request` y `password.reset` con sesión | Redirige a su inicio | Redirige a su inicio | Redirige a `verification.notice` | — |
+| `login`, `registro` y `password.request` con sesión | Redirige a su inicio | Redirige a su inicio | Redirige a `verification.notice` | — |
 | `cerrar-sesion` por GET | 404 o 405 (solo se acepta POST) | — | — | — |

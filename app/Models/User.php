@@ -40,6 +40,7 @@ use Illuminate\Notifications\Notifiable;
  * @property string|null $correo_pendiente
  * @property CarbonInterface|null $email_verified_at
  * @property string|null $password
+ * @property string|null $google_id
  * @property-read InvitacionStaff|null $invitacionVigente
  */
 class User extends Authenticatable implements MustVerifyEmail
@@ -81,6 +82,7 @@ class User extends Authenticatable implements MustVerifyEmail
      */
     protected $hidden = [
         'correo_pendiente',
+        'google_id',
         'password',
         'remember_token',
     ];
@@ -131,6 +133,23 @@ class User extends Authenticatable implements MustVerifyEmail
     public function tieneContrasena(): bool
     {
         return $this->password !== null && $this->password !== '';
+    }
+
+    /**
+     * Si la cuenta está vinculada a una cuenta de Google (004).
+     */
+    public function tieneGoogle(): bool
+    {
+        return $this->google_id !== null;
+    }
+
+    /**
+     * Si el estado de la cuenta permite entrar. Es el único lugar que lo decide (004, FR-034): lo
+     * usan todas las formas de entrar, el restablecimiento de contraseña y el Gate acceder-como-rol.
+     */
+    public function puedeEntrar(): bool
+    {
+        return $this->rol !== Rol::Staff || $this->esStaffActiva();
     }
 
     /**
@@ -212,7 +231,7 @@ class User extends Authenticatable implements MustVerifyEmail
      */
     public function sendPasswordResetNotification($token): void
     {
-        if ($this->rol === Rol::Staff && $this->estado_staff !== EstadoCuentaStaff::Activa) {
+        if (! $this->puedeEntrar()) {
             return;
         }
 

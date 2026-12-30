@@ -30,6 +30,11 @@ class RestablecerContrasena
      */
     public function ejecutar(array $credenciales): string
     {
+        // Un enlace pedido antes de desactivar la cuenta ya no sirve (004, FR-034).
+        if (User::query()->where('email', $credenciales['email'])->first()?->puedeEntrar() === false) {
+            return Password::INVALID_USER;
+        }
+
         /** @var string $estado */
         $estado = Password::broker()->reset(
             [

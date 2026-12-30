@@ -178,7 +178,7 @@ Quien instala el sistema (uno de los desarrolladores, o quien lo despliegue en e
 - **FR-006**: Al cerrar sesión, el sistema DEBE invalidar la sesión, regenerar el token de protección de formularios y llevar a la persona a "Iniciar sesión". Cerrar sesión solo se acepta como envío de formulario protegido.
 - **FR-007**: Las sesiones DEBEN guardarse en la base de datos y vencer tras 60 minutos de inactividad para todos los roles; al vencer, la siguiente página que se pida lleva a "Iniciar sesión" con un aviso de sesión vencida.
 - **FR-008**: Las cookies de sesión DEBEN tener los atributos `Secure`, `HttpOnly` y `SameSite=Lax`.
-- **FR-009**: Las pantallas de iniciar sesión, crear cuenta y recuperar contraseña DEBEN estar disponibles solo sin sesión; con sesión, llevan a la página inicial del rol.
+- **FR-009**: Las pantallas de iniciar sesión, crear cuenta y recuperar contraseña DEBEN estar disponibles solo sin sesión; con sesión, llevan a la página inicial del rol. Desde la 004, el enlace del correo 2 también se abre con la sesión de la misma cuenta; con la de otra, pide cerrarla (004, FR-019a).
 - **FR-010**: La pantalla de iniciar sesión DEBE mostrar el aviso "Modo demo" de la 001, que solo aparece con el modo demo activo.
 - **FR-011**: "Iniciar sesión" DEBE reemplazar a la entrada provisional de la 001 como destino de quien no tiene sesión, también con el modo demo activo, y "Cerrar sesión" DEBE usar el cierre real en lugar del de modo demo.
 

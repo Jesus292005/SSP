@@ -9,6 +9,11 @@ Abre la dirección del sistema en el navegador de tu celular o computadora. Ver�
 
 El sistema te lleva a la página inicial de tu rol. Si antes intentabas abrir otra página, te regresa a ella (si tu cuenta puede verla).
 
+También puedes tocar **"Continuar con Google"** y elegir tu cuenta. Funciona si el correo de Google es el mismo de tu cuenta en el sistema (las cuentas UABC son de Google). Puedes seguir usando tu contraseña.
+
+- Si ese correo no tiene cuenta, el sistema te lo dice y te muestra cómo crearla.
+- La primera vez, tu cuenta queda vinculada a esa cuenta de Google. Después entra siempre con la misma.
+- Si nunca habías verificado tu correo, por seguridad se quita la contraseña anterior. Puedes crear otra.
 - Si el correo o la contraseña no son correctos, verás "El correo o la contraseña no son correctos." Por seguridad, el mensaje no dice cuál de los dos está mal.
 - Después de 5 intentos fallidos en un minuto, el sistema te pide esperar unos segundos antes de volver a intentarlo.
 - Si eres madre, padre o tutor y todavía no tienes cuenta, toca **"Crea tu cuenta"** (ver [Padres y tutores](padres.md#crear-tu-cuenta)).
@@ -25,6 +30,7 @@ El sistema te lleva a la página inicial de tu rol. Si antes intentabas abrir ot
 Al guardar la nueva contraseña se cierran las sesiones que tuvieras abiertas en otros dispositivos.
 
 - Por seguridad, el sistema muestra "Revisa tu correo" aunque el correo no esté registrado. Si no te llega, revisa la carpeta de spam y que el correo sea el de tu cuenta, y usa "Enviar de nuevo".
+- Si abres el enlace con la sesión de otra persona en ese navegador, el sistema te pide cerrarla primero.
 - Si el enlace venció o ya lo usaste, verás "El enlace venció o ya se usó": toca "Pedir un enlace nuevo". Al pedir un enlace nuevo, el anterior deja de servir.
 
 ## El menú

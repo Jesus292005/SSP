@@ -9,6 +9,8 @@ Las familias inscriben a sus hijas e hijos en los eventos del programa.
 3. Toca "Crear cuenta". Tu sesión se inicia y ves **"Revisa tu correo"**.
    Si desde la misma red (por ejemplo, el wifi de la FIAD) se intentan muchas cuentas en una hora, el sistema pide esperar unos minutos.
 
+**Con Google**: toca "Continuar con Google", elige tu cuenta y, en **"Completa tus datos"**, revisa tu nombre y escribe tu teléfono. Google suele juntar los dos apellidos: deja en "Apellido paterno" solo el paterno. No necesitas contraseña ni verificar tu correo.
+
 Si el correo ya tiene una cuenta, verás "Ya existe una cuenta con este correo. Inicia sesión o recupera tu contraseña."
 
 ## Verificar tu correo
@@ -47,6 +49,7 @@ En el menú, toca **"Mi cuenta"**. Ahí puedes:
   - **Para cambiar tu correo** escribe también tu **contraseña actual**. Te enviamos "Confirma tu correo" a la nueva dirección. **Hasta que abras ese enlace, sigues entrando y recibiendo avisos con tu correo anterior.** Mientras tanto, "Mi cuenta" muestra el correo nuevo y puedes tocar "Reenviar correo" o "Cancelar cambio". Si recuperas tu contraseña antes de confirmarlo, el cambio se cancela.
 - **Avisos de nuevos eventos**: marca o desmarca la casilla y toca "Guardar". Están activados al crear tu cuenta.
 - **Cambiar contraseña**: escribe tu contraseña actual y la nueva dos veces. Tu sesión sigue abierta en este dispositivo y se cierran las de otros dispositivos.
+- **Crear contraseña**: aparece en lugar de "Cambiar contraseña" si solo entras con Google. Toca "Enviarme el enlace" y abre el correo que te llega. Para cambiar tu correo, primero crea una contraseña.
 - **Privacidad**: quién puede ver los datos de tus hijos.
 
 ## Tu página inicial

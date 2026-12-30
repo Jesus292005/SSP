@@ -95,6 +95,18 @@ Todas las fechas se guardan y se muestran en `America/Tijuana`. **El `.env` debe
 - **Convención**: las migraciones no usan valores por defecto de la base para fechas (`useCurrent()`, `CURRENT_TIMESTAMP`); las acciones guardan `now()`. `tests/Feature/Entorno/ZonaHorariaTest.php` lo comprueba.
 - **Datos locales anteriores a la 003**: se guardaron en UTC. No se migran: regenera la base con `./vendor/bin/sail artisan migrate:fresh` (o `demo:preparar`).
 
+### "Continuar con Google" (opcional)
+
+Sin las credenciales, el botón no aparece y todo lo demás funciona. Para probarlo:
+
+1. Entra a [Google Cloud](https://console.cloud.google.com/) y elige el proyecto del equipo, o crea uno.
+2. En **Google Auth Platform**, llena el nombre de la aplicación y los correos de contacto, con público **Externo**. Solo se usan los permisos básicos (`openid`, `email` y `profile`), así que no hacen falta usuarios de prueba.
+3. En **Clientes**, crea uno de tipo **Aplicación web** con la URI de redireccionamiento autorizada `https://localhost/google/regreso`.
+4. Copia el ID y el secreto a tu `.env`, en `GOOGLE_CLIENT_ID` y `GOOGLE_CLIENT_SECRET`. **Nunca los subas al repositorio ni los compartas por chat.**
+5. Revisa que `APP_URL` sea `https://localhost`: con ella se arma la dirección de regreso.
+
+Google no acepta una IP como dirección de regreso: "Continuar con Google" solo se prueba en la computadora, no desde un celular en la red local. En producción se agrega la dirección del dominio (`https://<dominio>/google/regreso`) al cliente y las dos variables al servidor.
+
 ## 4. Correo local con Mailpit
 
 En local, ningún correo sale a internet: todos llegan a Mailpit. El `.env` ya trae `MAIL_MAILER=smtp`, `MAIL_HOST=mailpit` y `MAIL_PORT=1025`. Los correos de eventos salen en segundo plano; no hay que levantar nada más (ver [correos en segundo plano](correos-en-segundo-plano.md)).

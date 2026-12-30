@@ -1,10 +1,12 @@
 {{--
     Iniciar sesión (002, historia 1; diseños admin/01, admin/M01, padres/P01, padres/MP00 y
-    staff/MS00). Sin "Continuar con Google" ni "Recordarme" (FR-036 y FR-005).
+    staff/MS00). Sin "Recordarme" (FR-005). "Continuar con Google" es de la 004.
 --}}
 <x-layouts.acceso titulo="Iniciar sesión">
     <h1 class="text-3xl font-bold">Iniciar sesión</h1>
     <p class="mt-2 text-texto-secundario">Entra con el correo y la contraseña de tu cuenta.</p>
+
+    <x-rechazo-google class="mt-6" />
 
     <form method="POST" action="{{ route('login.store') }}" class="mt-8 flex flex-col gap-5" novalidate>
         @csrf
@@ -16,6 +18,11 @@
         </x-campo>
         <x-boton ancho-completo>Iniciar sesión</x-boton>
     </form>
+
+    @if (\App\Google\Google::estaConfigurado())
+        <x-separador class="my-6">o</x-separador>
+        <x-boton-google :accion="route('google.continuar')" :origen="\App\Enums\OrigenConGoogle::IniciarSesion" />
+    @endif
 
     <div class="mt-8 border-t border-borde pt-6">
         <p>

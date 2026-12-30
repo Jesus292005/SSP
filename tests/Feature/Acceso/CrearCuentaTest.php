@@ -39,7 +39,7 @@ it('muestra el formulario de crear cuenta con sus campos y el regreso a iniciar 
         ->assertSee('autocomplete="tel"', false)
         ->assertSee('autocomplete="new-password"', false)
         ->assertSee('Mínimo 8 caracteres.')
-        ->assertDontSee('Continuar con Google');
+        ->assertSeeInOrder(['Continuar con Google', 'name="nombre"'], false);
 });
 
 it('crea la cuenta de padre sin verificar, inicia sesión y lleva a "Revisa tu correo"', function () {

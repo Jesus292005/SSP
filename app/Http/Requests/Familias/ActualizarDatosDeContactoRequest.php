@@ -42,8 +42,11 @@ class ActualizarDatosDeContactoRequest extends FormRequest
             'apellido_paterno' => ['required', 'string', 'max:100'],
             'apellido_materno' => ['nullable', 'string', 'max:100'],
             'telefono' => ['required', 'digits:10'],
-            'email' => ['required', 'string', 'email', 'max:255', Rule::unique('users', 'email')->ignore($cuenta->id)],
-            'contrasena_actual' => $cambiaElCorreo ? ['required', 'string', 'current_password'] : ['nullable'],
+            // Sin contraseña no hay con qué confirmar el cambio de correo (004, FR-020).
+            'email' => $cuenta->tieneContrasena()
+                ? ['required', 'string', 'email', 'max:255', Rule::unique('users', 'email')->ignore($cuenta->id)]
+                : ['required', Rule::in([$cuenta->email])],
+            'contrasena_actual' => $cambiaElCorreo && $cuenta->tieneContrasena() ? ['required', 'string', 'current_password'] : ['nullable'],
         ];
     }
 
@@ -54,6 +57,7 @@ class ActualizarDatosDeContactoRequest extends FormRequest
     {
         return [
             ...$this->mensajesDeContacto(),
+            'email.in' => 'Crea una contraseña antes de cambiar tu correo.',
             'contrasena_actual.required' => 'Escribe tu contraseña actual para cambiar tu correo.',
         ];
     }

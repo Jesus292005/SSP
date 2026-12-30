@@ -68,7 +68,7 @@
 
                 <p class="flex gap-3 rounded-lg bg-informativo-suave p-4 text-sm text-informativo-oscuro sm:col-span-2">
                     <x-icono nombre="info" class="mt-0.5 size-5 shrink-0" />
-                    <span>Recibirá un correo para crear su contraseña. Solo verá datos de menores en los eventos asignados y mientras estén en curso.</span>
+                    <span>{{ \App\Google\Google::estaConfigurado() ? 'Recibirá un correo para activar su cuenta con Google o con una contraseña.' : 'Recibirá un correo para crear su contraseña.' }} Solo verá datos de menores en los eventos asignados y mientras estén en curso.</span>
                 </p>
             </div>
 

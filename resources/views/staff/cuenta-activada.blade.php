@@ -1,6 +1,6 @@
 {{--
     Tu cuenta está lista (003, historia 1; diseños staff/S08 y staff/MS08). "Te asignaron a"
-    es de la 007 (FR-025). Sin la mención de Google hasta la 004 (FR-037).
+    es de la 007 (FR-025). La contraseña solo se menciona si la cuenta tiene una (004, FR-032).
 --}}
 <x-layouts.acceso titulo="Tu cuenta está lista">
     <span class="flex size-16 items-center justify-center rounded-full bg-exito-suave text-exito-oscuro">
@@ -8,7 +8,15 @@
     </span>
 
     <h1 class="mt-6 text-3xl font-bold">Tu cuenta está lista</h1>
-    <p class="mt-2 text-texto-secundario">A partir de ahora entras con <strong class="font-semibold wrap-anywhere text-texto">{{ $cuenta->email }}</strong> y tu contraseña.</p>
+    <p class="mt-2 text-texto-secundario">A partir de ahora entras con
+        @if (! $cuenta->tieneContrasena())
+            "Continuar con Google" y la cuenta <strong class="font-semibold wrap-anywhere text-texto">{{ $cuenta->email }}</strong>.
+        @elseif (\App\Google\Google::estaConfigurado())
+            <strong class="font-semibold wrap-anywhere text-texto">{{ $cuenta->email }}</strong>, con tu contraseña o con "Continuar con Google".
+        @else
+            <strong class="font-semibold wrap-anywhere text-texto">{{ $cuenta->email }}</strong> y tu contraseña.
+        @endif
+    </p>
 
     @if ($eventos->isNotEmpty())
         <section aria-labelledby="titulo-asignaciones" class="mt-8">

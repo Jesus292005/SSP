@@ -6,6 +6,7 @@ use App\Acciones\ActualizarDatosDeContacto;
 use App\Acciones\CambiarAvisos;
 use App\Acciones\CambiarContrasena;
 use App\Acciones\CancelarCambioDeCorreo;
+use App\Acciones\EnviarEnlaceParaCrearContrasena;
 use App\Enums\TipoAviso;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Familias\ActualizarDatosDeContactoRequest;
@@ -92,6 +93,24 @@ class MiCuentaController extends Controller
             'titulo' => 'Cancelamos el cambio',
             'texto' => 'Tu correo sigue siendo el mismo.',
         ]);
+    }
+
+    public function enviarEnlaceParaCrearContrasena(Request $request, EnviarEnlaceParaCrearContrasena $enviarEnlace): RedirectResponse
+    {
+        /** @var User $cuenta */
+        $cuenta = $request->user();
+
+        return back()->with('aviso', $enviarEnlace->ejecutar($cuenta)
+            ? [
+                'tipo' => TipoAviso::Exito->value,
+                'titulo' => 'Te enviamos un correo',
+                'texto' => 'Abre el enlace para crear tu contraseña. Vence en 60 minutos.',
+            ]
+            : [
+                'tipo' => TipoAviso::Advertencia->value,
+                'titulo' => 'Espera un minuto',
+                'texto' => 'Acabamos de enviarte un enlace. Revisa tu correo antes de pedir otro.',
+            ]);
     }
 
     public function cambiarContrasena(CambiarContrasenaRequest $request, CambiarContrasena $cambiarContrasena): RedirectResponse

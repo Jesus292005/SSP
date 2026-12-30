@@ -38,7 +38,7 @@ it('muestra el botón y la ventana "Invitar staff" a la administradora', functio
         ->assertOk()
         ->assertSee('Invitar staff')
         ->assertSee('Enviar invitación')
-        ->assertSee('Recibirá un correo para crear su contraseña. Solo verá datos de menores en los eventos asignados y mientras estén en curso.')
+        ->assertSee('Recibirá un correo para activar su cuenta con Google o con una contraseña. Solo verá datos de menores en los eventos asignados y mientras estén en curso.')
         ->assertDontSee('Asignar a eventos');
 });
 

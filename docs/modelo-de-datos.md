@@ -41,7 +41,7 @@ Tabla de Laravel. Guarda a la administradora, al staff y a los padres (Tutor 1).
 | `email_verified_at` | timestamp | sí | Columna de Laravel. |
 | `remember_token` | string | sí | Columna de Laravel. |
 | `nombre`, `apellido_paterno`, `apellido_materno` | string | apellido materno sí | |
-| `google_id` | string, único | sí | |
+| `google_id` | string, único | sí | Identificador de la cuenta de Google vinculada (004). Nunca se muestra ni se registra. |
 | `telefono` | string | sí | Obligatorio para padres. |
 | `rol` | enum `Rol` | no | `administradora`, `staff`, `padre`. La suplencia no es un rol; se calcula desde `suplencias`. |
 | `estado_staff` | enum `EstadoCuentaStaff` | sí | Solo staff: `invitacion_enviada`, `activa`, `desactivada`. |

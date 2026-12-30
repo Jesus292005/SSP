@@ -40,7 +40,7 @@ Solo se toca `config/menu.php` (FR-017):
 
 - **Staff** (`administracion/staff/index`): una sola lista que en escritorio se acomoda en columnas bajo un encabezado y en el celular es una tarjeta por cuenta, para no repetir los formularios de cada fila. Las acciones de cada fila están en `partes/acciones-de-la-fila.blade.php`, cada una con su `@can`; la suplente ve la lista sin botones.
 - **Ventana "Invitar staff"** (`partes/ventana-invitar.blade.php`): centrada en escritorio y como hoja inferior en el celular. Los errores van en la bolsa `invitar`. Se vuelve a abrir sola (`$abrirInvitar`, que decide el controlador) si hubo errores o si falló el correo (valor *flash* `abrir_invitar`), y el foco va al primer campo con error.
-- **Activación** (`staff/activar-cuenta`, `staff/cuenta-activada` y `staff/enlace-no-valido`): con `<x-layouts.acceso>`, sin "Continuar con Google" (004) ni "Te asignaron a" (007).
+- **Activación** (`staff/activar-cuenta`, `staff/cuenta-activada` y `staff/enlace-no-valido`): con `<x-layouts.acceso>`. "Continuar con Google" es de la 004 y "Te asignaron a", de la 007.
 - `<x-estado-vacio>` acepta desde la 003 un *slot* para la acción (por ejemplo, un botón que abre una ventana), además de `accion-texto` y `accion-href`.
 
 ## Paleta
@@ -85,6 +85,7 @@ Declarada una sola vez en el `@theme` de `resources/css/app.css`, con nombres en
 | Texto secundario | `#9fa4a0` (2.4:1) | `#545a56` (6.4:1) | No alcanzaba AA. |
 | Subtítulo y "MENÚ" del menú | texto tenue antialiasado | `#a8d5bb` (5.9:1) | Se fijó un tono que cumple AA. |
 | Página provisional de cada rol y entrada provisional | sin diseño | layout + `<x-estado-vacio>` | La especificación lo indica así (supuestos de la 001). |
+| "Completa tus datos" y "Crear contraseña" en "Mi cuenta" | sin diseño | adaptadas de "Crea tu cuenta" y "Cambiar contraseña" | 004, FR-020 y FR-032. |
 | Avisos breves en escritorio | sin posición definida | arriba a la derecha | En el celular van arriba, como en `M14`. |
 
 ## Componentes
@@ -101,6 +102,9 @@ Declarada una sola vez en el `@theme` de `resources/css/app.css`, con nombres en
 | `<x-fecha-de-evento>` | Bloque con el mes y el día (`fecha`, `tono`: `fuerte`, `suave` o `gris`; el tono sale de `EstadoEvento::tono()`). 007. |
 | `<x-menu-de-acciones>` | Menú "···" con las opciones en el *slot* (`id`, `etiqueta`). Se usa con teclado: Escape lo cierra y devuelve el foco. Dentro, `cerrar()` lo cierra antes de abrir una confirmación. 007. |
 | `<x-casillas-de-staff>` | Casillas para asignar staff a un evento, con "Invitación enviada" donde aplica. 007. |
+| `<x-boton-google>` | "Continuar con Google": formulario POST con CSRF (`accion`, `origen`, `ayuda`). No pinta nada sin credenciales. 004. |
+| `<x-rechazo-google>` | Bloque fijo con el motivo del rechazo (flash `rechazo_google`). 004. |
+| `<x-separador>` | Línea con un texto al centro ("o"). 004. |
 | `<x-avatar>` y `<x-logotipos>` | Iniciales de la persona y logotipos de la UABC y la FIAD. |
 
 ### Correos

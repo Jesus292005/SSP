@@ -18,7 +18,8 @@ Laravel 13 con PHP 8.5, MySQL 8.4, Blade + Tailwind CSS 4 + Alpine.js, y Laravel
 | `app/View/Components/` | Componentes Blade que necesitan calcular algo (`MenuLateral`, `Campo`, `AvisosBreves` y `PaginaError`). |
 | `app/Jobs/` | `EnviarCorreoACuentas`: envía un correo a muchas cuentas en segundo plano (007). |
 | `app/Demo/` | `ModoDemo` y el comando `demo:preparar`. |
-| `app/Excepciones/` | Excepciones propias de la auditoría. |
+| `app/Google/` | Lo que habla con Google y los datos temporales del proceso (004). |
+| `app/Excepciones/` | Excepciones propias. |
 | `resources/views/components/` | Layouts y componentes Blade. |
 | `routes/web.php`, `routes/demo.php` y `routes/desarrollo.php` | Rutas comunes, del modo demo y de desarrollo. |
 
@@ -92,7 +93,8 @@ La 002 reemplazó la entrada provisional (`/acceso`) y `CerrarSesionDemo` de la 
 | Iniciar sesión | `LoginRateLimiter` de Fortify: 5 intentos fallidos por minuto por correo e IP. Con `limiters.login` en `null`, Fortify mantiene `EnsureLoginIsNotThrottled` en su *pipeline* (con un limitador con nombre esperaría el middleware `throttle:login` en la ruta). |
 | `recuperar-contrasena` | 6 por hora por IP, más 1 por minuto por correo del broker (`config/auth.php`). |
 | `reenviar-verificacion` | 1 por minuto y 6 por hora por cuenta. |
-| `crear-cuenta` | `registro.guardar`: 10 por hora por IP. |
+| `crear-cuenta` | `registro.guardar` y `registro.completar.guardar`, contados juntos: 10 por hora por IP. |
+| `google` | `google.continuar` y `staff.activar.google`: 30 por minuto por IP (004). |
 | `corregir-correo` | `verification.corregir.guardar`: 6 por hora por cuenta. |
 | `verification.verify` | `throttle:6,1`. |
 
@@ -154,6 +156,25 @@ A diferencia de la 002, los correos 3 (invitación) y 10 (nombramiento) y el cor
 
 Todas las fechas se guardan y se muestran en `America/Tijuana`, sin convertir a UTC (ver [instalación](instalacion.md)). Al atrasar el reloj (primer domingo de noviembre, de 1:00 a 1:59) esa hora local se repite y no se puede distinguir. Es una limitación conocida: es improbable un evento o el fin de una suplencia a esa hora.
 
+## Inicio con Google (004)
+
+`laravel/socialite` con el proveedor de Google, PKCE y el selector de cuentas siempre visible. Los pasos para las credenciales están en [instalación](instalacion.md#continuar-con-google-opcional).
+
+| Pieza | Qué hace |
+|---|---|
+| `Google` | Única clase que usa Socialite. `estaConfigurado()` decide si existen el botón y las rutas. `redirigir()` manda a Google sin `Referer`; `leerCuenta()` devuelve una `CuentaDeGoogle` y convierte cualquier falla en `GoogleNoDisponible`. |
+| `ProcesoConGoogle` | Guarda en la sesión la pantalla de origen (`OrigenConGoogle`) y, si falta crear la cuenta, los datos de Google. Cada regreso se atiende una sola vez. |
+| `GoogleController` | Empieza el proceso y decide a dónde va cada regreso. |
+| `EntrarConGoogle` | Busca la cuenta por `google_id` y después por correo, la vincula la primera vez y registra el resultado. Un rechazo se registra y se lanza **después** de guardar la transacción. |
+| `CrearCuentaDePadreConGoogle` | Crea la cuenta desde "Completa tus datos", verificada y sin contraseña. El correo y el identificador salen de la sesión, nunca del formulario. |
+| `ActivarCuentaDeStaff` | Recibe una contraseña o una cuenta de Google. Con Google exige el correo de la invitación. |
+
+- **Quién puede entrar**: `User::puedeEntrar()` es la única regla. La usan la contraseña, Google, el enlace del correo 2 y el Gate `acceder-como-rol`.
+- **Cuenta sin verificar**: si alguien entra con Google a una cuenta cuyo correo nunca se verificó, se anulan su contraseña, sus sesiones y sus enlaces de recuperación. Pudo crearla otra persona con un correo ajeno.
+- **Enlace del correo 2 con sesión**: se abre también con la sesión de la misma cuenta, para crear la primera contraseña desde "Mi cuenta". Al guardar, esa sesión se cierra. Con la sesión de otra cuenta, pide cerrarla.
+- **Qué se guarda de Google**: solo el identificador (`users.google_id`, oculto). No se guardan tokens ni la foto.
+- **Pruebas**: `tests/Fixtures/GoogleSimulado.php` sustituye a Google; ninguna prueba sale a la red.
+
 ## Eventos (007)
 
 ### Estados
@@ -182,6 +203,7 @@ Los correos 4, 6, 8 y 9 salen después de guardar y en segundo plano: ver [corre
 |---|---|
 | 002 Acceso y cuentas | **Hecho.** Ver "Acceso y cuentas (002)" arriba. El selector "Entrar como…" sigue existiendo solo en el modo demo. |
 | 003 Staff y suplencias | **Hecho.** Ver "Staff y suplencias (003)" arriba. |
+| 004 Inicio con Google | **Hecho.** Ver "Inicio con Google (004)" arriba. |
 | 005 Perfiles de menores | Agrega su seeder al final de `config/demo.php` y su opción en `config/menu.php`. Usa campos cifrados con la auditoría. |
 | 007 Eventos | **Hecho.** Ver "Eventos (007)" arriba. |
 | 008 Inscripciones | Completa `ContarInscripciones` y `ObtenerPadresInscritos`, y agrega la confirmación a "Eventos" de los padres. |

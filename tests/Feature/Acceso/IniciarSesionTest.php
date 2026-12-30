@@ -18,11 +18,11 @@ it('muestra la pantalla de iniciar sesión sin "Recordarme" y con sus enlaces', 
         ->assertSee('href="'.route('password.request').'"', false)
         ->assertSee('href="'.route('registro').'"', false)
         ->assertDontSee('name="remember"', false)
-        ->assertDontSee('Continuar con Google');
+        ->assertSeeInOrder(['name="password"', 'Continuar con Google'], false);
 });
 
 it('lleva a cada rol a su página inicial y registra el inicio de sesión', function (Rol $rol, string $inicio) {
-    $usuario = User::factory()->create(['rol' => $rol]);
+    $usuario = User::factory()->{$rol->value}()->create();
 
     $this->post(route('login.store'), ['email' => $usuario->email, 'password' => 'password'])
         ->assertRedirect(route($inicio));

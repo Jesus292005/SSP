@@ -237,11 +237,11 @@ it('deja crear su primera contraseña a la cuenta que no tiene', function () {
     expect($cuenta->fresh()->tieneContrasena())->toBeTrue();
 });
 
-it('lleva a su página inicial a quien ya tiene sesión', function (string $ruta) {
+it('lleva a su página inicial a quien ya tiene sesión', function () {
     $this->actingAs(User::factory()->staff()->create())
-        ->get(route($ruta, ['token' => 'cualquiera']))
+        ->get(route('password.request'))
         ->assertRedirect(route('staff.inicio'));
-})->with(['password.request', 'password.reset']);
+});
 
 it('deja pedir el enlace a quien está bloqueado por intentos de inicio de sesión', function () {
     $cuenta = User::factory()->padre()->create();
