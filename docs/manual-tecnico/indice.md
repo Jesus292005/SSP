@@ -7,7 +7,7 @@ Para quien desarrolla o mantiene el sistema "Explorando, creando e innovando en 
 | [Instalación local](instalacion.md) | Docker y Sail sin PHP local, HTTPS con mkcert, Mailpit, puertos, Boost y cómo abrir el sistema desde un celular. |
 | [Arquitectura](arquitectura.md) | Cómo está organizado el código: roles y autorización, layout y menú, auditoría, modo demo, páginas de error y lo que reemplazarán las siguientes funcionalidades. |
 | [Interfaz](interfaz.md) | Layouts, paleta con sus contrastes, componentes Blade y cómo usarlos. |
-| [Auditoría](auditoria.md) | Cómo registrar una acción, campos cifrados, rol efectivo y catálogo de acciones. |
+| [Auditoría](auditoria.md) | Cómo registrar una acción, campos cifrados, datos personales, rol efectivo, la pantalla de consulta y el catálogo de acciones. |
 | [Correos en segundo plano](correos-en-segundo-plano.md) | Cómo salen los correos de eventos, `COLA_DE_CORREOS` y sus límites. |
 | [Modo demo](modo-demo.md) | Cuándo existe, `demo:preparar`, "Entrar como…" y cómo agregar seeders. |
 | [Calidad](calidad.md) | Pruebas con Pest, Pint, Larastan y la integración continua. |

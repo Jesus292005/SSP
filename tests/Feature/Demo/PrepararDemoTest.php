@@ -5,6 +5,7 @@ use App\Enums\Rol;
 use App\Enums\RolEfectivo;
 use App\Models\Evento;
 use App\Models\InvitacionStaff;
+use App\Models\RegistroAuditoria;
 use App\Models\User;
 use Database\Factories\InvitacionStaffFactory;
 use Illuminate\Support\Facades\Mail;
@@ -68,6 +69,14 @@ it('muestra eventos en los cinco estados, con staff asignado y sin enviar correo
         ->and(Evento::query()->whereHas('staff')->count())->toBe(6)
         ->and(User::where('rol', Rol::Administradora)->count())->toBe(1);
     Mail::assertNothingSent();
+});
+
+it('deja registros de auditoría de ejemplo que la administradora puede leer (016)', function () {
+    $this->artisan('demo:preparar', ['--force' => true])->assertSuccessful();
+
+    expect(RegistroAuditoria::count())->toBe(13)
+        ->and(RegistroAuditoria::where('rol_efectivo', RolEfectivo::Suplente)->count())->toBe(2)
+        ->and(RegistroAuditoria::where('created_at', '>', now())->count())->toBe(0);
 });
 
 it('pide confirmación sin --force y no cambia nada si se cancela', function () {

@@ -36,3 +36,18 @@ En 360, 1024 y 1440 px, con el escenario demo:
 4. En un registro del evento, presiona "Ver todo lo de este evento".
 5. **Suplente, staff y padre**: la opción no está en el menú, y la dirección responde "No tienes permiso".
 6. Con 100,000 registros, la lista aparece en menos de 2 segundos con cada filtro.
+
+## Resultado de la revisión (T021)
+
+2026-12-29, Chromium con el escenario demo, en 360, 1024 y 1440 px. No se probó en un celular físico.
+
+| Punto | Resultado |
+|---|---|
+| 1 | Correcto. El detalle se abre con el teclado. |
+| 2 | Correcto. "Antes: E40 Sala A. Después: Laboratorio 5". |
+| 3 | Correcto con el grupo "Eventos": se conserva al recargar y con "atrás" y "adelante"; el error aparece junto a "Hasta" y conserva lo elegido. La persona, la fecha y el cambio de página se comprueban en las pruebas automáticas. |
+| 4 | Correcto. |
+| 5 | Correcto. Suplente, staff y padre: sin la opción en el menú y 403. |
+| 6 | Correcto. Con 100,000 registros, 300 familias y un año de fechas, la respuesta del servidor tardó entre 16 y 69 ms con cada filtro, varios combinados y la última página. |
+
+Sin errores en la consola, salvo los 403 esperados, ni desplazamiento horizontal.

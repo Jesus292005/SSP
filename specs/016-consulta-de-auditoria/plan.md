@@ -31,7 +31,7 @@ La 016 agrega una sola pantalla de lectura, "Auditoría", con filtros y el detal
 | I. Datos de menores | La auditoría deja de poder guardar datos personales (research §5). Así se cumplen a la vez el borrado definitivo y la auditoría inmutable, sin enmendar la constitución. | ✅ |
 | II. Seguridad | Gate y Policy en el servidor, Form Request y pruebas de 403 para suplente, staff y padre. | ✅ |
 | III. Especificación primero | Aprobada, sin marcas pendientes. | ✅ |
-| IV. Código en español y simple | Una ruta, dos acciones, sin abstracciones extra. | ✅ |
+| IV. Código en español y simple | Una ruta, tres acciones, sin abstracciones extra. | ✅ |
 | V. Dependencias mínimas | Ningún paquete. | ✅ |
 | VI. Pruebas | Tabla por historia en [quickstart.md](quickstart.md). | ✅ |
 | VII. Diseños | No hay diseño; usa los componentes existentes (FR-021). | ✅ |
@@ -46,7 +46,7 @@ La 016 agrega una sola pantalla de lectura, "Auditoría", con filtros y el detal
 
 ```text
 app/
-├── Acciones/ConsultarAuditoria, DescribirRegistrosDeAuditoria     ＋
+├── Acciones/ConsultarAuditoria, DescribirRegistrosDeAuditoria, NombrarElementosAuditados  ＋
 ├── Acciones/RegistrarEnAuditoria                                  ～ campos personales (001)
 ├── Enums/AccionAuditada, GrupoDeAcciones, ElementoAuditado        ＋
 ├── Http/Controllers/Administracion/AuditoriaController            ＋
@@ -64,7 +64,7 @@ tests/Feature/Auditoria/, tests/Unit/                              ＋
 
 ## Puntos de atención
 
-1. **Piezas de otras funcionalidades que cambian**: `RegistrarEnAuditoria` y `RegistroAuditoria` (001) y `User`. Lo que ya se registra no cambia; sus pruebas deben pasar sin tocarlas.
+1. **Piezas de otras funcionalidades que cambian**: `RegistrarEnAuditoria` y `RegistroAuditoria` (001) y `User`. Lo que ya se registra no cambia. Una prueba de la 001 usaba un nombre como valor de ejemplo y pasa a usar un campo que no es personal; otra cuenta una opción más en el menú.
 2. **Avisos para `CLAUDE.md`**: 005 (`Menor` y `PersonaRecogida` implementan `ConDatosPersonales`; agregar `Menor` a `ElementoAuditado`), y 005 a 014 (agregar sus acciones a `AccionAuditada` y sus campos a `lang/es/auditoria.php`; la prueba falla si faltan).
 3. **Rafael**: conviene que sepa del punto 2 antes de empezar la 005.
 4. **Issue #9** (auditoría del bloqueo): fuera del alcance.

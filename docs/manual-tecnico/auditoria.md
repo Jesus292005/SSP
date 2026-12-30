@@ -9,6 +9,9 @@ La bitácora de auditoría guarda quién hizo qué, sobre qué y cuándo. Es la 
 | Acción `RegistrarEnAuditoria` | `app/Acciones/RegistrarEnAuditoria.php` | **Única** forma de escribir en la bitácora. |
 | Modelo `RegistroAuditoria` | `app/Models/RegistroAuditoria.php` | Un registro. Inmutable: `update` y `delete` lanzan `RegistroAuditoriaInmutable`. |
 | Tabla `registros_auditoria` | migración `2026_12_15_000000_crear_registros_auditoria_table.php` | `user_id`, `rol_efectivo`, `accion`, `entidad_tipo`, `entidad_id`, `campos` (JSON), `ip` y `created_at`. Sin `updated_at`. |
+| Enum `AccionAuditada` | `app/Enums/AccionAuditada.php` | Catálogo de acciones, con su nombre en español y su grupo (`GrupoDeAcciones`). 016. |
+| Enum `ElementoAuditado` | `app/Enums/ElementoAuditado.php` | Tipos de elemento afectado y su texto cuando ya no existen. 016. |
+| Interfaz `ConDatosPersonales` | `app/Models/ConDatosPersonales.php` | La implementan los modelos con datos personales. 016. |
 | Excepción `AuditoriaNoRegistrada` | `app/Excepciones/AuditoriaNoRegistrada.php` | Se lanza si el registro no se pudo guardar. |
 
 ## Cómo registrar una acción
@@ -39,7 +42,7 @@ Parámetros de `ejecutar(string $accion, ?Model $entidad = null, array $campos =
 |---|---|
 | `$accion` | Qué pasó, con el formato `entidad.accion` (ver abajo). |
 | `$entidad` | El modelo afectado. De él salen `entidad_tipo` (nombre corto de la clase), `entidad_id` y la lista de campos cifrados. Puede ser nulo. |
-| `$campos` | Los campos que cambiaron (`$modelo->getChanges()`) o datos de contexto, como `['origen' => 'modo_demo']`. |
+| `$campos` | Los campos que cambiaron (`$modelo->getChanges()`; los personales se guardan sin valor) o datos de contexto, como `['origen' => 'modo_demo']`. |
 | `$usuario` | Quién actúa. Si es nulo, se usa la persona con sesión; si no hay sesión, queda nulo. |
 
 La IP sale de la petición; en un comando de consola queda nula.
@@ -50,12 +53,30 @@ La IP sale de la petición; en un comando de consola queda nula.
 
 Usa los nombres del glosario (`docs/glosario.md`). Una acción con otro formato lanza `InvalidArgumentException`: es un error de programación y lo detectan las pruebas.
 
+## Datos personales
+
+La auditoría no se puede corregir ni borrar, y los datos personales sí deben poder borrarse. Por eso **nunca guarda el valor de un dato personal**, esté cifrado o no: solo el nombre del campo (016, FR-019).
+
+`RegistrarEnAuditoria` lo hace por ti si el modelo implementa `ConDatosPersonales`:
+
+```php
+class Menor extends Model implements ConDatosPersonales
+{
+    public function camposPersonales(): array
+    {
+        return ['nombre', 'apellido_paterno', 'apellido_materno', 'fecha_nacimiento', 'escuela', 'direccion', /* … */];
+    }
+}
+```
+
+Así, el ejemplo de arriba guarda `{"nombre": null, "escuela": null}` aunque reciba los valores. **Todo modelo con datos personales debe implementarla**: ninguna prueba detecta si falta. Tampoco pases datos personales con una clave propia (`'quien_lo_trajo' => 'Ana Robles'`): la acción no puede reconocerlos.
+
 ## Campos cifrados
 
 Si una clave de `$campos` tiene en `$entidad` un *cast* `encrypted` (o `encrypted:array`, `AsEncryptedCollection`…), se guarda solo su **nombre**, con el valor `null`. El dato sensible nunca llega a la bitácora (FR-034):
 
 ```json
-{"nombre": "Sofía", "alergias": null}
+{"autoriza_imagen": true, "alergias": null}
 ```
 
 Por eso siempre conviene pasar `$entidad`: sin ella, la acción no sabe qué campos son cifrados.
@@ -80,9 +101,25 @@ No atrapes `AuditoriaNoRegistrada` en tu código: deja que llegue a ese manejado
 - No escribas datos personales ni de menores en `Log` (las pruebas de arquitectura prohíben `Log` en `app/`).
 - No modifiques ni borres registros. Si algún día hay que depurar la bitácora, será con una decisión documentada.
 
+## La pantalla "Auditoría" (016)
+
+`administracion.auditoria`, solo para la administradora (`RegistroAuditoriaPolicy`; la suplente recibe 403). Es de solo lectura y consultarla no deja registro.
+
+- `ConsultarAuditoria` aplica los filtros y pagina; `DescribirRegistrosDeAuditoria` convierte cada registro en textos, y `NombrarElementosAuditados` busca los nombres con una consulta por tipo.
+- Los filtros van en la dirección como identificadores y códigos, nunca como nombres.
+- Sin `user_id`: con `rol_efectivo` es una cuenta eliminada; sin él y con IP, un intento sin cuenta; sin los dos, el sistema.
+
+**Al agregar acciones nuevas:**
+
+1. Agrega cada una a `AccionAuditada`, con su etiqueta y su grupo.
+2. Si afecta a un modelo nuevo, agrégalo a `ElementoAuditado` y a `NombrarElementosAuditados::nombre()`.
+3. Agrega a `lang/es/auditoria.php` los nombres de los campos y los valores fijos que guardes.
+
+Los registros se conservan sin límite hasta que el aviso de privacidad defina un plazo.
+
 ## Catálogo de acciones
 
-Cada funcionalidad agrega aquí las acciones que registra.
+Cada funcionalidad agrega aquí las acciones que registra, y también a `AccionAuditada`: `CatalogoDeAccionesTest` falla si falta en uno de los dos lugares.
 
 | Acción | Funcionalidad | Cuándo | `campos` |
 |---|---|---|---|
@@ -137,6 +174,8 @@ Ningún registro guarda contraseñas, correos, teléfonos ni nombres de personas
 ## Cómo se prueba
 
 - `tests/Feature/Auditoria/RegistrarEnAuditoriaTest.php`: datos guardados, campos cifrados (con `tests/Fixtures/ModeloConCifrado.php` y una tabla temporal), inmutabilidad y formato de la acción.
+- `tests/Feature/Auditoria/DatosPersonalesEnAuditoriaTest.php` y `CatalogoDeAccionesTest.php` (016): datos personales sin valor y acciones con nombre.
+- `tests/Feature/Auditoria/ConsultarAuditoriaTest.php`, `FiltrosDeAuditoriaTest.php` y `HistoriaDeUnElementoTest.php` (016): la pantalla.
 - `tests/Feature/Auditoria/AtomicidadTest.php`: con una falla forzada, el cambio se revierte, la persona ve el aviso genérico y el registro técnico no trae detalles.
 
 Cuando una prueba necesite crear una tabla, usa `$table->temporary()`: en MySQL, un `CREATE TABLE` normal confirma la transacción con la que `RefreshDatabase` aísla cada prueba.

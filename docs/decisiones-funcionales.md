@@ -140,7 +140,9 @@ El texto de cada uno se define en `docs/correos.md`.
 ## Auditoría
 
 - Se registra quién hizo qué: sesiones, cambios en datos de menores, consentimientos, llegadas, salidas, eventos, inscripciones, cuentas de staff, suplencias, vínculos y consultas al expediente de un menor.
-- Solo la administradora la consulta (no las suplentes). El tiempo de conservación se define con el aviso de privacidad.
+- Solo la administradora la consulta (no las suplentes). El tiempo de conservación se define con el aviso de privacidad; mientras tanto, los registros se conservan sin límite (016).
+- La auditoría **no guarda valores de datos personales** (nombres, fecha de nacimiento, teléfono, correo, dirección, escuela, salud, contacto de emergencia ni fotos): solo qué campo cambió. Así, al eliminar una cuenta o el perfil de un hijo no queda ningún dato personal en un registro que no se puede borrar. Decisión del 2026-12-29.
+- La administradora filtra por usuario, acción y fecha, y puede ver todos los registros de un mismo evento, cuenta o menor.
 
 ## Demos
 
@@ -157,5 +159,5 @@ El texto de cada uno se define en `docs/correos.md`.
 ## Pendientes
 
 - Copia del formato oficial de consentimiento.
-- Aviso de privacidad y tiempo de conservación de los datos (incluye las fotos y la auditoría).
+- Aviso de privacidad y tiempo de conservación de los datos (incluye las fotos, la auditoría y la dirección IP que esta guarda).
 - Probar el envío de correos desde la cuenta UABC de la encargada.

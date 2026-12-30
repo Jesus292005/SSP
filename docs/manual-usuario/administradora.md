@@ -149,8 +149,23 @@ Muestra las suplencias **programadas** (todavía no empiezan) y **vigentes**, co
 
 **Quitar** termina la suplencia en ese momento, después de confirmarlo: la persona pierde los permisos en su siguiente clic. No se envía correo. Desactivar la cuenta también quita sus suplencias.
 
+## Auditoría
+
+En **Auditoría** ves quién hizo qué en el sistema y cuándo, de lo más reciente a lo más antiguo. Solo tú puedes verla: las suplentes no. Los registros no se pueden cambiar ni borrar.
+
+Cada registro dice la fecha y hora, la persona, el rol con el que actuó ("Suplente" si tenía permisos de administradora), la acción y sobre qué fue. **Tócalo** para ver el detalle: qué cambió y desde qué dirección IP.
+
+- **"El valor no se guarda por privacidad"**: de los datos personales solo se registra qué campo cambió, no lo que decía.
+- **"Cuenta eliminada"**: la persona ya no tiene cuenta. **"Sin cuenta"**: alguien intentó entrar con un correo que no está registrado. **"Sistema"**: no lo hizo una persona.
+
+### Buscar en la auditoría
+
+- Elige una **persona**, una **acción** (o un grupo completo, como "Eventos: todas") y las fechas **Desde** y **Hasta**, solas o juntas, y toca **Filtrar**. Las dos fechas incluyen el día completo.
+- **Quitar filtros** vuelve a mostrar todo.
+- En el detalle de un registro, **Ver todo lo de este evento** (o de esta cuenta) muestra su historia completa. Por ejemplo, quién lo creó, quién cambió el lugar y quién lo canceló.
+
 ## Lo que viene
 
-Las siguientes versiones agregan, entre otras cosas, las inscripciones y la consulta de la auditoría. Esta sección se completa con cada una.
+Las siguientes versiones agregan, entre otras cosas, las inscripciones. Esta sección se completa con cada una.
 
 Ver también: [menú, avisos y confirmaciones](comunes.md).
