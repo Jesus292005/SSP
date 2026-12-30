@@ -8,7 +8,12 @@
     <p class="mt-2 text-texto-secundario">Por seguridad, cada enlace dura 60 minutos y sirve una sola vez. Pide uno nuevo para crear tu contraseña.</p>
 
     <div class="mt-8 flex flex-col gap-3">
-        <x-boton :href="route('password.request')" ancho-completo>Pedir un enlace nuevo</x-boton>
-        <x-boton :href="route('login')" variante="secundario" ancho-completo>Volver a iniciar sesión</x-boton>
+        @auth
+            {{-- Pedir otro enlace desde "Recupera tu contraseña" exige no tener sesión (004, FR-019a). --}}
+            <x-boton :href="route(auth()->user()->rutaInicio())" ancho-completo>Ir a mi página inicial</x-boton>
+        @else
+            <x-boton :href="route('password.request')" ancho-completo>Pedir un enlace nuevo</x-boton>
+            <x-boton :href="route('login')" variante="secundario" ancho-completo>Volver a iniciar sesión</x-boton>
+        @endauth
     </div>
 </x-layouts.acceso>

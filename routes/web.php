@@ -1,7 +1,9 @@
 <?php
 
+use App\Http\Controllers\Acceso\CompletarRegistroController;
 use App\Http\Controllers\Acceso\ComprobarVerificacionController;
 use App\Http\Controllers\Acceso\CorregirCorreoController;
+use App\Http\Controllers\Acceso\GoogleController;
 use App\Http\Controllers\Acceso\NuevaContrasenaController;
 use App\Http\Controllers\Acceso\RegistroController;
 use App\Http\Controllers\Acceso\VerificarCorreoController;
@@ -52,16 +54,36 @@ Route::middleware('guest')->group(function () {
     Route::post('/recuperar-contrasena', [PasswordResetLinkController::class, 'store'])
         ->middleware('throttle:recuperar-contrasena')
         ->name('password.email');
-    Route::get('/restablecer-contrasena/{token}', [NuevaContrasenaController::class, 'mostrar'])->name('password.reset');
-    Route::post('/restablecer-contrasena', [NuevaContrasenaController::class, 'guardar'])->name('password.update');
+
+    // "Continuar con Google" y "Completa tus datos" (004; contracts/rutas.md).
+    Route::post('/continuar-con-google', [GoogleController::class, 'continuar'])
+        ->middleware('throttle:google')
+        ->name('google.continuar');
+    Route::get('/google/regreso', [GoogleController::class, 'regresar'])->name('google.regreso');
+    Route::get('/crear-cuenta/completar-datos', [CompletarRegistroController::class, 'mostrar'])
+        ->middleware('cache.headers:private;no_store')
+        ->name('registro.completar');
+    Route::post('/crear-cuenta/completar-datos', [CompletarRegistroController::class, 'guardar'])
+        ->middleware('throttle:crear-cuenta')
+        ->name('registro.completar.guardar');
+});
+
+// Enlace del correo 2. Sin `guest`: también se abre con la sesión de la misma cuenta, para crear la
+// primera contraseña desde "Mi cuenta"; con la de otra, el controlador pide cerrarla (004, FR-019a).
+Route::middleware('cache.headers:private;no_store')->controller(NuevaContrasenaController::class)->group(function () {
+    Route::get('/restablecer-contrasena/{token}', 'mostrar')->name('password.reset');
+    Route::post('/restablecer-contrasena', 'guardar')->name('password.update');
 });
 
 // Activar la cuenta de staff desde el correo 3 (003; research §5). Sin `guest`: con una sesión
 // iniciada el controlador avisa "Cierra sesión para activar otra cuenta". La firma la revisa el
 // controlador para mostrar "Este enlace ya no es válido" en lugar de un 403.
-Route::middleware('throttle:activar-cuenta')->controller(ActivarCuentaController::class)->group(function () {
+Route::middleware(['throttle:activar-cuenta', 'cache.headers:private;no_store'])->controller(ActivarCuentaController::class)->group(function () {
     Route::get('/activar-cuenta/{token}', 'mostrar')->name('staff.activar');
     Route::post('/activar-cuenta/{token}', 'guardar')->name('staff.activar.guardar');
+    Route::post('/activar-cuenta/{token}/google', 'continuarConGoogle')
+        ->middleware('throttle:google')
+        ->name('staff.activar.google');
 });
 
 // Con sesión. El navegador no guarda estas páginas: "atrás" después de cerrar sesión no
@@ -104,6 +126,10 @@ Route::middleware(['auth', 'cache.headers:private;no_store'])->group(function ()
             Route::post('/correo/reenviar', 'reenviarCorreoPendiente')->defaults('rol', 'padre')->middleware('throttle:reenviar-verificacion')->name('familias.mi-cuenta.correo.reenviar');
             Route::delete('/correo', 'cancelarCambioDeCorreo')->defaults('rol', 'padre')->name('familias.mi-cuenta.correo.cancelar');
             Route::put('/contrasena', 'cambiarContrasena')->defaults('rol', 'padre')->name('familias.mi-cuenta.contrasena');
+            Route::post('/crear-contrasena', 'enviarEnlaceParaCrearContrasena')
+                ->defaults('rol', 'padre')
+                ->middleware(['can:crear-contrasena-propia', 'throttle:recuperar-contrasena'])
+                ->name('familias.mi-cuenta.crear-contrasena');
             Route::put('/avisos', 'cambiarAvisos')->defaults('rol', 'padre')->name('familias.mi-cuenta.avisos');
         });
 

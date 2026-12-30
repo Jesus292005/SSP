@@ -1,12 +1,19 @@
 {{--
-    Activa tu cuenta (003, historia 1; diseños staff/S07 y staff/MS07). Sin "Continuar con Google"
-    hasta la 004 (FR-037). El correo se muestra fijo y no se envía: es el de la invitación. El
+    Activa tu cuenta (003, historia 1; diseños staff/S07 y staff/MS07). "Continuar con
+    Google" es de la 004. El correo se muestra fijo y no se envía: es el de la invitación. El
     formulario se envía a la misma dirección firmada.
 --}}
 <x-layouts.acceso titulo="Activa tu cuenta">
     <x-etiqueta-estado color="azul">Invitación de staff</x-etiqueta-estado>
     <h1 class="mt-3 text-3xl font-bold">Activa tu cuenta</h1>
-    <p class="mt-2 text-texto-secundario">Hola, la administradora del programa te invitó a participar como staff. Activa tu cuenta creando una contraseña.</p>
+    <p class="mt-2 text-texto-secundario">Hola, la administradora del programa te invitó a participar como staff. {{ \App\Google\Google::estaConfigurado() ? 'Activa tu cuenta con Google o creando una contraseña.' : 'Activa tu cuenta creando una contraseña.' }}</p>
+
+    <x-rechazo-google class="mt-6" />
+
+    @if (\App\Google\Google::estaConfigurado())
+        <x-boton-google :accion="$accionGoogle" :ayuda="'Usa la cuenta de Google de '.$correo" class="mt-8" />
+        <x-separador class="mt-6">o crea una contraseña</x-separador>
+    @endif
 
     <form method="POST" action="{{ $accion }}" class="mt-8 flex flex-col gap-5" novalidate>
         @csrf

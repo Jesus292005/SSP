@@ -1,7 +1,8 @@
 {{--
     Mi cuenta del padre (002, historia 4; diseños padres/P11 y padres/MP11). Tres formularios
     independientes: datos de contacto, avisos y contraseña. El cambio de contraseña usa la bolsa
-    de errores "cambiarContrasena" porque también tiene un campo contrasena_actual.
+    de errores "cambiarContrasena" porque también tiene un campo contrasena_actual. Una cuenta que solo usa
+    Google ve "Crear contraseña" y no puede cambiar su correo (004, FR-020).
 --}}
 <x-layouts.app titulo="Mi cuenta">
     <h1 class="text-2xl font-bold text-texto sm:text-3xl">Mi cuenta</h1>
@@ -41,8 +42,19 @@
                 <x-campo nombre="apellido_paterno" etiqueta="Apellido paterno" :valor="$cuenta->apellido_paterno" autocompletar="family-name" requerido />
                 <x-campo nombre="apellido_materno" etiqueta="Apellido materno" :valor="$cuenta->apellido_materno" ayuda="Opcional." />
                 <x-campo nombre="telefono" etiqueta="Teléfono" tipo="tel" :valor="$cuenta->telefono" autocompletar="tel" ayuda="10 dígitos." requerido />
-                <x-campo nombre="email" etiqueta="Correo electrónico" tipo="email" :valor="$cuenta->email" autocompletar="email" requerido class="sm:col-span-2" />
-                <x-campo nombre="contrasena_actual" etiqueta="Contraseña actual" tipo="password" autocompletar="current-password" ayuda="Solo si cambias tu correo. Seguirás usando el actual hasta que verifiques el nuevo." class="sm:col-span-2" />
+                @if ($cuenta->tieneContrasena())
+                    <x-campo nombre="email" etiqueta="Correo electrónico" tipo="email" :valor="$cuenta->email" autocompletar="email" requerido class="sm:col-span-2" />
+                    <x-campo nombre="contrasena_actual" etiqueta="Contraseña actual" tipo="password" autocompletar="current-password" ayuda="Solo si cambias tu correo. Seguirás usando el actual hasta que verifiques el nuevo." class="sm:col-span-2" />
+                @else
+                    <div class="flex flex-col gap-1.5 sm:col-span-2">
+                        <label for="correo-fijo" class="text-sm font-medium text-texto">Correo electrónico</label>
+                        <input id="correo-fijo" type="email" name="email" value="{{ $cuenta->email }}" readonly aria-describedby="correo-fijo-ayuda" class="min-h-11 rounded-lg border border-borde bg-fondo px-3 text-base text-texto-secundario">
+                        <p id="correo-fijo-ayuda" class="text-sm text-texto-secundario">Para cambiarlo, primero crea una contraseña.</p>
+                        @error('email')
+                            <p class="text-sm text-error-oscuro">{{ $message }}</p>
+                        @enderror
+                    </div>
+                @endif
                 <div class="sm:col-span-2">
                     <x-boton ancho-completo>Guardar cambios</x-boton>
                 </div>
@@ -77,16 +89,26 @@
         </section>
 
         <section class="rounded-xl border border-borde bg-white p-5 sm:p-6" aria-labelledby="titulo-contrasena">
-            <h2 id="titulo-contrasena" class="text-lg font-semibold">Cambiar contraseña</h2>
+            @if ($cuenta->tieneContrasena())
+                <h2 id="titulo-contrasena" class="text-lg font-semibold">Cambiar contraseña</h2>
 
-            <form method="POST" action="{{ route('familias.mi-cuenta.contrasena') }}" class="mt-5 flex flex-col gap-5" novalidate>
-                @csrf
-                @method('PUT')
-                <x-campo nombre="contrasena_actual" bolsa="cambiarContrasena" etiqueta="Contraseña actual" tipo="password" autocompletar="current-password" requerido />
-                <x-campo nombre="password" bolsa="cambiarContrasena" etiqueta="Nueva contraseña" tipo="password" autocompletar="new-password" ayuda="Mínimo 8 caracteres." requerido />
-                <x-campo nombre="password_confirmation" bolsa="cambiarContrasena" etiqueta="Repetir nueva contraseña" tipo="password" autocompletar="new-password" requerido />
-                <x-boton variante="secundario" ancho-completo>Cambiar contraseña</x-boton>
-            </form>
+                <form method="POST" action="{{ route('familias.mi-cuenta.contrasena') }}" class="mt-5 flex flex-col gap-5" novalidate>
+                    @csrf
+                    @method('PUT')
+                    <x-campo nombre="contrasena_actual" bolsa="cambiarContrasena" etiqueta="Contraseña actual" tipo="password" autocompletar="current-password" requerido />
+                    <x-campo nombre="password" bolsa="cambiarContrasena" etiqueta="Nueva contraseña" tipo="password" autocompletar="new-password" ayuda="Mínimo 8 caracteres." requerido />
+                    <x-campo nombre="password_confirmation" bolsa="cambiarContrasena" etiqueta="Repetir nueva contraseña" tipo="password" autocompletar="new-password" requerido />
+                    <x-boton variante="secundario" ancho-completo>Cambiar contraseña</x-boton>
+                </form>
+            @else
+                <h2 id="titulo-contrasena" class="text-lg font-semibold">Crear contraseña</h2>
+                <p class="mt-2 text-sm text-texto-secundario">Entras con "Continuar con Google". Si también quieres entrar con contraseña o cambiar tu correo, te enviamos un enlace para crear una.</p>
+
+                <form method="POST" action="{{ route('familias.mi-cuenta.crear-contrasena') }}" class="mt-5">
+                    @csrf
+                    <x-boton variante="secundario" ancho-completo>Enviarme el enlace</x-boton>
+                </form>
+            @endif
         </section>
 
         <section class="rounded-xl border border-borde bg-white p-5 sm:p-6" aria-labelledby="titulo-privacidad">
