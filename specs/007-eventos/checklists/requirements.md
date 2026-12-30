@@ -13,7 +13,7 @@
 
 ## Requisitos completos
 
-- [ ] No quedan marcas [NEEDS CLARIFICATION]
+- [x] No quedan marcas [NEEDS CLARIFICATION]
 - [x] Los requisitos se pueden probar y no son ambiguos
 - [x] Los criterios de éxito son medibles
 - [x] Los criterios de éxito no dependen de la tecnología
@@ -31,4 +31,4 @@
 
 ## Notas
 
-- FR-021 (borradores y staff) y FR-026 (asignaciones de una cuenta desactivada) se resolvieron el 2026-12-29. Queda 1 pregunta para Jesus: FR-032 (avisar al staff de cambios y cancelaciones).
+- Las 3 preguntas (FR-021, FR-026 y FR-032) se resolvieron el 2026-12-29; ver "Aclaraciones" en spec.md.

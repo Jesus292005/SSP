@@ -1,6 +1,6 @@
 # Correos del sistema
 
-**Actualizado:** 2026-12-06 · **Estado:** borrador. Los asuntos y textos son propuestas para revisar con la encargada.
+**Actualizado:** 2026-12-29 · **Estado:** borrador. Los asuntos y textos son propuestas para revisar con la encargada.
 
 ## Reglas generales
 
@@ -19,9 +19,9 @@
 | 3 | Invitación de staff | La administradora invita o reenvía la invitación | La persona invitada | Activar cuenta · 7 días, un solo uso |
 | 4 | Nuevo evento | Se abren las inscripciones de un evento | Padres con correo verificado y avisos activados | Ver evento y confirmar |
 | 5 | Lugar disponible | La administradora o la suplente promueve a un menor de la lista de espera | El padre de la cuenta del menor | Ver evento |
-| 6 | Evento cancelado | Se cancela un evento | Padres de menores confirmados y en lista de espera | — (incluye el mensaje opcional de la administradora) |
+| 6 | Evento cancelado | Se cancela un evento | Padres de menores confirmados y en lista de espera, y staff asignado con la cuenta activa | — (incluye el mensaje opcional de la administradora) |
 | 7 | Inscripción recibida | Un padre confirma a un hijo (queda confirmado o en lista de espera) | El padre | Ver evento |
-| 8 | Cambio en el evento | Cambian la fecha, el horario o el lugar de un evento con inscripciones abiertas | Padres de menores confirmados y en lista de espera | Ver evento |
+| 8 | Cambio en el evento | Cambian la fecha, el horario o el lugar de un evento con inscripciones abiertas | Padres de menores confirmados y en lista de espera, y staff asignado con la cuenta activa | Ver evento (padres) · Ver mis eventos (staff) |
 | 9 | Asignación a un evento | Asignan a una persona de staff a un evento | La persona de staff | Ver mis eventos |
 | 10 | Nombramiento como suplente | La administradora nombra a una suplente | La persona nombrada | Iniciar sesión |
 | 11 | Respuesta a la solicitud de vínculo | Se aprueba o se rechaza una solicitud | El padre que la pidió | Ver mis hijos (si se aprobó) |
@@ -60,7 +60,7 @@
 
 ### 8. Cambio en el evento
 - **Asunto:** Cambio en el <nombre del evento>
-- **Contenido:** qué cambió (fecha, horario o lugar) con el dato anterior y el nuevo; cómo desconfirmar si ya no puede asistir.
+- **Contenido:** qué cambió (fecha, horario o lugar) con el dato anterior y el nuevo; cómo desconfirmar si ya no puede asistir (solo a los padres).
 
 ### 9. Asignación a un evento
 - **Asunto:** Te asignaron al <nombre del evento>

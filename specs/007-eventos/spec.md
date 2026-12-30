@@ -4,7 +4,7 @@
 
 **Creada**: 2026-12-29
 
-**Estado**: Borrador, con 1 pregunta abierta (FR-032)
+**Estado**: Borrador, sin preguntas abiertas; pendiente de aprobación
 
 **Entrada**: Descripción del usuario: "Desarrollar la funcionalidad 007 (eventos) según la sección 007 de docs/funcionalidades.md, a partir de main con la 003 integrada."
 
@@ -36,6 +36,7 @@ Las inscripciones y los perfiles de menores todavía no existen. La 007 deja com
 
 - P: ¿Cuándo se entera el staff de que está asignado a un evento? → R: Al abrir inscripciones. El staff no ve los borradores, y el correo 9 se envía a los asignados cuando se abren las inscripciones (FR-021).
 - P: ¿Qué pasa con los eventos asignados al desactivar una cuenta de staff? → R: Se le quitan los que no han comenzado (borrador e inscripciones abiertas) y se conservan los demás como historial. Reactivar la cuenta no devuelve las asignaciones (FR-026).
+- P: ¿Se avisa también al staff asignado si el evento cambia o se cancela? → R: Sí. El staff asignado con la cuenta activa también recibe los correos 6 y 8 (FR-032). `docs/correos.md`, `docs/estados-del-evento.md` y `docs/decisiones-funcionales.md` ya están actualizados.
 
 ## Escenarios de usuario y pruebas *(obligatorio)*
 
@@ -120,7 +121,7 @@ Si cambia algo después de abrir inscripciones, la administradora lo edita y las
 
 **Escenarios de aceptación**:
 
-1. **Dado** un evento con inscripciones abiertas, **cuando** cambian la fecha, el horario o el lugar, **entonces** los padres de los menores confirmados y en lista de espera reciben un solo correo 8 con lo que cambió, el dato anterior y el nuevo. Un padre con varios hijos en el evento recibe uno.
+1. **Dado** un evento con inscripciones abiertas, **cuando** cambian la fecha, el horario o el lugar, **entonces** los padres de los menores confirmados y en lista de espera reciben un solo correo 8 con lo que cambió, el dato anterior y el nuevo. Un padre con varios hijos en el evento recibe uno. El staff asignado con la cuenta activa también lo recibe.
 2. **Dado** el mismo evento, **cuando** solo cambian el nombre, la temática, qué llevar o el cupo, o no cambia nada, **entonces** no se envía el correo 8.
 3. **Dado** un evento con confirmados, **cuando** intenta bajar el cupo por debajo de ese número, **entonces** no se guarda y el error dice cuántos confirmados hay. Subir el cupo no promueve a nadie.
 4. **Dado** un evento con inscripciones abiertas, **cuando** intenta dejar vacíos la fecha, el horario, el lugar o el cupo, **entonces** no se guarda.
@@ -139,7 +140,7 @@ La administradora cancela un evento con inscripciones abiertas y puede escribir 
 **Escenarios de aceptación**:
 
 1. **Dado** un evento con inscripciones abiertas, **cuando** presiona "Cancelar evento", **entonces** se le pide confirmación, con un campo opcional para el mensaje y la advertencia de que no se puede deshacer.
-2. **Dado** la confirmación, **cuando** acepta, **entonces** el evento pasa a "Cancelado", se guardan el momento y el mensaje, queda en la auditoría y los padres de confirmados y lista de espera reciben el correo 6, con el mensaje si lo hay.
+2. **Dado** la confirmación, **cuando** acepta, **entonces** el evento pasa a "Cancelado", se guardan el momento y el mensaje, queda en la auditoría y los padres de confirmados y lista de espera reciben el correo 6, con el mensaje si lo hay, igual que el staff asignado con la cuenta activa.
 3. **Dado** un evento cancelado, **entonces** los padres ya no lo ven; la administradora lo encuentra en "Todos" y ve su mensaje en el detalle; el staff asignado lo ve como "Cancelado" en "Mis eventos".
 4. **Dado** un evento en borrador, en curso, finalizado o ya cancelado, **cuando** alguien intenta cancelarlo, **entonces** se rechaza.
 5. **Dado** una persona de staff sin suplencia vigente o un padre, **cuando** intenta cancelar un evento o abrir sus inscripciones, **entonces** recibe 403.
@@ -209,7 +210,7 @@ La administradora cancela un evento con inscripciones abiertas y puede escribir 
 - **FR-029**: Los correos 4, 6, 8 y 9 DEBEN tener el asunto y el contenido de `docs/correos.md` y el formato común de los correos. No incluyen datos de menores.
 - **FR-030**: Los correos 4, 6, 8 y 9 DEBEN enviarse por separado a cada persona, después de guardar el cambio y sin hacer esperar a quien lo hizo. Una falla no detiene los demás envíos ni deshace el cambio.
 - **FR-031**: El correo 4 DEBE enviarse solo a padres con el correo verificado y los avisos activados. Los correos 6 y 8 se envían a los padres con hijos confirmados o en lista de espera aunque tengan los avisos desactivados, porque tratan de un evento en el que están inscritos.
-- **FR-032**: Los correos 6 y 8 DEBEN enviarse también al staff asignado con la cuenta activa, con el botón "Ver mis eventos" en el 8. [NEEDS CLARIFICATION: `docs/correos.md` solo menciona a los padres; ¿se avisa también al staff cuando el evento cambia o se cancela?]
+- **FR-032**: Los correos 6 y 8 DEBEN enviarse también al staff asignado con la cuenta activa, con el botón "Ver mis eventos" en el 8.
 - **FR-033**: Las operaciones que se pueden repetir y envían correos 8 o 9 (editar y asignar staff) DEBEN contar en el límite de 30 envíos por hora por cuenta de la 003, una vez por operación. Al superarlo no se guarda nada y aparece el aviso "Espera unos minutos".
 
 **Auditoría, seguridad e interfaz**
@@ -265,4 +266,4 @@ No vienen de los documentos; se dan por buenos si no hay comentarios en la revis
 - **008**: conectará los confirmados, la lista de espera y los padres por avisar, y agregará los botones y el detalle para padres.
 - **009**: agregará comenzar y finalizar, y el acceso del staff a los datos.
 - **012**: usará los códigos de entrada y salida.
-- **Documentos globales por actualizar en la 007**: `docs/correos.md` y `docs/estados-del-evento.md`, según las respuestas a las preguntas abiertas.
+- **Documentos globales**: `docs/correos.md`, `docs/estados-del-evento.md` y `docs/decisiones-funcionales.md` ya incluyen al staff como destinatario de los correos 6 y 8 (2026-12-29).
