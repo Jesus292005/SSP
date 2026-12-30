@@ -10,22 +10,42 @@
             {{ $junto_a_etiqueta }}
         @endisset
     </div>
-    <input
-        id="{{ $id }}"
-        name="{{ $nombre }}"
-        type="{{ $tipo }}"
-        @if ($valorActual !== null) value="{{ $valorActual }}" @endif
-        @if ($autocompletar) autocomplete="{{ $autocompletar }}" @endif
-        @if ($requerido) required @endif
-        @if ($error) aria-invalid="true" @endif
-        @if ($describidoPor()) aria-describedby="{{ $describidoPor() }}" @endif
-        @class([
-            'min-h-11 rounded-lg border bg-white px-3 text-base text-texto',
-            'focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-verde-fiad',
-            'border-borde' => ! $error,
-            'border-error' => $error,
-        ])
-    >
+    @if ($tipo === 'textarea')
+        <textarea
+            id="{{ $id }}"
+            name="{{ $nombre }}"
+            rows="3"
+            @if ($ejemplo) placeholder="{{ $ejemplo }}" @endif
+            @if ($autocompletar) autocomplete="{{ $autocompletar }}" @endif
+            @if ($requerido) required @endif
+            @if ($error) aria-invalid="true" @endif
+            @if ($describidoPor()) aria-describedby="{{ $describidoPor() }}" @endif
+            @class([
+                'rounded-lg border bg-white px-3 py-2.5 text-base text-texto',
+                'focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-verde-fiad',
+                'border-borde' => ! $error,
+                'border-error' => $error,
+            ])
+        >{{ $valorActual }}</textarea>
+    @else
+        <input
+            id="{{ $id }}"
+            name="{{ $nombre }}"
+            type="{{ $tipo }}"
+            @if ($valorActual !== null) value="{{ $valorActual }}" @endif
+            @if ($ejemplo) placeholder="{{ $ejemplo }}" @endif
+            @if ($autocompletar) autocomplete="{{ $autocompletar }}" @endif
+            @if ($requerido) required @endif
+            @if ($error) aria-invalid="true" @endif
+            @if ($describidoPor()) aria-describedby="{{ $describidoPor() }}" @endif
+            @class([
+                'min-h-11 rounded-lg border bg-white px-3 text-base text-texto',
+                'focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-verde-fiad',
+                'border-borde' => ! $error,
+                'border-error' => $error,
+            ])
+        >
+    @endif
     @if ($ayuda)
         <p id="{{ $id }}-ayuda" class="text-sm text-texto-secundario">{{ $ayuda }}</p>
     @endif

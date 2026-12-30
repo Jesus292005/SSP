@@ -20,7 +20,62 @@ Ver [Lo común a todos](comunes.md#entrar-al-sistema). Al entrar llegas a **Inic
 
 ## Tu página inicial
 
-Por ahora es provisional: muestra "Tu página está en preparación". Aquí aparecerán el resumen del evento en curso, los próximos eventos y tus pendientes cuando esas funcionalidades estén listas.
+Por ahora es provisional: muestra "Tu página está en preparación". Aquí aparecerán el resumen del evento en curso, los próximos eventos y tus pendientes cuando esa funcionalidad esté lista. Mientras tanto, usa **Eventos** y **Staff** en el menú.
+
+## Eventos
+
+En el menú, **Eventos** muestra los eventos con su fecha, lugar, horario, estado, cupo, lista de espera y staff asignado. Arriba eliges cuáles ver: **Próximos y en curso**, **Finalizados** o **Todos** (los cancelados solo aparecen en "Todos"). En el celular, cada evento es una tarjeta.
+
+| Estado | Qué significa | Quién lo ve |
+|---|---|---|
+| **Borrador** (gris) | Lo estás preparando. | Solo la administradora y la suplente. |
+| **Inscripciones abiertas** (azul) | Las familias ya pueden verlo. | También los padres y el staff asignado. |
+| **En curso** (verde) | Es el día del evento. | También los padres y el staff asignado. |
+| **Finalizado** (gris) y **Cancelado** (rojo) | Ya no se puede cambiar. | El staff asignado lo conserva en "Mis eventos"; los padres ya no lo ven. |
+
+Al lado de cada evento hay un botón principal y, si hay más opciones, un menú **"···"**. Solo aparece lo que se puede hacer según el estado.
+
+### Crear un evento
+
+1. Toca **Crear evento**.
+2. Escribe al menos la **fecha** y el **cupo**. Lo demás lo puedes completar después: nombre, temática, qué llevar, horario, lugar y staff.
+3. Toca **Guardar**.
+
+- Si dejas vacío el nombre, el evento se llama "Evento del 27 de noviembre" y el nombre cambia solo si cambias la fecha.
+- La fecha no puede haber pasado. El horario lleva inicio y fin, o ninguno de los dos.
+- El evento se guarda como **borrador**: nadie más lo ve y no se envía ningún correo.
+
+### Abrir inscripciones
+
+Hace visible el evento para las familias. Puedes hacerlo de dos maneras: en el menú "···" con **Abrir inscripciones**, o al crear o editar un borrador marcando **"Abrir inscripciones al guardar"**.
+
+Para abrirlas, el evento necesita **fecha, horario, lugar y cupo**. Si falta algo, llegas a "Editar" con esos campos marcados. Al abrir se envían:
+
+- **"Nuevo evento"** a los padres con el correo verificado y los avisos activados.
+- **"Te asignaron al…"** al staff asignado con la cuenta activa.
+
+No se puede regresar un evento a borrador. Los correos salen solos en segundo plano: no tienes que esperar en la página.
+
+### Editar un evento
+
+Se puede editar un borrador o un evento con inscripciones abiertas. Con inscripciones abiertas, no puedes dejar vacíos el horario ni el lugar, y el cupo no puede ser menor que los confirmados.
+
+Si cambias la **fecha, el horario o el lugar** de un evento abierto, el staff asignado y los padres con hijos inscritos reciben **"Cambio en el…"** con el dato anterior y el nuevo. Si cambias otra cosa, no se envía correo.
+
+### Asignar staff
+
+Elige a las personas al crear o editar el evento, o en el menú "···" con **Asignar staff** (también con el evento en curso). Aparecen las cuentas activas y las que tienen la invitación enviada.
+
+- En un borrador, el staff se entera cuando abres las inscripciones. En un evento abierto o en curso, a quien agregas le llega el correo en ese momento.
+- Una persona con la invitación sin aceptar no recibe ese correo: ve sus eventos al activar la cuenta.
+- A quien quitas deja de aparecerle el evento. No se le envía correo.
+
+### Cancelar o eliminar
+
+- **Cancelar evento** (con inscripciones abiertas): puedes escribir un mensaje opcional. El staff asignado y los padres con hijos inscritos reciben **"Se canceló el…"** con tu mensaje. No se puede deshacer.
+- **Eliminar** (solo borradores): borra el evento después de confirmarlo. No se envía correo.
+
+**Por ahora** el cupo muestra 0 confirmados: la inscripción de los menores llega con la siguiente funcionalidad.
 
 ## Staff
 
@@ -36,13 +91,16 @@ Cada cuenta muestra su nombre, su correo y una etiqueta:
 | **Invitación enviada** (azul) | Le llegó la invitación, pero todavía no la acepta. | "Enviada el 28 oct 2026 · aún sin activar". Si la invitación pasó de 7 días, agrega "· venció". |
 | **Desactivada** (gris) | No puede entrar. | "Desactivada el 3 sep 2026" |
 
+**Eventos asignados** muestra las fechas de sus eventos en borrador, con inscripciones abiertas y en curso.
+
 Primero aparecen las activas, luego las invitaciones y al final las desactivadas; dentro de cada grupo, por apellido paterno. Todas las horas son de Tijuana.
 
 ### Invitar staff
 
 1. Toca **Invitar staff**.
 2. Escribe nombre(s), apellido paterno, apellido materno (opcional) y correo.
-3. Toca **Enviar invitación**.
+3. Si quieres, marca los eventos en los que va a apoyar (borradores o con inscripciones abiertas).
+4. Toca **Enviar invitación**.
 
 La persona recibe el correo **"Te invitaron como staff del programa"** con el botón "Activar mi cuenta". El enlace vence en 7 días y sirve una sola vez. Si el correo ya tiene una cuenta (de cualquier rol), la ventana te lo indica. Si el servidor de correo falla, no se guarda nada y la ventana se vuelve a abrir con lo que escribiste, para que lo intentes de nuevo.
 
@@ -62,14 +120,14 @@ En una cuenta con **Invitación enviada**:
 
 ### Desactivar y reactivar
 
-- **Desactivar** (en las cuentas activas) pide confirmación. La persona ya no puede entrar y sus sesiones abiertas se cierran en ese momento. Si tenía permisos de administradora, también los pierde, y la confirmación te lo avisa.
-- **Reactivar** (en las desactivadas) le devuelve el acceso con la misma contraseña. Los permisos de administradora que tenía no vuelven: si los necesita, dáselos otra vez.
+- **Desactivar** (en las cuentas activas) pide confirmación. La persona ya no puede entrar y sus sesiones abiertas se cierran en ese momento. Si tenía permisos de administradora, también los pierde, y la confirmación te lo avisa. También se le quita de los eventos que no han comenzado.
+- **Reactivar** (en las desactivadas) le devuelve el acceso con la misma contraseña. Los permisos de administradora y los eventos que tenía no vuelven: si los necesita, dáselos otra vez.
 
 Ninguna de las dos envía correo. Si intenta entrar con la cuenta desactivada, verá "Tu cuenta está desactivada. Comunícate con la administradora del programa."
 
 ### Límite de correos
 
-Puedes enviar hasta **30 correos por hora** sumando "Reenviar invitación", "Enviar correo para restablecer la contraseña" y los cambios de correo de una invitación. Al llegar al límite verás "Espera unos minutos" y no se envía ni se guarda nada. Las invitaciones nuevas y los cambios solo de nombre no cuentan.
+Puedes enviar hasta **30 correos por hora** sumando "Reenviar invitación", "Enviar correo para restablecer la contraseña" y los cambios de correo de una invitación. También cuentan editar un evento y asignar staff cuando envían correos: una vez por operación, sin importar cuántas personas los reciban. Al llegar al límite verás "Espera unos minutos" y no se envía ni se guarda nada. Las invitaciones nuevas y los cambios solo de nombre no cuentan.
 
 ## Suplencias
 
@@ -93,6 +151,6 @@ Muestra las suplencias **programadas** (todavía no empiezan) y **vigentes**, co
 
 ## Lo que viene
 
-Las siguientes versiones agregan, entre otras cosas, los eventos, las inscripciones y la consulta de la auditoría. Esta sección se completa con cada una.
+Las siguientes versiones agregan, entre otras cosas, las inscripciones y la consulta de la auditoría. Esta sección se completa con cada una.
 
 Ver también: [menú, avisos y confirmaciones](comunes.md).

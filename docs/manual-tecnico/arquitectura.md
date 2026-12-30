@@ -13,9 +13,10 @@ Laravel 13 con PHP 8.5, MySQL 8.4, Blade + Tailwind CSS 4 + Alpine.js, y Laravel
 | `app/Acciones/` | Clases de acción con un único método público `ejecutar()`: la lógica de negocio. |
 | `app/Http/Controllers/` | Controladores delgados: validan (Form Request), autorizan, llaman a una acción y responden. Sin `DB` (prueba de arquitectura). |
 | `app/Http/Requests/` | Form Requests. |
-| `app/Enums/` | `Rol` y `TipoAviso`. |
-| `app/Models/` | `User` y `RegistroAuditoria`. |
+| `app/Enums/` | Catálogos: roles, tipos de aviso y estados (`EstadoEvento`, `EstadoCuentaStaff`…). |
+| `app/Models/` | `User`, `RegistroAuditoria`, `InvitacionStaff`, `Suplencia` y `Evento`. |
 | `app/View/Components/` | Componentes Blade que necesitan calcular algo (`MenuLateral`, `Campo`, `AvisosBreves` y `PaginaError`). |
+| `app/Jobs/` | `EnviarCorreoACuentas`: envía un correo a muchas cuentas en segundo plano (007). |
 | `app/Demo/` | `ModoDemo` y el comando `demo:preparar`. |
 | `app/Excepciones/` | Excepciones propias de la auditoría. |
 | `resources/views/components/` | Layouts y componentes Blade. |
@@ -152,6 +153,28 @@ A diferencia de la 002, los correos 3 (invitación) y 10 (nombramiento) y el cor
 
 Todas las fechas se guardan y se muestran en `America/Tijuana`, sin convertir a UTC (ver [instalación](instalacion.md)). Al atrasar el reloj (primer domingo de noviembre, de 1:00 a 1:59) esa hora local se repite y no se puede distinguir. Es una limitación conocida: es improbable un evento o el fin de una suplencia a esa hora.
 
+## Eventos (007)
+
+### Estados
+
+`EstadoEvento` (`borrador`, `inscripciones_abiertas`, `en_curso`, `finalizado` y `cancelado`) y las transiciones de `docs/estados-del-evento.md`. La 007 implementa crear, abrir, cancelar y eliminar; comenzar y finalizar son de la 009. `EventoPolicy` decide según el rol efectivo (administradora o suplente) **y el estado**: es la única fuente de qué se puede hacer, y las vistas la consultan con `@can`.
+
+### Acciones y concurrencia
+
+Cada acción abre una transacción, **bloquea la fila del evento** (`lockForUpdate`), vuelve a revisar el estado y lanza `AuthorizationException` si ya no se permite. Así, dos peticiones a la vez no abren dos veces las inscripciones ni envían correos repetidos. `SincronizarStaffDelEvento` es la única que cambia `evento_staff`, salvo `DesactivarCuentaDeStaff`, y audita cada alta y baja.
+
+### Lo que la 008 completa
+
+`ContarInscripciones` (confirmados y lista de espera por evento) y `ObtenerPadresInscritos` (destinatarios de los correos 6 y 8) ya se usan en todas las pantallas y acciones, pero devuelven ceros y una lista vacía porque la tabla de inscripciones no existe. La 008 cambia solo su cuerpo. Las pruebas de la 007 los sustituyen con `tests/Fixtures/InscripcionesSimuladas.php`.
+
+### Códigos del evento
+
+`token_entrada` y `secreto_salida` se generan al crear el evento con valores aleatorios de 64 caracteres. Están en `$hidden` y no aparecen en pantallas, correos ni auditoría. Los usará la 012.
+
+### Correos
+
+Los correos 4, 6, 8 y 9 salen después de guardar y en segundo plano: ver [correos en segundo plano](correos-en-segundo-plano.md). Editar y asignar staff cuentan en el límite de envíos de la 003, una vez por operación.
+
 ## Qué reemplazan las siguientes funcionalidades
 
 | Funcionalidad | Reemplaza o extiende |
@@ -159,7 +182,8 @@ Todas las fechas se guardan y se muestran en `America/Tijuana`, sin convertir a 
 | 002 Acceso y cuentas | **Hecho.** Ver "Acceso y cuentas (002)" arriba. El selector "Entrar como…" sigue existiendo solo en el modo demo. |
 | 003 Staff y suplencias | **Hecho.** Ver "Staff y suplencias (003)" arriba. |
 | 005 Perfiles de menores | Agrega su seeder al final de `config/demo.php` y su opción en `config/menu.php`. Usa campos cifrados con la auditoría. |
-| 007 Eventos | Agrega su seeder del demo y sus opciones de menú. Sus estados usan `<x-etiqueta-estado>` y sus confirmaciones, `<x-confirmacion>`. |
+| 007 Eventos | **Hecho.** Ver "Eventos (007)" arriba. |
+| 008 Inscripciones | Completa `ContarInscripciones` y `ObtenerPadresInscritos`, y agrega la confirmación a "Eventos" de los padres. |
 | 015 Panel de inicio | Reemplaza la página inicial provisional de la administradora (`/administracion`) con el panel de inicio. |
 
 El alcance exacto de cada una está en `docs/funcionalidades.md`.

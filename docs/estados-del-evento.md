@@ -1,6 +1,6 @@
 # Estados
 
-**Actualizado:** 2026-12-06 · Fuente: "Decisiones funcionales".
+**Actualizado:** 2026-12-29 · Fuente: "Decisiones funcionales".
 
 Cada estado se implementa como un `enum` de PHP. Toda transición se hace con una clase de acción, que verifica que la transición está permitida y la registra en la auditoría.
 
@@ -24,7 +24,7 @@ Cada estado se implementa como un `enum` de PHP. Toda transición se hace con un
 | Borrador | (se elimina) | Eliminar | Administradora, suplente | — | — |
 | Borrador | Inscripciones abiertas | Abrir inscripciones | Administradora, suplente | El evento tiene fecha, horario, lugar y cupo | Correo "Nuevo evento" a los padres con correo verificado y avisos activados |
 | Inscripciones abiertas | En curso | Comenzar evento | Administradora, suplente | Es el día del evento | El staff asignado empieza a ver los datos de los menores; se bloquean confirmaciones y desconfirmaciones |
-| Inscripciones abiertas | Cancelado | Cancelar evento | Administradora, suplente | Se pide confirmación; mensaje opcional para los padres | Correo "Evento cancelado" a confirmados y lista de espera, con el mensaje |
+| Inscripciones abiertas | Cancelado | Cancelar evento | Administradora, suplente | Se pide confirmación; mensaje opcional para los padres | Correo "Evento cancelado" a confirmados, lista de espera y staff asignado, con el mensaje |
 | En curso | Finalizado | Finalizar evento | Administradora, suplente | Ningún menor queda sin salida registrada; si hay, el sistema los lista para registrar su salida antes de cerrar | El staff deja de ver los datos; los confirmados que nunca llegaron quedan como "No asistió" |
 
 ### Reglas de edición
@@ -34,7 +34,7 @@ Cada estado se implementa como un `enum` de PHP. Toda transición se hace con un
 - **En curso:** solo se puede editar la asignación de staff.
 - **Finalizado y Cancelado:** no se edita el evento.
 
-Si cambian la fecha, el horario o el lugar de un evento con inscripciones abiertas, se envía el correo "Cambio en el evento" a los padres de confirmados y lista de espera.
+Si cambian la fecha, el horario o el lugar de un evento con inscripciones abiertas, se envía el correo "Cambio en el evento" a los padres de confirmados y lista de espera, y al staff asignado.
 
 ## 2. Inscripción de un menor en un evento (`EstadoInscripcion`)
 

@@ -1,6 +1,6 @@
 # Decisiones funcionales del sistema
 
-**Actualizado:** 2026-12-06
+**Actualizado:** 2026-12-29
 
 Registro de las decisiones acordadas después de la reunión con la encargada del programa. Complementa la "Especificación de los diseños del sistema"; donde se contradigan, manda este documento. Los cambios posteriores a los últimos diseños quedan especificados solo en texto.
 
@@ -70,7 +70,7 @@ Registro de las decisiones acordadas después de la reunión con la encargada de
 | Inscripciones abiertas | Los padres confirman; si el cupo se llena, los nuevos van a lista de espera ("Lleno" es una etiqueta, no un estado) | En curso, Cancelado |
 | En curso | El staff ve los datos de los menores; se registran llegadas y salidas; los padres ya no pueden confirmar ni desconfirmar | Finalizado |
 | Finalizado | Solo lectura; la administradora puede corregir datos y cada corrección queda en la auditoría | — |
-| Cancelado | Se avisa por correo a confirmados y lista de espera, con un mensaje opcional de la administradora | — |
+| Cancelado | Se avisa por correo a confirmados, lista de espera y staff asignado, con un mensaje opcional de la administradora | — |
 
 - "Comenzar evento" solo se puede presionar el día del evento.
 - Al finalizar, si quedan menores sin salida registrada, el sistema los lista para marcar su salida antes de cerrar.
@@ -104,8 +104,8 @@ Con el evento en curso, el staff, la administradora y la suplente pueden agregar
 | Nuevo evento (al abrir inscripciones): fecha, horario, lugar, temática, actividades y qué llevar | Padres con correo verificado y avisos activados |
 | Inscripción confirmada o en lista de espera | Padre que inscribió |
 | Lugar disponible (promoción) | Padre del menor promovido |
-| Cambio de fecha, horario o lugar del evento | Padres de confirmados y lista de espera |
-| Evento cancelado, con mensaje opcional de la administradora | Padres de confirmados y lista de espera |
+| Cambio de fecha, horario o lugar del evento | Padres de confirmados y lista de espera, y staff asignado |
+| Evento cancelado, con mensaje opcional de la administradora | Padres de confirmados y lista de espera, y staff asignado |
 | Asignación a un evento | Staff asignado |
 | Nombramiento como suplente, con su periodo | Persona nombrada |
 | Vínculo aprobado o rechazado | Padre que lo pidió |

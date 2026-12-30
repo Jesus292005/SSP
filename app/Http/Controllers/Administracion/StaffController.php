@@ -15,6 +15,7 @@ use App\Enums\TipoAviso;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Administracion\EditarCuentaDeStaffRequest;
 use App\Http\Requests\Administracion\InvitarStaffRequest;
+use App\Models\Evento;
 use App\Models\Suplencia;
 use App\Models\User;
 use Illuminate\Contracts\View\View;
@@ -40,7 +41,7 @@ class StaffController extends Controller
 
         $cuentas = User::query()
             ->where('rol', Rol::Staff)
-            ->with('invitacionVigente')
+            ->with(['invitacionVigente', 'eventosAsignados' => fn ($consulta) => $consulta->sinTerminar()->orderBy('fecha')])
             ->withExists(['suplencias as tiene_suplencia' => fn ($consulta) => $consulta->programadasOVigentes()])
             ->orderByRaw('FIELD(estado_staff, '.implode(', ', array_fill(0, count($estadosEnOrden), '?')).')', $estadosEnOrden)
             ->orderBy('apellido_paterno')
@@ -57,6 +58,7 @@ class StaffController extends Controller
         return view('administracion.staff.index', [
             'suplencias' => $suplencias,
             'cuentas' => $cuentas,
+            'eventosPorComenzar' => Evento::query()->porComenzar()->ordenados()->get(),
             'abrirInvitar' => $this->debeAbrirInvitar($request),
         ]);
     }
@@ -68,7 +70,7 @@ class StaffController extends Controller
         /** @var array{nombre: string, apellido_paterno: string, apellido_materno: string|null, email: string} $datos */
         $datos = $request->safe()->only(['nombre', 'apellido_paterno', 'apellido_materno', 'email']);
 
-        $invitarStaff->ejecutar($administradora, $datos);
+        $invitarStaff->ejecutar($administradora, $datos, $request->eventosElegidos());
 
         return redirect()->route('administracion.staff')->with('aviso', [
             'tipo' => TipoAviso::Exito->value,

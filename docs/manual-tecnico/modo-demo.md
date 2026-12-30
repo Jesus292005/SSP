@@ -45,6 +45,10 @@ Si una migración o un seeder falla, termina con código distinto de 0 y avisa q
 - `DemoAccesoSeeder` (002): un padre con el correo sin verificar.
 - `DemoStaffSeeder` (003): una suplencia vigente (desde ayer hasta dentro de 14 días) para la primera cuenta de staff, la última cuenta de staff desactivada y una cuenta nueva con la invitación sin aceptar. Su token es aleatorio y no se muestra: para probar la activación, entra como la administradora, usa "Reenviar invitación" y abre el correo en Mailpit.
 
+### Escenario de la 007
+
+`DemoEventosSeeder` crea eventos en los cinco estados, con fechas relativas a hoy: uno en curso, uno con inscripciones abiertas, un borrador completo, un borrador sin horario ni lugar, dos finalizados y uno cancelado. Asigna staff en casi todos, incluida la persona con la invitación sin aceptar.
+
 ### Agregar el seeder de otra funcionalidad
 
 Agrégalo **al final** de la lista en `config/demo.php`; así puede usar los datos de los seeders anteriores:

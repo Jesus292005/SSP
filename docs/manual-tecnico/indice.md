@@ -8,6 +8,7 @@ Para quien desarrolla o mantiene el sistema "Explorando, creando e innovando en 
 | [Arquitectura](arquitectura.md) | Cómo está organizado el código: roles y autorización, layout y menú, auditoría, modo demo, páginas de error y lo que reemplazarán las siguientes funcionalidades. |
 | [Interfaz](interfaz.md) | Layouts, paleta con sus contrastes, componentes Blade y cómo usarlos. |
 | [Auditoría](auditoria.md) | Cómo registrar una acción, campos cifrados, rol efectivo y catálogo de acciones. |
+| [Correos en segundo plano](correos-en-segundo-plano.md) | Cómo salen los correos de eventos, `COLA_DE_CORREOS` y sus límites. |
 | [Modo demo](modo-demo.md) | Cuándo existe, `demo:preparar`, "Entrar como…" y cómo agregar seeders. |
 | [Calidad](calidad.md) | Pruebas con Pest, Pint, Larastan y la integración continua. |
 | [Dependencias](dependencias.md) | Cada paquete de Composer y npm, imágenes de Docker y licencias de recursos de terceros. |

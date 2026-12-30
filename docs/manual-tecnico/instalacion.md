@@ -97,7 +97,7 @@ Todas las fechas se guardan y se muestran en `America/Tijuana`. **El `.env` debe
 
 ## 4. Correo local con Mailpit
 
-En local, ningún correo sale a internet: todos llegan a Mailpit. El `.env` ya trae `MAIL_MAILER=smtp`, `MAIL_HOST=mailpit` y `MAIL_PORT=1025`.
+En local, ningún correo sale a internet: todos llegan a Mailpit. El `.env` ya trae `MAIL_MAILER=smtp`, `MAIL_HOST=mailpit` y `MAIL_PORT=1025`. Los correos de eventos salen en segundo plano; no hay que levantar nada más (ver [correos en segundo plano](correos-en-segundo-plano.md)).
 
 - Bandeja: `http://localhost:8025`.
 - Prueba: `./vendor/bin/sail artisan tinker` y después `Mail::raw('prueba', fn ($m) => $m->to('a@example.com'));`. El correo aparece en la bandeja.

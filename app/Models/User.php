@@ -10,6 +10,7 @@ use Carbon\CarbonInterface;
 use Database\Factories\UserFactory;
 use Illuminate\Contracts\Auth\MustVerifyEmail;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
+use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\Relations\HasOne;
 use Illuminate\Foundation\Auth\User as Authenticatable;
@@ -159,6 +160,16 @@ class User extends Authenticatable implements MustVerifyEmail
     public function suplencias(): HasMany
     {
         return $this->hasMany(Suplencia::class);
+    }
+
+    /**
+     * Eventos a los que está asignada una cuenta de staff, en cualquier estado (007).
+     *
+     * @return BelongsToMany<Evento, $this>
+     */
+    public function eventosAsignados(): BelongsToMany
+    {
+        return $this->belongsToMany(Evento::class, 'evento_staff')->withTimestamps();
     }
 
     /**

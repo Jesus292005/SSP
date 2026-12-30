@@ -48,7 +48,8 @@ class MenuLateral extends Component
             'texto' => $opcion['texto'],
             'icono' => $opcion['icono'],
             'url' => route($opcion['ruta']),
-            'actual' => $peticion->routeIs($opcion['ruta']),
+            // También en sus subpáginas: "Eventos" sigue marcada en "administracion.eventos.editar" (007).
+            'actual' => $peticion->routeIs($opcion['ruta'], $opcion['ruta'].'.*'),
             'indicador' => $this->debeMostrarIndicador($opcion['indicador'] ?? null),
         ], $visibles));
     }
