@@ -46,7 +46,7 @@ return Application::configure(basePath: dirname(__DIR__))
         $middleware->redirectUsersTo(function (Request $request): string {
             $usuario = $request->user();
 
-            return $usuario instanceof User ? route($usuario->rol->rutaInicio()) : route('raiz');
+            return $usuario instanceof User ? route($usuario->rutaInicio()) : route('raiz');
         });
     })
     ->withExceptions(function (Exceptions $exceptions): void {
@@ -83,6 +83,17 @@ return Application::configure(basePath: dirname(__DIR__))
         $exceptions->render(function (TransportExceptionInterface $error, Request $request) {
             if ($request->routeIs('password.email')) {
                 return back()->withInput($request->only('email'))->with('enlace_enviado', true);
+            }
+
+            // Correos 2, 3 y 10 que pide la administradora (003, research §6): la acción ya revirtió
+            // todo, así que se regresa con lo escrito y un aviso de error. Al invitar se vuelve a
+            // abrir la ventana "Invitar staff".
+            if ($request->routeIs('administracion.staff.*', 'administracion.suplencias.*')) {
+                return back()->withInput()->with('abrir_invitar', $request->routeIs('administracion.staff.invitar'))->with('aviso', [
+                    'tipo' => TipoAviso::Error->value,
+                    'titulo' => 'No pudimos enviar el correo',
+                    'texto' => 'No se guardó ningún cambio; inténtalo de nuevo.',
+                ]);
             }
 
             // "Reenviar correo": aviso de error en "Revisa tu correo" en lugar de la página 500.

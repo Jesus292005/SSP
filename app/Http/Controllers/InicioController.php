@@ -8,8 +8,8 @@ use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 
 /**
- * Raíz del sistema y página provisional de cada rol (FR-018). Las funcionalidades 005,
- * 007 y 015 reemplazan la página provisional de su rol.
+ * Raíz del sistema y página provisional de cada rol (FR-018). La 007 ya reemplazó
+ * la del staff con "Mis eventos"; la 005 y la 015 reemplazan las de los padres y la administradora.
  */
 class InicioController extends Controller
 {
@@ -21,7 +21,7 @@ class InicioController extends Controller
             return redirect()->route('login');
         }
 
-        return redirect()->route($usuario->rol->rutaInicio());
+        return redirect()->route($usuario->rutaInicio());
     }
 
     public function provisional(): View

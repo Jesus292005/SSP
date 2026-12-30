@@ -19,6 +19,8 @@ use Illuminate\View\Component;
  * la derecha de la etiqueta (por ejemplo, "¿Olvidaste tu contraseña?"). También agrega `bolsa`,
  * para dos formularios de la misma página con un campo del mismo nombre (por ejemplo,
  * "contrasena_actual" en "Mi cuenta"): lee el error de esa bolsa y la agrega al id.
+ *
+ * La 007 agrega `tipo="textarea"`, para textos de varias líneas, y `ejemplo` (atributo placeholder).
  */
 class Campo extends Component
 {
@@ -37,6 +39,7 @@ class Campo extends Component
         public bool $requerido = false,
         public ?string $autocompletar = null,
         public string $bolsa = 'default',
+        public ?string $ejemplo = null,
     ) {
         // "datos[nombre]" se valida y se recupera con old() como "datos.nombre".
         $clave = str_replace(['[', ']'], ['.', ''], $nombre);

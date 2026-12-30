@@ -11,7 +11,7 @@ use Illuminate\View\Component;
 /**
  * Menú lateral común a los tres roles (FR-013, FR-016, FR-017).
  *
- * Lee las opciones de config/menu.php y deja solo las del rol de la persona. Filtrar es
+ * Lee las opciones de config/menu.php y deja solo las del rol efectivo de la persona (003). Filtrar es
  * solo presentación: cada ruta tiene además su propia autorización (FR-019).
  */
 class MenuLateral extends Component
@@ -40,7 +40,7 @@ class MenuLateral extends Component
     {
         /** @var list<array{texto: string, icono: string, ruta: string, roles: list<string>, indicador?: class-string}> $configuradas */
         $configuradas = config('menu.opciones', []);
-        $rol = $this->usuario->rol->value;
+        $rol = $this->usuario->rolEfectivo()->value;
 
         $visibles = array_filter($configuradas, fn (array $opcion): bool => in_array($rol, $opcion['roles'], true));
 
@@ -48,7 +48,8 @@ class MenuLateral extends Component
             'texto' => $opcion['texto'],
             'icono' => $opcion['icono'],
             'url' => route($opcion['ruta']),
-            'actual' => $peticion->routeIs($opcion['ruta']),
+            // También en sus subpáginas: "Eventos" sigue marcada en "administracion.eventos.editar" (007).
+            'actual' => $peticion->routeIs($opcion['ruta'], $opcion['ruta'].'.*'),
             'indicador' => $this->debeMostrarIndicador($opcion['indicador'] ?? null),
         ], $visibles));
     }

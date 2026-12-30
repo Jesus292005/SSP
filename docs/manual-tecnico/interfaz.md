@@ -6,7 +6,7 @@ Para verlos todos con sus variantes, abre en local `https://localhost/desarrollo
 
 ## Reglas generales
 
-- **Primero el celular.** Todo se diseña para 360 px y después se amplía con los prefijos `sm:` y `lg:` de Tailwind.
+- **Primero el celular.** Todo se diseña para 360 px y después se amplía con los prefijos `sm:` y `lg:` de Tailwind. Las tablas de "Eventos" y "Staff" cambian de tarjetas a columnas en `xl:`: con el menú lateral, a 1024 px las columnas no caben.
 - **Sin lógica en Blade.** Si un componente necesita calcular algo, lleva su clase en `app/View/Components/` (por ejemplo `MenuLateral`, `Campo` y `AvisosBreves`).
 - **Siempre `{{ }}`, nunca `{!! !!}`** con datos de usuario: Blade escapa el texto y así se evita la inyección de HTML (FR-029).
 - **Accesibilidad (FR-054 a FR-057):** contraste AA, foco visible (`focus-visible:`), áreas táctiles de 44 × 44 px (`min-h-11 min-w-11`) y atributos ARIA en lo interactivo.
@@ -32,9 +32,16 @@ Solo se toca `config/menu.php` (FR-017):
 ],
 ```
 
-- `roles` lleva los valores del enum `Rol` como texto (así funciona `config:cache`).
+- `roles` lleva los valores del enum `RolEfectivo` como texto (así funciona `config:cache`). Desde la 003 incluye `suplente`.
 - `indicador` (opcional) es el nombre de una clase invocable que recibe al `User` y devuelve `bool`; si devuelve `true`, aparece el punto verde.
 - Ocultar una opción **no protege** la ruta: cada ruta lleva su propia autorización (FR-019).
+
+### Pantallas de la 003
+
+- **Staff** (`administracion/staff/index`): una sola lista que en escritorio se acomoda en columnas bajo un encabezado y en el celular es una tarjeta por cuenta, para no repetir los formularios de cada fila. Las acciones de cada fila están en `partes/acciones-de-la-fila.blade.php`, cada una con su `@can`; la suplente ve la lista sin botones.
+- **Ventana "Invitar staff"** (`partes/ventana-invitar.blade.php`): centrada en escritorio y como hoja inferior en el celular. Los errores van en la bolsa `invitar`. Se vuelve a abrir sola (`$abrirInvitar`, que decide el controlador) si hubo errores o si falló el correo (valor *flash* `abrir_invitar`), y el foco va al primer campo con error.
+- **Activación** (`staff/activar-cuenta`, `staff/cuenta-activada` y `staff/enlace-no-valido`): con `<x-layouts.acceso>`, sin "Continuar con Google" (004) ni "Te asignaron a" (007).
+- `<x-estado-vacio>` acepta desde la 003 un *slot* para la acción (por ejemplo, un botón que abre una ventana), además de `accion-texto` y `accion-href`.
 
 ## Paleta
 
@@ -85,12 +92,15 @@ Declarada una sola vez en el `@theme` de `resources/css/app.css`, con nombres en
 | Componente | Para qué |
 |---|---|
 | `<x-boton>` | Botón o enlace (`variante`: `principal`, `secundario`, `destructivo`; `href`, `deshabilitado`, `ancho-completo`). |
-| `<x-campo>` | Campo con etiqueta, ayuda, error (`aria-invalid` y `aria-describedby`) y valor anterior con `old()`. Con `nombre="datos[x]"` usa la clave `datos.x`. Nunca devuelve el valor de un campo `password`. La 002 agrega `autocompletar` (atributo `autocomplete`), el *slot* `junto_a_etiqueta` (un enlace a la derecha de la etiqueta) y `bolsa` (bolsa de errores con nombre, para repetir un campo en dos formularios de la misma página; también va en el `id`). |
+| `<x-campo>` | Campo con etiqueta, ayuda, error (`aria-invalid` y `aria-describedby`) y valor anterior con `old()`. Con `nombre="datos[x]"` usa la clave `datos.x`. Nunca devuelve el valor de un campo `password`. La 002 agrega `autocompletar` (atributo `autocomplete`), el *slot* `junto_a_etiqueta` (un enlace a la derecha de la etiqueta) y `bolsa` (bolsa de errores con nombre, para repetir un campo en dos formularios de la misma página; también va en el `id`). La 007 agrega `tipo="textarea"` y `ejemplo` (`placeholder`). |
 | `<x-confirmacion>` | Ventana de confirmación que envía un formulario con CSRF y `@method`. |
 | `<x-etiqueta-estado color="…">` | Píldora de estado: `verde`, `ambar`, `rojo`, `azul` o `gris`. |
 | `<x-estado-vacio>` | Ícono, título, texto y una acción opcional. |
 | `<x-avisos-breves>` | Avisos que se quitan solos a los 5 segundos. Ya lo incluyen los dos layouts. |
-| `<x-icono nombre="…">` | Ícono de Lucide. Decorativo salvo que reciba `etiqueta`. La 002 agrega `flecha-izquierda`. |
+| `<x-icono nombre="…">` | Ícono de Lucide. Decorativo salvo que reciba `etiqueta`. La 002 agrega `flecha-izquierda` y la 003, `triangulo-alerta` (el `alerta` de los avisos breves es solo "!"). La 007 agrega `mas`, `puntos` y `candado`. |
+| `<x-fecha-de-evento>` | Bloque con el mes y el día (`fecha`, `tono`: `fuerte`, `suave` o `gris`; el tono sale de `EstadoEvento::tono()`). 007. |
+| `<x-menu-de-acciones>` | Menú "···" con las opciones en el *slot* (`id`, `etiqueta`). Se usa con teclado: Escape lo cierra y devuelve el foco. Dentro, `cerrar()` lo cierra antes de abrir una confirmación. 007. |
+| `<x-casillas-de-staff>` | Casillas para asignar staff a un evento, con "Invitación enviada" donde aplica. 007. |
 | `<x-avatar>` y `<x-logotipos>` | Iniciales de la persona y logotipos de la UABC y la FIAD. |
 
 ### Correos

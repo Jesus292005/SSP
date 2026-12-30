@@ -32,8 +32,9 @@ return [
     |
     */
 
-    // Constitución, "Sesiones": la sesión vence tras 60 minutos de inactividad (FR-007).
-    'lifetime' => (int) env('SESSION_LIFETIME', 60),
+    // Constitución, "Sesiones": la sesión vence tras 60 minutos de inactividad (FR-007). Es una
+    // regla, no una preferencia del entorno: se fija aquí y no se lee de SESSION_LIFETIME.
+    'lifetime' => 60,
 
     'expire_on_close' => env('SESSION_EXPIRE_ON_CLOSE', false),
 

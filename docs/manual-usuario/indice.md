@@ -9,4 +9,4 @@ Guía del sistema "Explorando, creando e innovando en la FIAD" para quienes lo u
 | [Staff](staff.md) | Las personas que apoyan en los eventos. |
 | [Padres y tutores](padres.md) | Las familias de las niñas y los niños inscritos. |
 
-> **Estado actual:** el sistema está en construcción. Por ahora existen la estructura común (menú, avisos, ventanas de confirmación y páginas de error) y una página inicial provisional para cada rol. Este manual crece con cada funcionalidad nueva.
+> **Estado actual:** el sistema está en construcción. Por ahora existen el acceso y las cuentas, el staff y las suplencias, y los eventos con su staff asignado. La página inicial de la administradora y la de los padres son provisionales. Este manual crece con cada funcionalidad nueva.

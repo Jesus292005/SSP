@@ -2,6 +2,8 @@
 
 namespace Database\Factories;
 
+use App\Enums\EstadoCuentaStaff;
+use App\Enums\MetodoActivacion;
 use App\Enums\Rol;
 use App\Models\User;
 use Illuminate\Database\Eloquent\Factories\Factory;
@@ -46,9 +48,43 @@ class UserFactory extends Factory
         return $this->state(fn (array $attributes) => ['rol' => Rol::Administradora]);
     }
 
+    /**
+     * Staff con la cuenta activa, como si hubiera aceptado su invitación con contraseña (003).
+     */
     public function staff(): static
     {
-        return $this->state(fn (array $attributes) => ['rol' => Rol::Staff]);
+        return $this->state(fn (array $attributes) => [
+            'rol' => Rol::Staff,
+            'estado_staff' => EstadoCuentaStaff::Activa,
+            'activada_en' => now(),
+            'metodo_activacion' => MetodoActivacion::Contrasena,
+        ]);
+    }
+
+    /**
+     * Staff con la invitación sin aceptar: sin contraseña, sin correo verificado y sin activar (003).
+     * La invitación se crea aparte con InvitacionStaffFactory.
+     */
+    public function invitado(): static
+    {
+        return $this->staff()->state(fn (array $attributes) => [
+            'estado_staff' => EstadoCuentaStaff::InvitacionEnviada,
+            'activada_en' => null,
+            'metodo_activacion' => null,
+            'email_verified_at' => null,
+            'password' => null,
+        ]);
+    }
+
+    /**
+     * Staff desactivado: conserva su contraseña y su activación (003).
+     */
+    public function desactivado(): static
+    {
+        return $this->staff()->state(fn (array $attributes) => [
+            'estado_staff' => EstadoCuentaStaff::Desactivada,
+            'desactivada_en' => now(),
+        ]);
     }
 
     public function padre(): static

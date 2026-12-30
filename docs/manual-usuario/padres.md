@@ -31,6 +31,14 @@ Si abres el enlace sin haber iniciado sesión, el sistema te pide entrar y despu
 
 Ver [Lo común a todos](comunes.md#entrar-al-sistema). Al entrar llegas a **Inicio** (`/familias`). Debajo de los logotipos, el menú dice "Familias", y junto a tu nombre aparece "Cuenta de familia".
 
+## Eventos
+
+En el menú, **Eventos** muestra los eventos en curso ("Hoy") y los que tienen inscripciones abiertas ("Próximos"), con su fecha, horario, lugar y los lugares disponibles. Si ya no hay lugares, dice **"Lleno"**. Un evento cancelado o que ya terminó no aparece.
+
+**Por ahora** solo puedes consultarlos: confirmar la asistencia de tus hijos llega con la siguiente versión.
+
+Cuando se abren las inscripciones de un evento te llega el correo **"Nuevo evento"**, si tienes activados los avisos en "Mi cuenta".
+
 ## Mi cuenta
 
 En el menú, toca **"Mi cuenta"**. Ahí puedes:
@@ -43,7 +51,7 @@ En el menú, toca **"Mi cuenta"**. Ahí puedes:
 
 ## Tu página inicial
 
-Por ahora es provisional: muestra "Tu página está en preparación". Aquí aparecerán tus hijos y los próximos eventos cuando esas funcionalidades estén listas.
+Por ahora es provisional: muestra "Tu página está en preparación". Aquí aparecerán tus hijos y los próximos eventos cuando esas funcionalidades estén listas. Los eventos ya están en **Eventos**, en el menú.
 
 ## Lo que viene
 

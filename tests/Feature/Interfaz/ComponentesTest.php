@@ -1,6 +1,7 @@
 <?php
 
 use App\Enums\TipoAviso;
+use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Blade;
 use Illuminate\Support\MessageBag;
 use Illuminate\Support\ViewErrorBag;
@@ -106,6 +107,48 @@ it('lee el error de su bolsa y la agrega al id, para repetir un campo en la mism
 it('pinta el ícono de flecha a la izquierda (002)', function () {
     expect(Blade::render('<x-icono nombre="flecha-izquierda" />'))->toContain('M19 12H5');
 });
+
+it('pinta el ícono de triángulo de alerta (003)', function () {
+    expect(Blade::render('<x-icono nombre="triangulo-alerta" />'))->toContain('M12 9v4');
+});
+
+it('pinta un campo de varias líneas con su texto de muestra, valor escapado y error (007)', function () {
+    compartirErrores(['tematica' => 'Es muy largo.']);
+
+    $html = Blade::render('<x-campo nombre="tematica" etiqueta="Temática" tipo="textarea" ejemplo="Describe la temática." :valor="$valor" />', ['valor' => "Uno\n".TEXTO_PELIGROSO]);
+
+    expect($html)->toContain('<textarea')
+        ->toContain('placeholder="Describe la temática."')
+        ->toContain(">Uno\n&lt;script&gt;")
+        ->toContain('aria-invalid="true"')
+        ->toContain('aria-describedby="campo-tematica-error"')
+        ->not->toContain('<input');
+});
+
+it('pinta la fecha de un evento con el mes corto y la fecha completa para lectores de pantalla (007)', function () {
+    $html = Blade::render('<x-fecha-de-evento :fecha="$fecha" tono="fuerte" />', ['fecha' => Carbon::parse('2026-09-25')]);
+
+    expect($html)->toContain('datetime="2026-09-25"')
+        ->toMatch('/>sept?</')
+        ->toContain('viernes 25 de septiembre de 2026')
+        ->toContain('bg-verde-fiad');
+});
+
+it('arma el menú de acciones con su etiqueta, su estado y cierre con Escape o clic fuera (007)', function () {
+    $html = Blade::render('<x-menu-de-acciones id="menu-1" etiqueta="Más opciones"><a href="/x">Editar</a></x-menu-de-acciones>');
+
+    expect($html)->toContain('aria-controls="menu-1"')
+        ->toContain('id="menu-1"')
+        ->toContain('x-bind:aria-expanded="abierto.toString()"')
+        ->toContain('aria-label="Más opciones"')
+        ->toContain('x-on:keydown.escape="cerrar()"')
+        ->toContain('x-on:click.outside="abierto = false"')
+        ->toContain('<a href="/x">Editar</a>');
+});
+
+it('pinta los íconos de la 007', function (string $icono, string $trazo) {
+    expect(Blade::render("<x-icono nombre=\"{$icono}\" />"))->toContain($trazo);
+})->with([['mas', 'M12 5v14'], ['puntos', 'cx="19"'], ['candado', 'M7 11V7']]);
 
 it('arma la confirmación como diálogo con CSRF, método y botón rojo si es destructiva', function () {
     $html = Blade::render('<x-confirmacion id="desactivar" titulo="¿Desactivar la cuenta?" texto="Podrás reactivarla." accion="/cuentas/1" metodo="DELETE" boton="Desactivar" destructiva />');

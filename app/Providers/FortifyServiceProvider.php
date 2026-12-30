@@ -3,11 +3,13 @@
 namespace App\Providers;
 
 use App\Acciones\IniciarSesion;
+use App\Excepciones\CuentaDesactivada;
 use App\Http\Respuestas\RespuestaCorreoDeVerificacionReenviado;
 use App\Http\Respuestas\RespuestaEnlaceDeRecuperacion;
 use App\Http\Respuestas\RespuestaInicioDeSesion;
 use Illuminate\Http\Request;
 use Illuminate\Support\ServiceProvider;
+use Illuminate\Validation\ValidationException;
 use Laravel\Fortify\Contracts\EmailVerificationNotificationSentResponse;
 use Laravel\Fortify\Contracts\FailedPasswordResetLinkRequestResponse;
 use Laravel\Fortify\Contracts\LoginResponse;
@@ -50,9 +52,17 @@ class FortifyServiceProvider extends ServiceProvider
         Fortify::verifyEmailView(fn () => view('acceso.verificar-correo'));
         Fortify::requestPasswordResetLinkView(fn () => view('acceso.recuperar-contrasena'));
 
-        Fortify::authenticateUsing(fn (Request $request) => app(IniciarSesion::class)->ejecutar(
-            (string) $request->input('email'),
-            (string) $request->input('password'),
-        ));
+        // Una cuenta de staff desactivada (003, research §3) recibe su propio mensaje sobre el correo.
+        // No cuenta en el límite de intentos: la contraseña fue correcta.
+        Fortify::authenticateUsing(function (Request $request) {
+            try {
+                return app(IniciarSesion::class)->ejecutar(
+                    (string) $request->input('email'),
+                    (string) $request->input('password'),
+                );
+            } catch (CuentaDesactivada) {
+                throw ValidationException::withMessages(['email' => __('auth.desactivada')]);
+            }
+        });
     }
 }

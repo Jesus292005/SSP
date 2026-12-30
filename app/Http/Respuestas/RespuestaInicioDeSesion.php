@@ -15,8 +15,8 @@ use Symfony\Component\HttpKernel\Exception\HttpException;
  *
  * Regresa a la página que intentaba abrir si su rol puede verla; si no, va a la página
  * inicial de su rol. Las páginas de cada rol fijan el parámetro "rol" con defaults() desde
- * la 001; se pregunta al mismo Gate acceder-como-rol que protege la ruta, para que la 003
- * (rol efectivo) no tenga que cambiar esta clase.
+ * la 001; se pregunta al mismo Gate acceder-como-rol que protege la ruta, que desde la 003
+ * decide con el rol efectivo.
  */
 class RespuestaInicioDeSesion implements LoginResponse
 {
@@ -27,7 +27,7 @@ class RespuestaInicioDeSesion implements LoginResponse
     {
         /** @var User $cuenta */
         $cuenta = $request->user();
-        $inicio = route($cuenta->rol->rutaInicio());
+        $inicio = route($cuenta->rutaInicio());
 
         $intentada = $request->session()->pull('url.intended');
 

@@ -13,9 +13,10 @@ Laravel 13 con PHP 8.5, MySQL 8.4, Blade + Tailwind CSS 4 + Alpine.js, y Laravel
 | `app/Acciones/` | Clases de acción con un único método público `ejecutar()`: la lógica de negocio. |
 | `app/Http/Controllers/` | Controladores delgados: validan (Form Request), autorizan, llaman a una acción y responden. Sin `DB` (prueba de arquitectura). |
 | `app/Http/Requests/` | Form Requests. |
-| `app/Enums/` | `Rol` y `TipoAviso`. |
-| `app/Models/` | `User` y `RegistroAuditoria`. |
+| `app/Enums/` | Catálogos: roles, tipos de aviso y estados (`EstadoEvento`, `EstadoCuentaStaff`…). |
+| `app/Models/` | `User`, `RegistroAuditoria`, `InvitacionStaff`, `Suplencia` y `Evento`. |
 | `app/View/Components/` | Componentes Blade que necesitan calcular algo (`MenuLateral`, `Campo`, `AvisosBreves` y `PaginaError`). |
+| `app/Jobs/` | `EnviarCorreoACuentas`: envía un correo a muchas cuentas en segundo plano (007). |
 | `app/Demo/` | `ModoDemo` y el comando `demo:preparar`. |
 | `app/Excepciones/` | Excepciones propias de la auditoría. |
 | `resources/views/components/` | Layouts y componentes Blade. |
@@ -26,7 +27,7 @@ Reglas de la constitución que comprueban las pruebas de arquitectura (`tests/Ar
 ## Roles y autorización
 
 - **Enum `Rol`** (`app/Enums/Rol.php`): `administradora`, `staff` y `padre`. Es el único catálogo de roles. Da el subtítulo del menú, la descripción del rol y la ruta de su página inicial (`rutaInicio()`).
-- **`User::rolEfectivo()`**: el rol con el que actúa la persona. En la 001 es el de su cuenta; la 003 (suplencias) lo cambia.
+- **`User::rolEfectivo()`**: el rol con el que actúa la persona, como enum `RolEfectivo` (`administradora`, `suplente`, `staff` y `padre`). Desde la 003 vale `suplente` para una persona de staff activa con una suplencia vigente. Ver "Staff y suplencias (003)".
 - **Gate `acceder-como-rol`** (`app/Providers/AppServiceProvider.php`): autoriza las páginas por rol con el rol efectivo. En una ruta:
 
   ```php
@@ -99,7 +100,7 @@ Los limitadores propios están en `AppServiceProvider` y responden con un aviso 
 
 ### Sesión
 
-- `SESSION_LIFETIME=60`, `SESSION_SECURE_COOKIE=true`, `http_only` y `same_site=lax`; *driver* `database`.
+- 60 minutos de inactividad, fijos en `config/session.php` (no se leen de `SESSION_LIFETIME`); `SESSION_SECURE_COOKIE=true`, `http_only` y `same_site=lax`; *driver* `database`.
 - La cookie `sesion_previa` (valor `1`, sin datos personales) la pone y la quita el *listener* `MarcarSesionPrevia` en `Login` y `Logout`. Si quien llega sin sesión la trae, `redirectGuestsTo` agrega el aviso "Tu sesión venció por inactividad" y la borra.
 - El grupo con sesión lleva `cache.headers:private;no_store`: "atrás" después de cerrar sesión no muestra páginas con datos.
 - `CerrarOtrasSesiones` borra filas de `sessions`: todas al restablecer la contraseña y todas menos la actual al cambiarla en "Mi cuenta".
@@ -111,20 +112,78 @@ Los limitadores propios están en `AppServiceProvider` y responden con un aviso 
 
 ### Correos que no se pudieron enviar
 
-Se envían de forma síncrona y **después** de la transacción. Si falla el envío, la cuenta o el cambio se conservan y la persona ve un aviso para reenviar. `bootstrap/app.php` registra la falla con un texto fijo y el tipo de la excepción, nunca su mensaje (puede traer la dirección).
+En la 002 se envían de forma síncrona y **después** de la transacción (la 003 los envía dentro; ver abajo). Si falla el envío, la cuenta o el cambio se conservan y la persona ve un aviso para reenviar. `bootstrap/app.php` registra la falla con un texto fijo y el tipo de la excepción, nunca su mensaje (puede traer la dirección).
 
 ### Cuenta de la administradora
 
 `./vendor/bin/sail artisan administradora:crear` (ver [instalación](instalacion.md#8-cuenta-de-la-administradora)). Crea la única administradora, verificada y sin contraseña (`users.password` admite nulos), y le envía el correo 2.
+
+## Staff y suplencias (003)
+
+### Rol efectivo
+
+- `User::rolEfectivo()` se calcula en **cada llamada**, sin memorizar: devuelve `RolEfectivo::Suplente` si la cuenta es staff activa y tiene una suplencia vigente (`Suplencia::vigentes()`), y si no, el rol de la cuenta (`RolEfectivo::desde($rol)`). Así los permisos empiezan, vencen o se quitan solos en la siguiente petición, sin tareas programadas.
+- `User::rutaInicio()` da el nombre de la ruta inicial según el rol efectivo (la suplente llega a `administracion.inicio`). Todo lo que antes usaba `$usuario->rol->rutaInicio()` usa ahora este método.
+- El menú (`config/menu.php`) filtra por `rolEfectivo()->value`, y el pie del menú muestra "Suplente".
+- La suplencia tiene estado calculado (`Suplencia::estado()`: programada, vigente, vencida o revocada). El fin es exclusivo.
+
+### Gate y Policies
+
+- El Gate `acceder-como-rol` deja pasar a la suplente a las páginas de `administradora`. Las páginas de `staff` siguen comparando el rol de la cuenta, así que la suplente conserva las suyas.
+- Las acciones exclusivas de la administradora no bastan con el Gate: llevan su método de **`StaffPolicy`** (registrada con `Gate::policy(User::class, StaffPolicy::class)`) o de **`SuplenciaPolicy`**. "Solo la administradora" significa `rolEfectivo() === RolEfectivo::Administradora`.
+- Si `{cuenta}` no es staff, la Policy responde 404 (`denyAsNotFound`). Si el estado de la cuenta no permite la acción (por ejemplo, desactivar una desactivada), 403.
+- Las acciones vuelven a revisar el estado con la fila bloqueada. El orden de bloqueo es siempre **primero la cuenta y después sus invitaciones**, para que MySQL no detecte un bloqueo mutuo (error 1213).
+
+### Enlace de invitación
+
+- `URL::temporarySignedRoute('staff.activar', expira_en, ['token' => …])`: firmado, vence en 7 días y solo lleva un token aleatorio de 64 caracteres. En `invitaciones_staff.token_hash` se guarda solo `hash('sha256', $token)` (`InvitacionStaff::huella()`).
+- `ActivarCuentaController` revisa la firma con `hasValidSignature()` (sin el middleware `signed`), la invitación por su huella, si ya se usó, si venció y el estado de la cuenta. Cualquier falla muestra "Este enlace ya no es válido" con código 200, sin decir cuál fue.
+- Las rutas de activación no usan `guest`: con una sesión iniciada se avisa "Cierra sesión para activar otra cuenta". Llevan el limitador `activar-cuenta` (10 por minuto por IP).
+- Una invitación sin aceptar no tiene contraseña: no puede iniciar sesión ni recibe el correo 2 (`User::sendPasswordResetNotification()` no envía nada a staff que no está activa). Una cuenta desactivada con la contraseña correcta recibe el mensaje `auth.desactivada` (excepción `CuentaDesactivada`, que convierte el *closure* de `Fortify::authenticateUsing`).
+
+### Correos dentro de la transacción
+
+A diferencia de la 002, los correos 3 (invitación) y 10 (nombramiento) y el correo 2 que envía la administradora se envían **dentro** de la transacción, al final de la acción. Si el servidor de correo falla, se revierte todo (cuenta, invitación, suplencia, token y auditoría) y el `render` de `TransportExceptionInterface` en `bootstrap/app.php` regresa con lo escrito y el aviso "No pudimos enviar el correo. No se guardó ningún cambio; inténtalo de nuevo." En `administracion.staff.invitar` agrega el valor *flash* `abrir_invitar`, para volver a abrir la ventana.
+
+### Límite de envíos de la administradora
+
+`LimitarEnviosDeLaAdministradora` (`RateLimiter::attempt`, clave `envios-de-la-administradora|<id>`, 30 por hora) envuelve "Reenviar invitación", "Enviar correo para restablecer la contraseña" y el cambio de correo de una invitación en "Editar" (que reenvía la invitación). Un envío que falla no cuenta. Al superarlo se lanza `LimiteDeEnviosAlcanzado`, cuyo `render()` regresa con el aviso "Espera unos minutos" de la 002.
+
+### Hora ambigua
+
+Todas las fechas se guardan y se muestran en `America/Tijuana`, sin convertir a UTC (ver [instalación](instalacion.md)). Al atrasar el reloj (primer domingo de noviembre, de 1:00 a 1:59) esa hora local se repite y no se puede distinguir. Es una limitación conocida: es improbable un evento o el fin de una suplencia a esa hora.
+
+## Eventos (007)
+
+### Estados
+
+`EstadoEvento` (`borrador`, `inscripciones_abiertas`, `en_curso`, `finalizado` y `cancelado`) y las transiciones de `docs/estados-del-evento.md`. La 007 implementa crear, abrir, cancelar y eliminar; comenzar y finalizar son de la 009. `EventoPolicy` decide según el rol efectivo (administradora o suplente) **y el estado**: es la única fuente de qué se puede hacer, y las vistas la consultan con `@can`.
+
+### Acciones y concurrencia
+
+Cada acción abre una transacción, **bloquea la fila del evento** (`lockForUpdate`), vuelve a revisar el estado y lanza `AuthorizationException` si ya no se permite. Así, dos peticiones a la vez no abren dos veces las inscripciones ni envían correos repetidos. `SincronizarStaffDelEvento` es la única que cambia `evento_staff`, salvo `DesactivarCuentaDeStaff`, y audita cada alta y baja.
+
+### Lo que la 008 completa
+
+`ContarInscripciones` (confirmados y lista de espera por evento) y `ObtenerPadresInscritos` (destinatarios de los correos 6 y 8) ya se usan en todas las pantallas y acciones, pero devuelven ceros y una lista vacía porque la tabla de inscripciones no existe. La 008 cambia solo su cuerpo. Las pruebas de la 007 los sustituyen con `tests/Fixtures/InscripcionesSimuladas.php`.
+
+### Códigos del evento
+
+`token_entrada` y `secreto_salida` se generan al crear el evento con valores aleatorios de 64 caracteres. Están en `$hidden` y no aparecen en pantallas, correos ni auditoría. Los usará la 012.
+
+### Correos
+
+Los correos 4, 6, 8 y 9 salen después de guardar y en segundo plano: ver [correos en segundo plano](correos-en-segundo-plano.md). Editar y asignar staff cuentan en el límite de envíos de la 003, una vez por operación.
 
 ## Qué reemplazan las siguientes funcionalidades
 
 | Funcionalidad | Reemplaza o extiende |
 |---|---|
 | 002 Acceso y cuentas | **Hecho.** Ver "Acceso y cuentas (002)" arriba. El selector "Entrar como…" sigue existiendo solo en el modo demo. |
-| 003 Staff y suplencias | `User::rolEfectivo()`, para la suplencia. El Gate y la auditoría ya usan el rol efectivo. |
+| 003 Staff y suplencias | **Hecho.** Ver "Staff y suplencias (003)" arriba. |
 | 005 Perfiles de menores | Agrega su seeder al final de `config/demo.php` y su opción en `config/menu.php`. Usa campos cifrados con la auditoría. |
-| 007 Eventos | Agrega su seeder del demo y sus opciones de menú. Sus estados usan `<x-etiqueta-estado>` y sus confirmaciones, `<x-confirmacion>`. |
+| 007 Eventos | **Hecho.** Ver "Eventos (007)" arriba. |
+| 008 Inscripciones | Completa `ContarInscripciones` y `ObtenerPadresInscritos`, y agrega la confirmación a "Eventos" de los padres. |
 | 015 Panel de inicio | Reemplaza la página inicial provisional de la administradora (`/administracion`) con el panel de inicio. |
 
 El alcance exacto de cada una está en `docs/funcionalidades.md`.
