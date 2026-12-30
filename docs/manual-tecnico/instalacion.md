@@ -235,6 +235,7 @@ netsh interface portproxy delete v4tov4 listenaddress=0.0.0.0 listenport=443
 | Fecha | Máquina | Opción | Celular | Resultado |
 |---|---|---|---|---|
 | 2026-12-17 | Windows 11 con WSL2 (Ubuntu) y Docker Desktop | Recomendada: certificado de mkcert con la IP de Wi-Fi y regla del firewall de Windows en red privada | iPhone | Funciona: acceso, crear cuenta, verificar correo, recuperar contraseña y "Mi cuenta" de la 002 por `https://<IP>`. |
-| — | — | — | Android | Pendiente: no hubo un equipo Android disponible. |
+| 2026-12-29 | La misma | Recomendada, aceptando la advertencia del certificado en Chrome (sin instalar el certificado raíz en el celular) | Android | Funciona: Staff, invitar y activar, confirmaciones y campos de fecha y hora de la 003. |
+| — | — | — | iPhone | Pendiente para la 003: Safari y los campos de fecha y hora. |
 
 Nota: si `mkcert` no se reconoce justo después de `winget install`, cierra y vuelve a abrir PowerShell. Sin el certificado en `docker/certs/`, el servicio `https` no arranca: mientras tanto usa `APP_URL=http://localhost` en tu `.env`, o los enlaces de los correos no abrirán.
