@@ -4,7 +4,7 @@
 
 **Creada**: 2026-12-29
 
-**Estado**: Borrador, con 2 preguntas abiertas (FR-026 y FR-032)
+**Estado**: Borrador, con 1 pregunta abierta (FR-032)
 
 **Entrada**: Descripción del usuario: "Desarrollar la funcionalidad 007 (eventos) según la sección 007 de docs/funcionalidades.md, a partir de main con la 003 integrada."
 
@@ -35,6 +35,7 @@ Las inscripciones y los perfiles de menores todavía no existen. La 007 deja com
 ### Sesión 2026-12-29
 
 - P: ¿Cuándo se entera el staff de que está asignado a un evento? → R: Al abrir inscripciones. El staff no ve los borradores, y el correo 9 se envía a los asignados cuando se abren las inscripciones (FR-021).
+- P: ¿Qué pasa con los eventos asignados al desactivar una cuenta de staff? → R: Se le quitan los que no han comenzado (borrador e inscripciones abiertas) y se conservan los demás como historial. Reactivar la cuenta no devuelve las asignaciones (FR-026).
 
 ## Escenarios de usuario y pruebas *(obligatorio)*
 
@@ -104,7 +105,8 @@ La administradora elige quién apoya en cada evento. Cada persona de staff recib
 9. **Dado** una persona invitada con eventos asignados, **cuando** activa su cuenta, **entonces** "Tu cuenta está lista" muestra el bloque "Te asignaron a" (diseños `S08` y `MS08`).
 10. **Dado** la lista de staff, **entonces** cada cuenta muestra en "Eventos asignados" las fechas de sus eventos sin terminar ni cancelar ("30 oct · 27 nov"), o "—" si no tiene.
 11. **Dado** una invitación con eventos asignados, **cuando** se cancela, **entonces** sus asignaciones también se eliminan.
-12. **Dado** una persona de staff sin suplencia vigente o un padre, **cuando** intenta cambiar el staff de un evento, **entonces** recibe 403. Un padre y la administradora tampoco pueden abrir "Mis eventos".
+12. **Dado** una cuenta de staff con eventos asignados, **cuando** la administradora la desactiva, **entonces** se aplica FR-026, la ventana de confirmación lo avisa y cada baja queda en la auditoría.
+13. **Dado** una persona de staff sin suplencia vigente o un padre, **cuando** intenta cambiar el staff de un evento, **entonces** recibe 403. Un padre y la administradora tampoco pueden abrir "Mis eventos".
 
 ---
 
@@ -195,7 +197,7 @@ La administradora cancela un evento con inscripciones abiertas y puede escribir 
 - **FR-023**: "Staff" DEBE mostrar la columna "Eventos asignados" con los eventos en borrador, con inscripciones abiertas y en curso.
 - **FR-024**: "Invitar staff" DEBE permitir elegir eventos en borrador o con inscripciones abiertas; invitar y asignar es una sola operación.
 - **FR-025**: "Tu cuenta está lista" DEBE mostrar "Te asignaron a" con los eventos que la persona puede ver en "Mis eventos"; sin eventos, el bloque no aparece.
-- **FR-026**: Al desactivar una cuenta de staff, el sistema DEBE quitarla, en la misma operación, de los eventos en borrador y con inscripciones abiertas, y conservarla en los que están en curso, finalizados o cancelados. Reactivarla no devuelve las asignaciones. La confirmación de "Desactivar" lo avisa. [NEEDS CLARIFICATION: ¿se quitan o se conservan las asignaciones de una cuenta desactivada?]
+- **FR-026**: Al desactivar una cuenta de staff, el sistema DEBE quitarla, en la misma operación, de los eventos en borrador y con inscripciones abiertas, y conservarla en los que están en curso, finalizados o cancelados. Reactivarla no devuelve las asignaciones. La confirmación de "Desactivar" lo avisa.
 
 **Padres**
 
