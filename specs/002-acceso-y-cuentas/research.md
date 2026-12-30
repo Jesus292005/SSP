@@ -198,7 +198,7 @@ El layout de correo queda disponible para los correos 3 a 12 y se anota en "Piez
 
   "Corregir mi correo" (aclaración del 2026-12-17) reutiliza la misma acción, con `CorregirCorreoRequest` (correo nuevo y contraseña actual siempre obligatoria), desde "Revisa tu correo".
 
-  Después envía el correo 1 a la nueva dirección y el controlador redirige a `verification.notice` (FR-026a).
+  Después envía el correo 1 a la nueva dirección y el controlador redirige a `verification.notice` (FR-026a). **Desde el issue #11 esto vale solo para "Corregir mi correo"; "Mi cuenta" sigue §16.**
 
 ## §14. Ajustes a componentes de la 001
 
@@ -214,3 +214,22 @@ Se agrega el ícono `flecha-izquierda` (Lucide, `arrow-left`) para "Volver a ini
 
 - `UserFactory` agrega `telefono` (10 dígitos que empiezan con `646`) y `recibe_avisos` (`true`) en `definition()`, más los estados `sinContrasena()` y `sinAvisos()`. Con eso, los padres de `DemoUsuariosSeeder` ya tienen teléfono sin modificar el seeder de la 001.
 - `DemoAccesoSeeder` (al final de `config/demo.php`) crea un padre con el correo sin verificar, para mostrar "Revisa tu correo" en las demostraciones.
+
+## §16. Conservar el correo anterior hasta verificar el nuevo (issue #11)
+
+**Problema**: al cambiar el correo en "Mi cuenta", `email` cambia de inmediato. Si está mal escrito, quien tenga esa dirección puede pedir el correo 2 y quedarse con la cuenta y los datos de los hijos.
+
+**Decisión**: la columna `users.correo_pendiente` guarda el correo nuevo y `email` no cambia hasta verificarlo. Como el inicio de sesión, el correo 2 y los avisos leen `email`, ninguno necesita cambios.
+
+- El correo 1 se envía a la dirección pendiente con la misma vista y la misma ruta firmada (`verification.verify`), con el `sha1` del correo pendiente. Un pendiente nuevo o cancelado invalida solo el enlace anterior, porque el `hash` ya no coincide.
+- El enlace exige la sesión de la cuenta: quien reciba por error el correo 1 no puede usarlo.
+- `ConfirmarCorreoPendiente` lo confirma en una transacción con la fila bloqueada y vuelve a revisar que ninguna cuenta use ese correo. El índice único de `email` cubre dos confirmaciones a la vez.
+- `RestablecerContrasena` descarta el pendiente: si otra persona pidió el cambio, el dueño lo anula al recuperar su cuenta.
+- "Corregir mi correo" no cambia (FR-026d).
+- Cambiar el correo en "Mi cuenta" se limita a 6 veces por hora: antes, cada cambio dejaba la cuenta sin verificar y no se podía repetir desde ahí.
+
+**Alternativas descartadas**:
+- **Una tabla de cambios pendientes**: solo hay uno por cuenta.
+- **Bloquear la recuperación mientras el correo no esté verificado**: deja sin salida a quien se equivocó.
+
+**No se incluye**: un correo a la dirección anterior para avisar del cambio. `docs/correos.md` no lo tiene y agregarlo es una decisión del equipo.

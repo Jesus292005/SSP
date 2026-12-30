@@ -18,11 +18,12 @@ class RestablecerContrasena
     public function __construct(
         private readonly RegistrarEnAuditoria $registrarEnAuditoria,
         private readonly CerrarOtrasSesiones $cerrarOtrasSesiones,
+        private readonly CancelarCambioDeCorreo $cancelarCambioDeCorreo,
     ) {}
 
     /**
-     * En una transacción guarda la contraseña, registra "contrasena.restablecida" y cierra
-     * todas las sesiones de la cuenta. Devuelve el estado del broker (Password::PASSWORD_RESET,
+     * En una transacción guarda la contraseña, registra "contrasena.restablecida", cierra
+     * todas las sesiones de la cuenta y descarta el correo pendiente. Devuelve el estado del broker (Password::PASSWORD_RESET,
      * Password::INVALID_TOKEN o Password::INVALID_USER).
      *
      * @param  array{token: string, email: string, password: string}  $credenciales
@@ -45,6 +46,8 @@ class RestablecerContrasena
 
                     $this->registrarEnAuditoria->ejecutar('contrasena.restablecida', $cuenta, [], $cuenta);
                     $this->cerrarOtrasSesiones->ejecutar($cuenta);
+                    // Por si otra persona pidió cambiar el correo (FR-026c).
+                    $this->cancelarCambioDeCorreo->ejecutar($cuenta, 'contrasena_restablecida');
                 });
 
                 event(new PasswordReset($cuenta));

@@ -16,6 +16,24 @@
                 @endif
             </div>
 
+            @if ($cuenta->correo_pendiente !== null)
+                <div class="mt-4 rounded-lg bg-advertencia-suave p-4 text-sm" role="status">
+                    <p class="font-semibold">Falta verificar tu correo nuevo</p>
+                    <p class="mt-1">Abre el enlace que enviamos a <strong class="wrap-anywhere">{{ $cuenta->correo_pendiente }}</strong>. Mientras tanto, sigues usando <strong class="wrap-anywhere">{{ $cuenta->email }}</strong> para entrar y recibir avisos.</p>
+                    <div class="mt-3 flex flex-col gap-2 sm:flex-row">
+                        <form method="POST" action="{{ route('familias.mi-cuenta.correo.reenviar') }}">
+                            @csrf
+                            <x-boton variante="secundario" ancho-completo>Reenviar correo</x-boton>
+                        </form>
+                        <form method="POST" action="{{ route('familias.mi-cuenta.correo.cancelar') }}">
+                            @csrf
+                            @method('DELETE')
+                            <x-boton variante="secundario" ancho-completo>Cancelar cambio</x-boton>
+                        </form>
+                    </div>
+                </div>
+            @endif
+
             <form method="POST" action="{{ route('familias.mi-cuenta.datos') }}" class="mt-5 grid gap-5 sm:grid-cols-2" novalidate>
                 @csrf
                 @method('PUT')
@@ -24,7 +42,7 @@
                 <x-campo nombre="apellido_materno" etiqueta="Apellido materno" :valor="$cuenta->apellido_materno" ayuda="Opcional." />
                 <x-campo nombre="telefono" etiqueta="Teléfono" tipo="tel" :valor="$cuenta->telefono" autocompletar="tel" ayuda="10 dígitos." requerido />
                 <x-campo nombre="email" etiqueta="Correo electrónico" tipo="email" :valor="$cuenta->email" autocompletar="email" requerido class="sm:col-span-2" />
-                <x-campo nombre="contrasena_actual" etiqueta="Contraseña actual" tipo="password" autocompletar="current-password" ayuda="Solo si cambias tu correo. Después tendrás que verificar el nuevo." class="sm:col-span-2" />
+                <x-campo nombre="contrasena_actual" etiqueta="Contraseña actual" tipo="password" autocompletar="current-password" ayuda="Solo si cambias tu correo. Seguirás usando el actual hasta que verifiques el nuevo." class="sm:col-span-2" />
                 <div class="sm:col-span-2">
                     <x-boton ancho-completo>Guardar cambios</x-boton>
                 </div>

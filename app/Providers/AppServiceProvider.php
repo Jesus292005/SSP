@@ -66,6 +66,14 @@ class AppServiceProvider extends ServiceProvider
             ->by('crear-cuenta|'.$request->ip())
             ->response($avisoDeEspera));
 
+        // "Mi cuenta" envía el correo 1 solo si cambia el correo: los demás datos no se limitan
+        // (issue #11: la cuenta sigue verificada y podría repetir el cambio sin fin).
+        RateLimiter::for('cambiar-correo', fn (Request $request): Limit => $request->string('email')->trim()->lower()->toString() === $request->user()?->email
+            ? Limit::none()
+            : Limit::perHour(6)
+                ->by('cambiar-correo|'.$request->user()?->getAuthIdentifier())
+                ->response($avisoDeEspera));
+
         // "Corregir mi correo" pide la contraseña y envía el correo 1: se limita por cuenta,
         // como el reenvío.
         RateLimiter::for('corregir-correo', fn (Request $request): Limit => Limit::perHour(6)

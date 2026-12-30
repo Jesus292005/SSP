@@ -100,7 +100,9 @@ Route::middleware(['auth', 'cache.headers:private;no_store'])->group(function ()
         ->controller(MiCuentaController::class)
         ->group(function () {
             Route::get('/', 'mostrar')->defaults('rol', 'padre')->name('familias.mi-cuenta');
-            Route::put('/datos', 'actualizarDatos')->defaults('rol', 'padre')->name('familias.mi-cuenta.datos');
+            Route::put('/datos', 'actualizarDatos')->defaults('rol', 'padre')->middleware('throttle:cambiar-correo')->name('familias.mi-cuenta.datos');
+            Route::post('/correo/reenviar', 'reenviarCorreoPendiente')->defaults('rol', 'padre')->middleware('throttle:reenviar-verificacion')->name('familias.mi-cuenta.correo.reenviar');
+            Route::delete('/correo', 'cancelarCambioDeCorreo')->defaults('rol', 'padre')->name('familias.mi-cuenta.correo.cancelar');
             Route::put('/contrasena', 'cambiarContrasena')->defaults('rol', 'padre')->name('familias.mi-cuenta.contrasena');
             Route::put('/avisos', 'cambiarAvisos')->defaults('rol', 'padre')->name('familias.mi-cuenta.avisos');
         });

@@ -18,7 +18,9 @@ Todas las acciones están en `app/Acciones/`, tienen un único método público 
 | `contrasena.restablecida` | `RestablecerContrasena` | la cuenta | `User` | `null` |
 | `contrasena.cambiada` | `CambiarContrasena` | la cuenta | `User` | `null` |
 | `cuenta.editada` | `ActualizarDatosDeContacto` (solo si cambió nombre, apellidos o teléfono) | la cuenta | `User` | Nombres de esos campos, con valor `null` (p. ej. `{"telefono": null}`); nunca incluye `email` |
-| `correo.cambiado` | `ActualizarDatosDeContacto` (solo si cambió el correo; también desde "Corregir mi correo") | la cuenta | `User` | `null` (ni el correo anterior ni el nuevo) |
+| `correo.cambiado` | `ConfirmarCorreoPendiente` y `ActualizarDatosDeContacto` (solo desde "Corregir mi correo") | la cuenta | `User` | `null` (ni el correo anterior ni el nuevo) |
+| `correo.cambio_solicitado` | `ActualizarDatosDeContacto` (cambio desde "Mi cuenta"; issue #11) | la cuenta | `User` | `null` |
+| `correo.cambio_cancelado` | `CancelarCambioDeCorreo`; también lo llaman `ConfirmarCorreoPendiente` si otra cuenta ya usa el correo y `RestablecerContrasena` si había uno pendiente | la cuenta | `User` | `{"motivo": "cancelado"\|"correo_en_uso"\|"contrasena_restablecida"}` |
 | `avisos.cambiados` | `CambiarAvisos` | la cuenta | `User` | `{"recibe_avisos": true\|false}` |
 
 Ningún registro guarda contraseñas, correos, nombres ni teléfonos como valores (FR-032 a FR-034). Si se guarda sin cambios (por ejemplo, "Guardar cambios" con los mismos datos), no se registra `cuenta.editada`.
