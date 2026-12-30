@@ -4,7 +4,7 @@ Detalles en [contracts/rutas.md](contracts/rutas.md), [contracts/auditoria.md](c
 
 ## Requisitos previos
 
-- La 003 en `main` y la rama `004-inicio-con-google` actualizada con `main`.
+- El issue #11 en `main` y la rama `004-inicio-con-google` actualizada con `main`.
 - `./vendor/bin/sail composer install`, `artisan migrate`, `artisan demo:preparar` (borra la base local) y `npm run build`.
 
 **Para la verificación a mano con Google real** (las pruebas automáticas no lo necesitan):
@@ -25,13 +25,14 @@ Detalles en [contracts/rutas.md](contracts/rutas.md), [contracts/auditoria.md](c
 | Historia | Archivo en `tests/Feature/Google/` | Qué cubre |
 |---|---|---|
 | 1 | `EntrarConGoogleTest.php` | Botón y separador; los tres roles y la suplente; página intentada; vincular sin contraseña; seguir entrando con contraseña; correo en mayúsculas; `google_id` antes que correo; correo cambiado después de vincular; administradora sin contraseña; sin cookie de "Recordarme"; sesión regenerada |
-| 1 | `CuentaSinVerificarTest.php` | Nunca verificada: contraseña, sesiones y enlace de recuperación anulados; ya tuvo un correo verificado: rechazo sin cambios; ya vinculada: solo verifica si coincide el correo |
-| 1 | `RechazosConGoogleTest.php` | Los cinco motivos auditados con su mensaje, sin cambios en la cuenta; correo no confirmado por Google; con sesión iniciada |
+| 1 | `CuentaSinVerificarTest.php` | Nunca verificada: contraseña, sesiones y enlace de recuperación anulados; el correo pendiente de otra cuenta se trata como correo sin cuenta |
+| 1 | `RechazosConGoogleTest.php` | Los cuatro motivos auditados con su mensaje, sin cambios en la cuenta; correo no confirmado por Google; con sesión iniciada |
 | 1 | `RegresoDeGoogleTest.php` | `state` alterado, repetido o ausente; cancelar y fallar desde cada origen; nada sensible en el registro técnico; `prompt`, PKCE, alcances y `Referrer-Policy` en la redirección |
 | 2 | `RegistroConGoogleTest.php` | Botón arriba del formulario; "Completa tus datos" sin crear la cuenta; validaciones; cuenta creada sin correo 1; `google_id`, correo y rol enviados en la petición se ignoran; abandono; envío doble; correo registrado mientras tanto |
 | 3 | `ActivarConGoogleTest.php` | Pantalla y leyenda; activación completa; correo distinto y cuenta en uso sin consumir el enlace; invitación vencida, reenviada, cancelada o usada durante el proceso; el token no va a Google; lista "con Google"; textos de "Tu cuenta está lista" y del enlace no válido; correo 3; aviso de "Invitar staff" |
 | 4 | `CuentaSinContrasenaTest.php` | "Crear contraseña" en lugar de "Cambiar contraseña"; correo no editable; peticiones directas rechazadas; envío, límites y falla del correo 2; 403 por rol |
 | 4 | `EnlaceDeContrasenaConSesionTest.php` | Con sesión propia, con sesión de otra cuenta (solo cambia la del enlace, se cierra la abierta y se audita) y abrir sin guardar |
+| — | `PuedeEntrarTest.php` | Staff activa, invitada y desactivada: contraseña, enlace del correo 2 pedido antes de desactivar y páginas por rol; padres y administradora sin cambios; `no_store` en la activación y el enlace del correo 2 (FR-034 y FR-035) |
 | — | `LimitesDeGoogleTest.php` | Intento 31 por minuto; "Crea tu cuenta" y "Completa tus datos" contados juntos |
 | — | `GoogleSinConfigurarTest.php` | Sin botón ni textos en las tres pantallas, el correo 3 y el aviso; rutas 404; lo demás funciona |
 | — | `AuditoriaDeGoogleTest.php` | Un registro por acción, sin datos sensibles; si la auditoría falla, no hay cambio ni sesión |

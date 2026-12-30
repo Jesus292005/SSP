@@ -19,7 +19,8 @@ Todas pasan por el grupo `web` y se declaran en `routes/web.php`. Sin credencial
 
 | Ruta | Cambio |
 |---|---|
-| `password.reset` y `password.update` (002) | Salen del grupo `guest`. Al guardar se cierra también la sesión del navegador (FR-019a). |
+| `password.reset` y `password.update` (002) | Salen del grupo `guest`, llevan `no_store` y rechazan a quien no `puedeEntrar()`. Al guardar se cierra también la sesión del navegador (FR-019a). |
+| `staff.activar*` (003) | Llevan `cache.headers:private;no_store` (FR-035). |
 | `familias.mi-cuenta.datos` (002) | Rechaza cambiar el correo si la cuenta no tiene contraseña. |
 
 ## Regreso (`google.regreso`)
@@ -46,7 +47,6 @@ Si se anuló la contraseña (FR-014a), la persona entra con el aviso "Vinculamos
 | `InvitacionSinAceptar` | Tu cuenta todavía no está activa. Abre el enlace de la invitación que te llegó por correo. |
 | `CuentaDesactivada` | Tu cuenta está desactivada. Comunícate con la administradora del programa. |
 | `OtraCuentaDeGoogle` | Tu cuenta ya está vinculada a otra cuenta de Google. Entra con esa cuenta o con tu contraseña. |
-| `CorreoSinVerificar` | Este correo todavía no está verificado. Entra con tu contraseña y verifícalo. |
 | `CorreoNoConfirmadoPorGoogle` | Google no ha confirmado ese correo. Verifícalo en tu cuenta de Google o usa otra. |
 | `CorreoDistintoAlDeLaInvitacion` | Usa la cuenta de Google del correo con el que te invitaron. |
 | `CuentaDeGoogleEnUso` | Esa cuenta de Google ya está vinculada a otra cuenta. Activa tu cuenta creando una contraseña. |

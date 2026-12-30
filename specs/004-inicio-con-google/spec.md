@@ -4,7 +4,7 @@
 
 **Creada**: 2026-12-18
 
-**Estado**: Borrador, aclarada el 2026-12-18
+**Estado**: Aclarada el 2026-12-18; actualizada el 2026-12-29
 
 **Entrada**: Descripción del usuario: "Funcionalidad 004-inicio-con-google. Antes de escribir, lee CLAUDE.md (incluida la tabla 'Piezas ya disponibles' y los avisos para la 004), la sección 004 de docs/funcionalidades.md, docs/permisos.md, docs/modelo-de-datos.md (google_id) y docs/decisiones-funcionales.md. Las pantallas de referencia están en la sección 004 de docs/disenos/indice.md. La 003 todavía está en revisión en el PR #10: toma de ahí lo que necesites sobre la activación de staff, pero no implementes hasta que esté en main. Escribe en español y limítate al alcance de la 004. Lo que no esté definido márcalo para aclarar; no supongas."
 
@@ -27,7 +27,7 @@ Google solo confirma quién es la persona. Su rol, sus permisos y el estado de s
 
 **No incluye**: otras formas de entrar (Facebook, Apple, enlaces por correo); usar datos de Google distintos de la identidad, el nombre y el correo (contactos, calendario, Drive o foto de perfil); desvincular Google o vincularlo desde "Mi cuenta"; la foto del Tutor 1 y eliminar la cuenta (005); la pantalla para que la administradora o el staff editen sus datos (sin funcionalidad asignada, ver `docs/permisos.md`); publicar el sistema.
 
-**Condición para implementar**: la 004 depende de la 003, que está en revisión en el PR #10. No se implementa nada hasta que la 003 esté en `main`. Si la revisión cambia la activación de staff, esta especificación se revisa antes de planear o implementar.
+**Condición para implementar**: la 003 ya está en `main`. El issue #11 (conservar el correo anterior hasta verificar el nuevo) se integra antes que la 004, como se decidió el 2026-12-18.
 
 ## Aclaraciones
 
@@ -43,6 +43,14 @@ Google solo confirma quién es la persona. Su rol, sus permisos y el estado de s
 - P: ¿Confirmas cuánto dura un registro sin terminar y que el enlace del correo 2 funcione con la sesión abierta (S-05 y S-13)? → R: Sí. Además, si el enlace se abre con la sesión de otra cuenta, cambia solo la contraseña de la cuenta del enlace, y al guardarla también se cierra la sesión que estaba abierta.
 - P: ¿Confirmas el selector de cuentas, los límites, las cuentas de Google aceptadas y qué pasa sin Google configurado (S-04, S-07, S-11 y S-12)? → R: Sí, con S-07 cambiado: "Continuar con Google" permite 30 intentos por minuto por dirección IP, porque muchas familias pueden entrar desde la misma red durante un evento. "Completa tus datos" usa el mismo límite que "Crea tu cuenta" de la 002, y los dos valores se cambian juntos.
 - P: ¿Confirmas dónde va el botón en "Crea tu cuenta" y el nuevo texto de "Invitar staff" (S-08 y S-09)? → R: Sí. El botón va arriba del formulario, con un separador, como en `S07`; y el aviso menciona las dos formas de activar la cuenta. También se confirma que "Crea tu cuenta" y "Completa tus datos" comparten un solo límite, contado junto.
+
+### Actualización del 2026-12-29
+
+Cambios por la integración de la 003 y la 007, el comentario de la revisión del PR #10 y el diseño del issue #11:
+
+- Con el issue #11 resuelto, el correo de una cuenta solo cambia cuando el nuevo se verifica. Ya no existe una cuenta que "tuvo un correo verificado y lo cambió por otro sin verificar", así que se quitan el escenario 3b de la historia 1, FR-014b y su motivo de rechazo. S-14 queda cubierto por la 002.
+- Se agrega FR-034: un solo lugar decide si el estado de una cuenta permite entrar, y lo usan todas las formas de entrar.
+- "Continuar con Google" se prueba solo en la computadora: Google no acepta como regreso la IP local que usan los celulares.
 
 ## Escenarios de usuario y pruebas *(obligatorio)*
 
@@ -60,7 +68,6 @@ Una persona que ya tiene cuenta (administradora, staff o padre) presiona "Contin
 2. **Dado** una cuenta ya vinculada a Google, **cuando** la persona presiona "Continuar con Google" y elige esa cuenta de Google, **entonces** entra a la página que intentaba abrir, si su rol puede verla, o a la página inicial de su rol, y el inicio de sesión queda en la auditoría con Google como origen.
 3. **Dado** una cuenta sin vincular y una cuenta de Google con el mismo correo, **cuando** la persona continúa con Google por primera vez, **entonces** la cuenta se vincula sin pedirle la contraseña, la persona entra y la vinculación queda en la auditoría.
 3a. **Dado** una cuenta de padre cuyo correo nunca se verificó y una cuenta de Google con el mismo correo, **cuando** la persona continúa con Google por primera vez, **entonces** la cuenta se vincula, el correo queda verificado, la contraseña anterior deja de servir, se cierran las sesiones que estuvieran abiertas, la persona entra con un aviso de que puede crear una contraseña nueva, y todo queda en la auditoría.
-3b. **Dado** una cuenta de padre sin vincular que ya tuvo un correo verificado y lo cambió por otro que sigue sin verificar, **cuando** alguien continúa con una cuenta de Google de ese correo nuevo, **entonces** no entra ni se vincula nada, y ve un mensaje que le pide entrar con su contraseña y verificar el correo.
 4. **Dado** una cuenta con contraseña y correo verificado que se vinculó a Google, **cuando** la persona entra con su correo y su contraseña, **entonces** entra igual que antes.
 5. **Dado** una cuenta de staff desactivada, **cuando** la persona continúa con Google, **entonces** no entra, no se vincula nada, ve "Tu cuenta está desactivada. Comunícate con la administradora del programa." y el intento queda en la auditoría como fallido.
 6. **Dado** una cuenta de staff con la invitación sin aceptar, **cuando** la persona continúa con Google desde "Iniciar sesión", **entonces** no entra, la cuenta no se activa ni se vincula, y ve un mensaje que le indica abrir el enlace de su invitación; el intento queda en la auditoría como fallido.
@@ -140,7 +147,8 @@ Un padre que creó su cuenta con Google abre "Mi cuenta". Puede cambiar su nombr
 - **El correo cambia después de vincular** (en Google o en "Mi cuenta"): la cuenta se reconoce por su identificador de Google, no por el correo. La persona sigue entrando a la misma cuenta y el correo guardado en el sistema no cambia (FR-011a).
 - **Correo ya vinculado a otra cuenta de Google**: si el correo coincide con una cuenta vinculada a un identificador de Google distinto, no se entra ni se reemplaza el vínculo, y la persona ve un mensaje que le pide entrar con su contraseña o con la cuenta de Google que vinculó (FR-011b).
 - **El identificador de Google y el correo apuntan a cuentas distintas**: manda el identificador; la otra cuenta no cambia.
-- **Padre con el correo sin verificar que ya está vinculado** (por ejemplo, porque cambió su correo): entrar con Google solo verifica el correo si Google confirma exactamente esa dirección. Si no, sigue viendo "Revisa tu correo".
+- **Correo pendiente de verificar** (issue #11): no identifica a la cuenta que lo pidió. Si alguien continúa con Google con esa dirección, se trata como un correo sin cuenta (FR-005).
+- **Enlace del correo 2 pedido antes de desactivar la cuenta**: una cuenta de staff desactivada no puede usarlo; ve "El enlace venció o ya se usó" y su contraseña no cambia (FR-034).
 - **Doble envío o dos pestañas**: terminar dos veces el registro o la activación crea o activa una sola cuenta.
 - **El correo se registra mientras la persona completa sus datos**: no se crea una segunda cuenta; la persona ve un mensaje que la invita a iniciar sesión.
 - **Regreso de Google alterado, repetido o iniciado en otro navegador**: se rechaza y la persona vuelve a "Iniciar sesión" con un aviso.
@@ -178,9 +186,8 @@ Un padre que creó su cuenta con Google abre "Mi cuenta". Puede cambiar su nombr
 - **FR-011c**: La vinculación DEBE ocurrir solo al entrar, registrarse o activar la cuenta con Google. El sistema no ofrece vincular ni desvincular Google desde "Mi cuenta".
 - **FR-012**: Vincular Google NO DEBE impedir que una cuenta con el correo ya verificado siga usando su contraseña.
 - **FR-013**: Si Google confirma la misma dirección guardada en una cuenta de padre sin verificar y la vinculación se completa, el correo DEBE quedar verificado sin usar el correo 1.
-- **FR-014**: Al usar Google por primera vez con el correo de una cuenta existente, el sistema DEBE vincularla directamente, sin pedir la contraseña, salvo en los casos de FR-007, FR-011b y FR-014b.
+- **FR-014**: Al usar Google por primera vez con el correo de una cuenta existente, el sistema DEBE vincularla directamente, sin pedir la contraseña, salvo en los casos de FR-007 y FR-011b.
 - **FR-014a**: Si el correo de esa cuenta nunca se verificó, el sistema DEBE, en la misma operación, anular su contraseña, cerrar sus sesiones abiertas, dejar sin efecto los enlaces de recuperación pendientes y verificar el correo. La persona ve un aviso de que puede crear una contraseña nueva.
-- **FR-014b**: Si la cuenta ya tuvo un correo verificado y lo cambió por otro que sigue sin verificar, el sistema NO DEBE vincularla ni permitir la entrada con Google por ese correo. DEBE pedir a la persona que entre con su contraseña y verifique el correo. FR-014a no se aplica a estas cuentas.
 
 **Registro de padres**
 
@@ -211,7 +218,7 @@ Un padre que creó su cuenta con Google abre "Mi cuenta". Puede cambiar su nombr
 **Auditoría, límites y privacidad**
 
 - **FR-028**: El sistema DEBE registrar en la auditoría, en la misma operación que el cambio: inicio de sesión con Google, vinculación de Google, cuenta de padre creada con Google, cuenta de staff activada con Google, contraseña anulada al vincular una cuenta sin verificar (FR-014a) e intentos rechazados (FR-028a). Si la auditoría falla, el cambio se revierte y no queda sesión iniciada.
-- **FR-028a**: El sistema DEBE auditar como inicio de sesión fallido, con el motivo y sin el correo, los rechazos por cuenta desactivada, invitación sin aceptar, correo sin cuenta, vínculo con otra cuenta de Google y correo cambiado sin verificar (FR-014b). Todos quedan ligados a la cuenta, salvo el de correo sin cuenta, que queda sin usuario. NO DEBE auditar las cancelaciones ni los errores de Google.
+- **FR-028a**: El sistema DEBE auditar como inicio de sesión fallido, con el motivo y sin el correo, los rechazos por cuenta desactivada, invitación sin aceptar, correo sin cuenta y vínculo con otra cuenta de Google. Todos quedan ligados a la cuenta, salvo el de correo sin cuenta, que queda sin usuario. NO DEBE auditar las cancelaciones ni los errores de Google.
 - **FR-029**: Ningún registro de auditoría, registro técnico, mensaje de error ni dirección propia DEBE contener el correo, el nombre, el identificador de Google ni las credenciales que entrega Google.
 - **FR-030**: El sistema DEBE limitar "Continuar con Google" a 30 intentos por minuto por dirección IP, con el aviso de advertencia de la 002 al superarlo.
 - **FR-030a**: "Completa tus datos" DEBE usar el mismo límite que "Crea tu cuenta" de la 002 (hoy, 10 envíos por hora por dirección IP), con el mismo aviso. Es un solo límite: los envíos de las dos pantallas se cuentan juntos y, si su valor cambia por el issue #8 ("Límite de registro: confirmar valor con la encargada"), cambia para las dos.
@@ -227,6 +234,11 @@ Un padre que creó su cuenta con Google abre "Mi cuenta". Puede cambiar su nombr
   - El aviso de `12` ("Recibirá un correo para crear su contraseña") cambia a: "Recibirá un correo para activar su cuenta con Google o con una contraseña. Solo verá datos de menores en los eventos asignados y mientras estén en curso."
 - **FR-033**: Cada caso en que no se permite entrar, vincular, registrar o activar DEBE tener una prueba automática que lo demuestre, sin depender del servicio real de Google.
 
+**Estado de la cuenta**
+
+- **FR-034**: El sistema DEBE decidir en un solo lugar si el estado de una cuenta permite entrar: una cuenta de staff, solo si está activa; las demás, siempre. DEBEN usarlo el inicio con contraseña, el inicio con Google, el restablecimiento de contraseña y la autorización de las páginas por rol. Los mensajes de cada caso no cambian (003, FR-009 y FR-017).
+- **FR-035**: Las páginas de activación y del enlace del correo 2 NO DEBEN quedar guardadas en el navegador, porque muestran el correo de la persona o reciben una contraseña.
+
 ### Entidades clave
 
 - **Cuenta (`User`)**: la 004 le agrega `google_id` (único; vacío si no está vinculada). La contraseña está vacía si la cuenta solo usa Google.
@@ -239,7 +251,7 @@ Un padre que creó su cuenta con Google abre "Mi cuenta". Puede cambiar su nombr
 
 ### Resultados medibles
 
-- **SC-001**: Una persona con su cuenta vinculada y la sesión de Google abierta entra al sistema en menos de 15 segundos, en celular y en escritorio.
+- **SC-001**: Una persona con su cuenta vinculada y la sesión de Google abierta entra al sistema en menos de 15 segundos. Se mide en escritorio.
 - **SC-002**: Un padre nuevo crea su cuenta con Google y llega a su página inicial en menos de 1 minuto, sin abrir su correo.
 - **SC-003**: Una persona invitada activa su cuenta con Google en menos de 1 minuto desde que abre el enlace.
 - **SC-004**: El 100 % de los intentos con Google de cuentas de staff desactivadas o sin activar se rechazan.
@@ -255,7 +267,7 @@ Un padre que creó su cuenta con Google abre "Mi cuenta". Puede cambiar su nombr
 
 Las propuestas S-01 a S-14 no venían de los documentos. Se confirmaron el 2026-12-18 y ya están en los requisitos:
 
-- **S-02**, **S-03**, **S-10** y **S-14** → FR-011a, FR-011b, FR-011c y FR-014b.
+- **S-02**, **S-03**, **S-10** y **S-14** → FR-011a, FR-011b y FR-011c; S-14 lo cubre ahora la 002 (FR-026a, issue #11).
 - **S-01** y **S-06** → FR-007a y FR-028a.
 - **S-05** y **S-13** → FR-018 y FR-019a.
 - **S-04**, **S-07** (cambiado), **S-11** y **S-12** → FR-002a, FR-030, FR-030a, FR-002b y FR-002c.
@@ -272,8 +284,8 @@ Las propuestas S-01 a S-14 no venían de los documentos. Se confirmaron el 2026-
 - **001**: componentes, layouts, `RegistrarEnAuditoria` y modo demo.
 - **002**: pantallas "Iniciar sesión", "Crea tu cuenta" y "Mi cuenta", normalización y validación de datos de contacto, correo 2, límites, redirección tras iniciar sesión y `tieneContrasena()`. La 004 cambia el comportamiento del enlace del correo 2 con la sesión abierta (FR-019a); se avisa a la persona responsable de la 002.
 - **Issue #8** (límite de registro): si cambia el valor de "Crea tu cuenta", cambia también el de "Completa tus datos" (FR-030a).
-- **Issue #11** (conservar el correo anterior hasta verificar el nuevo): cierra en la 002 el mismo riesgo que FR-014b cierra para Google. Si se resuelve antes de implementar la 004, hay que revisar si FR-014b y el escenario 3b de la historia 1 siguen haciendo falta.
-- **003 (PR #10, en revisión; bloquea la implementación)**: `EstadoCuentaStaff`, `MetodoActivacion` (ya incluye Google), invitaciones, reglas de activación, rechazo de cuentas desactivadas, rol efectivo y las pantallas de activación. Su aviso para la 004 pide rechazar al staff no activo igual que el inicio con contraseña, activar con el método Google, agregar el botón a "Activa tu cuenta" y la mención en el correo 3.
+- **Issue #11** (002, FR-026a a FR-026d): se integra antes que la 004.
+- **003 (en `main`)**: `EstadoCuentaStaff`, `MetodoActivacion` (ya incluye Google), invitaciones, reglas de activación, rechazo de cuentas desactivadas, rol efectivo y las pantallas de activación. Su aviso para la 004 pide rechazar al staff no activo igual que el inicio con contraseña, activar con el método Google, agregar el botón a "Activa tu cuenta" y la mención en el correo 3.
 - **005**: `docs/decisiones-funcionales.md` dice que eliminar la cuenta se confirma con la contraseña. La 005 debe resolver cómo lo hace un padre sin contraseña; conviene que siga la respuesta a P3: crear antes una contraseña con el correo 2.
 - **Componente nuevo del stack**: la constitución ya aprueba la biblioteca para el inicio con Google, pero todavía no está instalada. El plan la registra en `docs/manual-tecnico/dependencias.md`.
 - **Documentación**: la 004 actualiza los manuales, el catálogo de auditoría, el glosario si agrega términos y "Piezas ya disponibles".
@@ -284,4 +296,4 @@ No dependen del código y no bloquean el plan:
 
 - **Proyecto de Google Cloud**: por ahora es del equipo, de tipo "Externo". Sus credenciales no se suben al repositorio. Falta decidir si se publicará o quedará en modo de prueba, que limita quién puede entrar.
 - **Cuentas UABC**: al implementar se prueba con una cuenta real que la UABC permita entrar a aplicaciones externas con Google. Si no lo permite, el staff y la encargada usarían contraseña.
-- **Celulares reales**: se prueban junto con los pendientes de la 001 y la 003. El plan debe revisar qué direcciones de regreso acepta Google en desarrollo, porque hoy los celulares abren el sistema por la red local.
+- **Celulares reales**: "Continuar con Google" no se prueba en ellos, porque Google no acepta la IP local como regreso. Se prueba lo demás con correo y contraseña, y la vista de celular se revisa a 360 px.

@@ -1,10 +1,10 @@
 # Plan de implementación: Inicio con Google
 
-**Rama**: `004-inicio-con-google` | **Fecha**: 2026-12-18 | **Especificación**: [spec.md](spec.md)
+**Rama**: `004-inicio-con-google` | **Fecha**: 2026-12-18, actualizado el 2026-12-29 | **Especificación**: [spec.md](spec.md)
 
 **Entrada**: especificación de `specs/004-inicio-con-google/spec.md`, aclarada el 2026-12-18.
 
-**Condición para implementar**: la 003 (PR #10) debe estar en `main` y el issue #11, resuelto. Este plan se basa en su commit `feea061`; si la revisión la cambia, se repasan los §4, §6 y §8 de [research.md](research.md).
+**Condición para implementar**: el issue #11 (rama `002-conservar-correo-anterior`) debe estar en `main`. La 003 y la 007 ya lo están y este plan se revisó contra ellas.
 
 ## Resumen
 
@@ -27,7 +27,7 @@ La 004 agrega "Continuar con Google" como segunda forma de entrar. Entrega:
 
 **Dependencias principales**: Laravel 13, Fortify y **`laravel/socialite` `^5.33` (nueva; ya aprobada en la constitución)**.
 
-**Almacenamiento**: MySQL 8.4. Una migración agrega a `users` `google_id` (y `tuvo_correo_verificado`, que se quita al ajustar el plan). Los datos temporales van en la sesión.
+**Almacenamiento**: MySQL 8.4. Una migración agrega a `users` `google_id`. Los datos temporales van en la sesión.
 
 **Pruebas**: Pest contra MySQL, con `Socialite::fake()` y sin usar la red. Más Pint y Larastan de nivel 6.
 
@@ -49,7 +49,7 @@ La 004 agrega "Continuar con Google" como segunda forma de entrar. Entrega:
 |---|---|---|
 | I. Protección de datos de menores | No toca datos de menores. A Google no se le envía ningún dato del sistema. | ✅ |
 | II. Seguridad por defecto | El proceso empieza con un POST con CSRF; el regreso se valida con `state` y PKCE. `guest` en las rutas sin sesión y Gate en las de "Mi cuenta". Cada rechazo tiene su prueba. | ✅ |
-| III. Especificación antes que código | Sin marcas pendientes. La columna `tuvo_correo_verificado` se descartó; el plan se ajusta antes de las tareas. | ✅ |
+| III. Especificación antes que código | Sin marcas pendientes. Las dependencias con el issue #11 y la 003 están resueltas en la especificación. | ✅ |
 | IV. Código en español y simple | Una acción por operación. Se amplía `ActivarCuentaDeStaff` en lugar de duplicarla. | ✅ |
 | V. Laravel primero, dependencias mínimas | Solo Socialite, que está en la tabla del stack. Se anota en `dependencias.md`. | ✅ |
 | VI. Pruebas obligatorias | Cada escenario tiene su archivo en [quickstart.md](quickstart.md). | ✅ |
@@ -96,7 +96,7 @@ app/
 │   ├── EnviarEnlaceParaCrearContrasena.php ＋
 │   ├── ActivarCuentaDeStaff.php            ～ contraseña o google_id
 │   ├── RestablecerContrasena.php           ～ audita el cierre de la sesión de otra cuenta
-│   └── ActualizarDatosDeContacto.php       ～ marca tuvo_correo_verificado
+│   └── IniciarSesion.php                   ～ usa User::puedeEntrar()
 ├── Enums/{OrigenConGoogle,MotivoDeRechazoConGoogle}.php ＋
 ├── Excepciones/{EntradaConGoogleRechazada,GoogleNoDisponible}.php ＋
 ├── Google/{Google,CuentaDeGoogle,ProcesoConGoogle}.php ＋
@@ -110,11 +110,11 @@ app/
 │   └── Requests/
 │       ├── Acceso/{ContinuarConGoogleRequest,CompletarDatosRequest}.php ＋
 │       └── Familias/ActualizarDatosDeContactoRequest.php ～ sin contraseña no cambia el correo
-├── Models/User.php                         ～ google_id oculto, cast y tieneGoogle()
-└── Providers/AppServiceProvider.php        ～ limitador google
+├── Models/User.php                         ～ puedeEntrar(), google_id oculto y tieneGoogle()
+└── Providers/AppServiceProvider.php        ～ limitador google; el Gate acceder-como-rol usa puedeEntrar()
 
 database/
-├── migrations/2026_12_19_000000_agregar_google_a_users_table.php ＋
+├── migrations/2026_12_30_000001_agregar_google_a_users_table.php ＋
 └── factories/UserFactory.php               ～ conGoogle() y soloGoogle()
 
 resources/views/
@@ -141,7 +141,7 @@ CLAUDE.md                                   ～ "Piezas ya disponibles" y avisos
 
 ## Puntos de atención para la implementación
 
-1. **Orden**: primero la columna, la configuración y el botón; después la historia 1, de la que dependen la 2 y la 3. La 4 puede avanzar aparte.
+1. **Orden**: primero `User::puedeEntrar()` (comentario del PR #10), sin cambiar ningún mensaje; después la columna, la configuración y el botón; luego la historia 1, de la que dependen la 2 y la 3. La 4 puede avanzar aparte.
 2. **Rechazos**: se auditan en una transacción que sí se guarda y después se lanza la excepción. Si se lanza dentro, se pierde el registro.
 3. **Sesión después del *commit***: se inicia en el controlador, nunca dentro de la transacción (FR-028).
 4. **Al restablecer con sesión**: primero se cierra la sesión del navegador y después se escribe el aviso; al revés, el aviso se pierde.
@@ -149,19 +149,8 @@ CLAUDE.md                                   ～ "Piezas ya disponibles" y avisos
 6. **`google_id`** nunca se acepta de un formulario ni entra en `$fillable`.
 7. **Límite al activar**: `staff.activar.google` aplica también el límite de la 003 (10 por minuto por IP, compartido con abrir el enlace), más estricto que los 30 de FR-030.
 8. **Pruebas anteriores**: cambian solo las que afirman que el botón no existe o que el enlace del correo 2 exige no tener sesión.
-9. **Cambios a piezas ajenas**: se avisan en el pull request los de la 002 (enlace del correo 2, "Mi cuenta" y `ActualizarDatosDeContacto`) y los de la 003 (`ActivarCuentaDeStaff`).
+9. **Cambios a piezas ajenas**: se avisan en el pull request los de la 001 (Gate), los de la 002 (`IniciarSesion`, enlace del correo 2 y "Mi cuenta") y los de la 003 (`ActivarCuentaDeStaff`).
 10. **Aviso para la 005**: un padre puede no tener contraseña; para eliminar su cuenta necesita crearla antes o confirmar de otra forma.
-
-## Pendiente antes de `/speckit-tasks`
-
-**Decidido el 2026-12-18**: primero se resuelve el issue #11 (conservar el correo anterior hasta verificar el nuevo) en su propia rama. Con eso deja de existir el caso de FR-014b y la columna `users.tuvo_correo_verificado` **no se agrega**.
-
-Este plan todavía la menciona. Se ajusta, en otro commit, cuando el #11 esté resuelto y la 003 esté en `main`. Entonces se revisan:
-
-- FR-014b, el escenario 3b de la historia 1 y el motivo `correo_sin_verificar` de FR-028a;
-- la columna en este plan, `research.md` §4 y §5, `data-model.md`, `quickstart.md` y los contratos;
-- SC-001 en `spec.md`: el tiempo para entrar con Google se mide solo en escritorio;
-- "Pendientes externos" en `spec.md`: "Continuar con Google" no se prueba en celulares reales.
 
 ## Seguimiento de la complejidad
 
@@ -169,6 +158,5 @@ No hay violaciones de la constitución. Estas piezas se justifican:
 
 | Decisión | Por qué se necesita | Alternativa más simple descartada porque… |
 |---|---|---|
-| Columna `tuvo_correo_verificado` | FR-014a y FR-014b tratan de forma opuesta dos cuentas que hoy se ven iguales. | Buscar en la auditoría falla hacia el lado inseguro si se depuran registros. |
 | Carpeta `app/Google` | El controlador de acceso y el de activación comparten el proceso guardado en la sesión. | Repetir las claves de sesión en cada controlador permite que se desincronicen. |
 | `<x-rechazo-google>` | FR-010 pide un enlace dentro del mensaje. | Los avisos breves no admiten enlaces y desaparecen a los 5 segundos. |

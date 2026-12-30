@@ -2,7 +2,7 @@
 
 **Fecha**: 2026-12-18 · **Especificación**: [spec.md](spec.md)
 
-Se revisaron el código de la rama `003-staff-y-suplencias` (commit `feea061`), la documentación de Socialite en Laravel Boost, el código de `laravel/socialite` v5.33.0 y la documentación de Google. Si la 003 cambia antes de llegar a `main`, hay que repasar §4, §6 y §8.
+Se revisaron el código de la rama `003-staff-y-suplencias` (commit `feea061`), la documentación de Socialite en Laravel Boost, el código de `laravel/socialite` v5.33.0 y la documentación de Google. El 2026-12-29 se repasó contra `main`, con la 003 y la 007 integradas, y contra el diseño del issue #11.
 
 ## 1. Biblioteca
 
@@ -45,32 +45,35 @@ Se revisaron el código de la rama `003-staff-y-suplencias` (commit `feea061`), 
 
 1. Busca por `google_id`; si no hay, por correo normalizado.
 2. Sin cuenta: desde "Iniciar sesión" audita y rechaza; desde "Crea tu cuenta" devuelve `null` y el controlador guarda el registro pendiente.
-3. Staff que no está activa: rechaza (desactivada o invitación sin aceptar).
+3. `! $cuenta->puedeEntrar()` (staff que no está activa, §5): rechaza (desactivada o invitación sin aceptar).
 4. Encontrada por correo pero con otro `google_id`: rechaza.
-5. Encontrada por correo, sin verificar, y ya tuvo un correo verificado (§5): rechaza.
-6. Encontrada por correo y nunca verificada: vincula, anula la contraseña, cambia `remember_token`, borra el token de recuperación, cierra todas sus sesiones y verifica el correo (FR-014a).
-7. Encontrada por correo y verificada: vincula.
-8. Ya vinculada, sin verificar, y Google confirma exactamente ese correo: lo verifica, sin tocar la contraseña.
-9. Audita `sesion.iniciada`.
+5. Encontrada por correo y sin verificar: vincula, anula la contraseña, cambia `remember_token`, borra el token de recuperación, cierra todas sus sesiones y verifica el correo (FR-014a).
+6. Encontrada por correo y verificada: vincula.
+7. Audita `sesion.iniciada`.
+
+Una cuenta vinculada siempre está verificada: al vincular se verifica, y desde el issue #11 cambiar el correo no quita la verificación.
 
 Los rechazos se auditan en su propia transacción y **después** se lanza `EntradaConGoogleRechazada` con un `MotivoDeRechazoConGoogle`. Es el patrón de `IniciarSesion`: si se lanzara dentro, se perdería el registro.
 
 El controlador inicia la sesión después del *commit*, la regenera y responde con `RespuestaInicioDeSesion`, que ya resuelve la página intentada y el rol efectivo. No se pasa `remember`.
 
-**Diferencia con el aviso de la 003**: sugería lanzar `CuentaDesactivada`. Se usa una sola excepción con motivos, porque aquí hay cinco, y se conserva el mismo texto (`auth.desactivada`) y el mismo motivo en la auditoría.
+**Diferencia con el aviso de la 003**: sugería lanzar `CuentaDesactivada`. Se usa una sola excepción con motivos, porque aquí hay cuatro, y se conserva el mismo texto (`auth.desactivada`) y el mismo motivo en la auditoría.
 
-## 5. Saber si una cuenta ya tuvo un correo verificado (FR-014b)
+## 5. Un solo lugar decide quién puede entrar (FR-034)
 
-**Problema**: al cambiar el correo, `email_verified_at` vuelve a nulo. Una cuenta que nunca verificó y una que cambió su correo quedan iguales, pero la especificación las trata de forma opuesta.
+**Problema** (comentario del PR #10): `IniciarSesion` rechaza solo a la staff desactivada; la invitada no entra únicamente porque no tiene contraseña. El Gate `acceder-como-rol` y `RestablecerContrasena` no revisan el estado. Con Google hay otra forma de entrar y ese descuido se vuelve aprovechable.
 
-**Decisión propuesta**: columna `users.tuvo_correo_verificado` (booleana, `false` por defecto). Solo la escribe `ActualizarDatosDeContacto`, cuando cambia un correo que estaba verificado. La migración marca también las cuentas sin verificar que tengan `correo.verificado` en la auditoría.
+**Decisión**: `User::puedeEntrar(): bool` devuelve `$this->rol !== Rol::Staff || $this->esStaffActiva()`. Lo usan:
 
-**Descartada el 2026-12-18**: se eligió resolver antes el issue #11 (primera alternativa). Esta sección se ajusta cuando esté resuelto.
+- `IniciarSesion`: con la contraseña correcta, la desactivada sigue recibiendo `CuentaDesactivada`; cualquier otra que no pueda entrar, el mensaje genérico.
+- `EntrarConGoogle` (§4).
+- `RestablecerContrasena` y `NuevaContrasenaController`: un enlace pedido antes de desactivar la cuenta se trata como no válido.
+- El Gate `acceder-como-rol`, como segunda barrera. No agrega consultas.
+- `User::sendPasswordResetNotification()`, en lugar de su condición propia.
 
-**Alternativas**:
+**Alternativa descartada**: un *middleware* que lo revise en cada petición. Ya se descartó en la 003 (research §3), porque desactivar cierra las sesiones; el Gate cubre las páginas por rol.
 
-- **Resolver antes el issue #11**. Si el correo anterior se conserva hasta verificar el nuevo, este caso deja de existir: sobran la columna, FR-014b y el escenario 3b de la historia 1. Es la opción más limpia y cierra también el riesgo en la recuperación de contraseña, pero cambia la 002.
-- **Buscar `correo.verificado` en la auditoría** cada vez. Se descarta: si algún día se depuran registros, cuyo tiempo de conservación no está definido, la regla fallaría hacia el lado inseguro.
+El issue #11 hizo innecesaria la columna `tuvo_correo_verificado` que proponía esta sección.
 
 ## 6. Activar staff con Google
 
