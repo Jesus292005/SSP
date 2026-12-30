@@ -66,7 +66,7 @@ Al terminar cada tarea pasan las pruebas afectadas, Pint y Larastan. Al terminar
 **Prueba independiente**: crear la contraseña desde "Mi cuenta" con la sesión abierta y entrar con ella.
 
 - [ ] T023 [P] [US4] Escribir `CuentaSinContrasenaTest.php` y `EnlaceDeContrasenaConSesionTest.php`.
-- [ ] T024 [US4] ～ Actualizar FR-009 y `contracts/rutas.md` de la 002; después sacar `password.reset` y `password.update` del grupo `guest`, cerrar la sesión de forma explícita antes del aviso (FR-019a) y ajustar la prueba "lleva a su página inicial a quien ya tiene sesión".
+- [ ] T024 [US4] ～ Actualizar FR-009 y `contracts/rutas.md` de la 002; después sacar `password.reset` y `password.update` del grupo `guest`, cerrar la sesión propia de forma explícita antes del aviso, pedir que cierre sesión si es de otra cuenta (FR-019a) y ajustar la prueba "lleva a su página inicial a quien ya tiene sesión".
 - [ ] T025 [US4] ～ Crear `EnviarEnlaceParaCrearContrasena`, su ruta y su falla de correo; rechazar el cambio de correo sin contraseña en `ActualizarDatosDeContactoRequest`; y mostrar "Crear contraseña" en `mi-cuenta.blade.php` (FR-020).
 
 ## Fase 7: Cierre

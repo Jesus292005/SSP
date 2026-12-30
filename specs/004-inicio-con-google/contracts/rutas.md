@@ -19,7 +19,7 @@ Todas pasan por el grupo `web` y se declaran en `routes/web.php`. Sin credencial
 
 | Ruta | Cambio |
 |---|---|
-| `password.reset` y `password.update` (002) | Salen del grupo `guest`, llevan `no_store` y rechazan a quien no `puedeEntrar()`. Al guardar se cierra también la sesión del navegador (FR-019a). |
+| `password.reset` y `password.update` (002) | Salen del grupo `guest`, llevan `no_store` y rechazan a quien no `puedeEntrar()`. Con la sesión de la misma cuenta, al guardar se cierra también la del navegador; con la de otra, redirigen a su inicio con el aviso "Cierra sesión para crear la contraseña de otra cuenta" (FR-019a). |
 | `staff.activar*` (003) | Llevan `cache.headers:private;no_store` (FR-035). |
 | `familias.mi-cuenta.datos` (002) | Rechaza cambiar el correo si la cuenta no tiene contraseña. |
 
@@ -68,4 +68,4 @@ Si se anuló la contraseña (FR-014a), la persona entra con el aviso "Vinculamos
 | `google.continuar`, `google.regreso`, `registro.completar*` | Página inicial del rol | Permitido | Sin credenciales de Google: 404 en las dos primeras |
 | `staff.activar.google` | Inicio con aviso; no consume | Solo con enlace válido | Token o firma alterados: no válido |
 | `familias.mi-cuenta.crear-contrasena` | 403 a administradora, staff, suplente y padre con contraseña; sin verificar → "Revisa tu correo" | `login` | — |
-| `password.reset`, `password.update` | Permitido con un enlace válido | Permitido con un enlace válido | Con sesión de otra cuenta, solo cambia la del enlace |
+| `password.reset`, `password.update` | Permitido con un enlace válido | Permitido con un enlace válido de su cuenta | Con sesión de otra cuenta, aviso para cerrar sesión, sin cambios |

@@ -50,6 +50,7 @@ Cambios por la integración de la 003 y la 007, el comentario de la revisión de
 
 - Con el issue #11 resuelto, el correo de una cuenta solo cambia cuando el nuevo se verifica. Ya no existe una cuenta que "tuvo un correo verificado y lo cambió por otro sin verificar", así que se quitan el escenario 3b de la historia 1, FR-014b y su motivo de rechazo. S-14 queda cubierto por la 002.
 - Se agrega FR-034: un solo lugar decide si el estado de una cuenta permite entrar, y lo usan todas las formas de entrar.
+- El enlace del correo 2 abierto con la sesión de **otra** cuenta ya no cambia la contraseña ni cierra esa sesión: pide cerrar sesión, igual que la activación de staff (003). Lo decidió Jesus el 2026-12-29 y reemplaza la segunda parte de la respuesta sobre S-13.
 - "Continuar con Google" se prueba solo en la computadora: Google no acepta como regreso la IP local que usan los celulares.
 
 ## Escenarios de usuario y pruebas *(obligatorio)*
@@ -153,7 +154,7 @@ Un padre que creó su cuenta con Google abre "Mi cuenta". Puede cambiar su nombr
 - **El correo se registra mientras la persona completa sus datos**: no se crea una segunda cuenta; la persona ve un mensaje que la invita a iniciar sesión.
 - **Regreso de Google alterado, repetido o iniciado en otro navegador**: se rechaza y la persona vuelve a "Iniciar sesión" con un aviso.
 - **Administradora que todavía no crea su contraseña** (002, historia 5): su cuenta ya está verificada, así que puede entrar con Google; puede crear la contraseña después con el correo 2.
-- **Enlace del correo 2 abierto con la sesión de otra cuenta**: cambia solo la contraseña de la cuenta del enlace; la de la otra cuenta no cambia. Al guardarla se cierran las sesiones de la cuenta del enlace y también la sesión que estaba abierta en ese navegador. Abrir el enlace sin guardar no cierra nada.
+- **Enlace del correo 2 abierto con la sesión de otra cuenta**: si el enlace es válido, la persona vuelve a su página inicial con el aviso "Cierra sesión para crear la contraseña de otra cuenta". No cambia ninguna contraseña, no se cierra ninguna sesión y el enlace sigue sirviendo.
 - **Sesión en Google**: "Cerrar sesión" cierra la del sistema, no la de Google. En un equipo compartido, la siguiente persona debe poder elegir otra cuenta (FR-002a).
 - **Google no disponible**: el inicio con correo y contraseña sigue funcionando.
 
@@ -199,7 +200,7 @@ Un padre que creó su cuenta con Google abre "Mi cuenta". Puede cambiar su nombr
 **Cuentas sin contraseña**
 
 - **FR-019**: Toda cuenta sin contraseña que pueda recibir el correo 2 (002 y 003) DEBE poder crear una con "¿Olvidaste tu contraseña?". Crearla no quita el vínculo con Google.
-- **FR-019a**: El enlace del correo 2 DEBE funcionar con o sin sesión abierta, para cualquier rol que pueda recibirlo. Cambia solo la contraseña de la cuenta del enlace. Al guardarla, el sistema cierra todas las sesiones de esa cuenta y la sesión abierta en ese navegador, aunque sea de otra cuenta, y lleva a "Iniciar sesión" con un aviso de éxito. El cierre de la sesión de otra cuenta queda en la auditoría. Esta regla reemplaza a FR-009 de la 002 solo para las pantallas de ese enlace; pedir el correo 2 desde "Recupera tu contraseña" sigue disponible solo sin sesión.
+- **FR-019a**: El enlace del correo 2 DEBE funcionar sin sesión y con la sesión abierta de la misma cuenta, para cualquier rol que pueda recibirlo. Al guardar la contraseña, el sistema cierra todas las sesiones de esa cuenta, también la actual, y lleva a "Iniciar sesión" con un aviso de éxito. Con la sesión de otra cuenta NO DEBE cambiar nada ni gastar el enlace: lleva a la página inicial de esa sesión con el aviso "Cierra sesión para crear la contraseña de otra cuenta". Esta regla reemplaza a FR-009 de la 002 solo para las pantallas de ese enlace; pedir el correo 2 desde "Recupera tu contraseña" sigue disponible solo sin sesión.
 - **FR-020**: En "Mi cuenta", un padre sin contraseña DEBE ver "Crear contraseña" en lugar de "Cambiar contraseña", con un botón que envía el correo 2 al correo de su cuenta, con los límites de la 002. Mientras no tenga contraseña, NO DEBE poder cambiar su correo. Las cuentas con contraseña siguen las reglas de la 002 sin cambios.
 
 **Activación de staff**

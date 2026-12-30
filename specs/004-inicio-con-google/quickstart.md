@@ -31,7 +31,7 @@ Detalles en [contracts/rutas.md](contracts/rutas.md), [contracts/auditoria.md](c
 | 2 | `RegistroConGoogleTest.php` | Botón arriba del formulario; "Completa tus datos" sin crear la cuenta; validaciones; cuenta creada sin correo 1; `google_id`, correo y rol enviados en la petición se ignoran; abandono; envío doble; correo registrado mientras tanto |
 | 3 | `ActivarConGoogleTest.php` | Pantalla y leyenda; activación completa; correo distinto y cuenta en uso sin consumir el enlace; invitación vencida, reenviada, cancelada o usada durante el proceso; el token no va a Google; lista "con Google"; textos de "Tu cuenta está lista" y del enlace no válido; correo 3; aviso de "Invitar staff" |
 | 4 | `CuentaSinContrasenaTest.php` | "Crear contraseña" en lugar de "Cambiar contraseña"; correo no editable; peticiones directas rechazadas; envío, límites y falla del correo 2; 403 por rol |
-| 4 | `EnlaceDeContrasenaConSesionTest.php` | Con sesión propia, con sesión de otra cuenta (solo cambia la del enlace, se cierra la abierta y se audita) y abrir sin guardar |
+| 4 | `EnlaceDeContrasenaConSesionTest.php` | Con sesión propia, con sesión de otra cuenta al abrir y al guardar (aviso, sin cambios y el enlace sigue sirviendo), enlace no válido con sesión y abrir sin guardar |
 | — | `PuedeEntrarTest.php` | Staff activa, invitada y desactivada: contraseña, enlace del correo 2 pedido antes de desactivar y páginas por rol; padres y administradora sin cambios; `no_store` en la activación y el enlace del correo 2 (FR-034 y FR-035) |
 | — | `LimitesDeGoogleTest.php` | Intento 31 por minuto; "Crea tu cuenta" y "Completa tus datos" contados juntos |
 | — | `GoogleSinConfigurarTest.php` | Sin botón ni textos en las tres pantallas, el correo 3 y el aviso; rutas 404; lo demás funciona |
@@ -48,7 +48,7 @@ Detalles en [contracts/rutas.md](contracts/rutas.md), [contracts/auditoria.md](c
 4. **Cancelar**: cancela en Google desde cada pantalla → regresas a la misma.
 5. **Staff**: invita a un correo de Google, elige primero otra cuenta (no activa) y después la correcta → "Tu cuenta está lista".
 6. **Sin contraseña**: en "Mi cuenta", "Crear contraseña" → abre el enlace de Mailpit sin cerrar sesión → guarda → "Iniciar sesión" → entra con la contraseña.
-7. **Otra cuenta abierta**: repite el paso 6 abriendo el enlace con la sesión de otra persona → solo cambia la cuenta del enlace y se cierra la sesión abierta.
+7. **Otra cuenta abierta**: repite el paso 6 abriendo el enlace con la sesión de otra persona → vuelve a su inicio con el aviso "Cierra sesión para crear la contraseña de otra cuenta"; después de cerrar sesión, el enlace todavía sirve.
 8. **Sin configurar**: vacía las credenciales → no aparece el botón y todo lo demás funciona.
 
 **Revisión visual**: 360 px y escritorio contra `01`, `M01`, `S07`, `MS07`, `S08`, `MS08`, `S09` y `MS09`, con las diferencias de FR-032. El botón se usa con teclado y su foco es visible.

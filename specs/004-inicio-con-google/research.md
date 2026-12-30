@@ -100,8 +100,8 @@ Se rechaza sin consumir la invitación si el correo de Google no es el de la cue
 - "Mi cuenta" muestra "Crear contraseña" si `tieneContrasena()` es falso. El botón llama a `EnviarEnlaceParaCrearContrasena`, que usa el *broker* de Laravel (un correo por minuto) y el limitador `recuperar-contrasena` (6 por hora por IP).
 - `ActualizarDatosDeContactoRequest` rechaza cambiar el correo sin contraseña. `CambiarContrasenaRequest` ya rechaza, porque `current_password` falla con una contraseña nula.
 - `password.reset` y `password.update` salen del grupo `guest` (FR-019a). `password.request` y `password.email` se quedan.
-- `RestablecerContrasena::ejecutar()` recibe la cuenta con sesión, si la hay. Si es otra, registra `sesion.cerrada` dentro de la misma transacción.
-- El controlador cierra e invalida la sesión del navegador **antes** de redirigir. Borrar filas de `sessions` no basta: el aviso de éxito se escribiría en una sesión borrada y se perdería.
+- El controlador revisa primero el enlace. Si es válido y hay sesión de otra cuenta, al abrir y al guardar, redirige a `rutaInicio()` con un aviso informativo, como `ActivarCuentaController`, sin llamar a la acción ni gastar el enlace.
+- Con la sesión de la misma cuenta, el controlador cierra e invalida la sesión del navegador **antes** de redirigir. Borrar filas de `sessions` no basta: el aviso de éxito se escribiría en una sesión borrada y se perdería.
 - "El enlace venció o ya se usó" cambia su botón cuando hay sesión, porque pedir otro enlace sigue siendo solo sin sesión.
 
 ## 9. Mensajes

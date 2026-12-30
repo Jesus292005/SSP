@@ -95,7 +95,7 @@ app/
 │   ├── CrearCuentaDePadreConGoogle.php     ＋
 │   ├── EnviarEnlaceParaCrearContrasena.php ＋
 │   ├── ActivarCuentaDeStaff.php            ～ contraseña o google_id
-│   ├── RestablecerContrasena.php           ～ audita el cierre de la sesión de otra cuenta
+│   ├── RestablecerContrasena.php           ～ rechaza a quien no puedeEntrar()
 │   └── IniciarSesion.php                   ～ usa User::puedeEntrar()
 ├── Enums/{OrigenConGoogle,MotivoDeRechazoConGoogle}.php ＋
 ├── Excepciones/{EntradaConGoogleRechazada,GoogleNoDisponible}.php ＋
@@ -104,7 +104,7 @@ app/
 │   ├── Controllers/
 │   │   ├── Acceso/GoogleController.php             ＋ continuar y regresar
 │   │   ├── Acceso/CompletarRegistroController.php  ＋
-│   │   ├── Acceso/NuevaContrasenaController.php    ～ funciona con sesión y la cierra
+│   │   ├── Acceso/NuevaContrasenaController.php    ～ funciona con la sesión propia y la cierra; con otra, avisa
 │   │   ├── Staff/ActivarCuentaController.php       ～ continuarConGoogle
 │   │   └── Familias/MiCuentaController.php         ～ enviarEnlaceParaCrearContrasena
 │   └── Requests/

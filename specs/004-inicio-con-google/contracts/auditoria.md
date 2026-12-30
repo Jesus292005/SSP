@@ -12,7 +12,6 @@ Se escriben con `RegistrarEnAuditoria`, en la misma transacción que el cambio. 
 | `sesion.iniciada` | Al crear la cuenta con Google | — | `{"origen": "registro"}` |
 | `cuenta.activada` | Activar con Google (`ActivarCuentaDeStaff`) | `User` | `{"metodo": "google"}` |
 | `sesion.iniciada` | Al activar, igual que en la 003 | — | `{"origen": "activacion"}` |
-| `sesion.cerrada` | Guardar la contraseña con la sesión de **otra** cuenta abierta (`RestablecerContrasena`), a nombre de esa otra cuenta | — | `{"motivo": "enlace_de_otra_cuenta"}` |
 | `sesion.fallida` | Rechazo al entrar (`EntrarConGoogle`) | — | `{"origen": "google", "motivo": "<motivo>"}` |
 
 Motivos de `sesion.fallida`: `cuenta_desactivada`, `invitacion_sin_aceptar`, `sin_cuenta` (sin usuario) y `otra_cuenta_de_google`.
