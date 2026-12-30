@@ -223,9 +223,10 @@ Se agrega el ícono `flecha-izquierda` (Lucide, `arrow-left`) para "Volver a ini
 
 - El correo 1 se envía a la dirección pendiente con la misma vista y la misma ruta firmada (`verification.verify`), con el `sha1` del correo pendiente. Un pendiente nuevo o cancelado invalida solo el enlace anterior, porque el `hash` ya no coincide.
 - El enlace exige la sesión de la cuenta: quien reciba por error el correo 1 no puede usarlo.
-- `VerificarCorreo` confirma el pendiente en una transacción con la fila bloqueada y vuelve a revisar que ninguna cuenta use ese correo. El índice único de `email` cubre dos confirmaciones a la vez.
+- `ConfirmarCorreoPendiente` lo confirma en una transacción con la fila bloqueada y vuelve a revisar que ninguna cuenta use ese correo. El índice único de `email` cubre dos confirmaciones a la vez.
 - `RestablecerContrasena` descarta el pendiente: si otra persona pidió el cambio, el dueño lo anula al recuperar su cuenta.
 - "Corregir mi correo" no cambia (FR-026d).
+- Cambiar el correo en "Mi cuenta" se limita a 6 veces por hora: antes, cada cambio dejaba la cuenta sin verificar y no se podía repetir desde ahí.
 
 **Alternativas descartadas**:
 - **Una tabla de cambios pendientes**: solo hay uno por cuenta.

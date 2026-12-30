@@ -330,12 +330,12 @@ description: "Lista de tareas de la funcionalidad 002 · Acceso y cuentas"
 
 **Prueba independiente**: cambiar el correo en "Mi cuenta", comprobar que se sigue entrando y recuperando la contraseña solo con el anterior, abrir el enlace y comprobar que ya se usa el nuevo.
 
-- [ ] T077 Ampliar `tests/Feature/Acceso/MiCuentaTest.php`, `VerificarCorreoTest.php` y `RecuperarContrasenaTest.php` con los escenarios 3 a 3d de la historia 4 y FR-026a a FR-026d, incluido que la dirección pendiente no recibe el correo 2 ni sirve para entrar, y el rechazo por rol de las dos rutas nuevas. Cambiar solo la prueba que esperaba "Revisa tu correo" al cambiar el correo.
-- [ ] T078 Crear la migración de `User.correo_pendiente` y ajustar `app/Models/User.php` y `database/factories/UserFactory.php` (estado `conCorreoPendiente()`), según data-model.md.
-- [ ] T079 Cambiar `app/Acciones/ActualizarDatosDeContacto.php` (pendiente desde "Mi cuenta", directo desde "Corregir mi correo") y agregar el envío del correo 1 a la dirección pendiente.
-- [ ] T080 Cambiar `app/Acciones/VerificarCorreo.php` y `VerificarCorreoController.php` para confirmar el pendiente; crear `app/Acciones/CancelarCambioDeCorreo.php`; descartar el pendiente en `RestablecerContrasena.php`.
-- [ ] T081 Agregar las dos rutas y los métodos de `MiCuentaController`, y mostrar el correo pendiente en `resources/views/familias/mi-cuenta.blade.php`.
-- [ ] T082 Actualizar los manuales de usuario y técnico, `docs/modelo-de-datos.md` y "Piezas ya disponibles". Revisar en 360, 1024 px y escritorio; correr la suite completa, Pint y Larastan, y abrir el pull request que cierra el issue #11.
+- [X] T077 Ampliar `tests/Feature/Acceso/MiCuentaTest.php`, `VerificarCorreoTest.php` y `RecuperarContrasenaTest.php` con los escenarios 3 a 3d de la historia 4 y FR-026a a FR-026d, incluido que la dirección pendiente no recibe el correo 2 ni sirve para entrar, y el rechazo por rol de las dos rutas nuevas. Cambiar solo la prueba que esperaba "Revisa tu correo" al cambiar el correo.
+- [X] T078 Crear la migración de `User.correo_pendiente` y ajustar `app/Models/User.php` y `database/factories/UserFactory.php` (estado `conCorreoPendiente()`), según data-model.md.
+- [X] T079 Cambiar `app/Acciones/ActualizarDatosDeContacto.php` (pendiente desde "Mi cuenta", directo desde "Corregir mi correo") y agregar el envío del correo 1 a la dirección pendiente.
+- [X] T080 Crear `app/Acciones/ConfirmarCorreoPendiente.php` y `CancelarCambioDeCorreo.php`; cambiar `VerificarCorreoController.php` para confirmar el pendiente; descartar el pendiente en `RestablecerContrasena.php`.
+- [X] T081 Agregar las dos rutas y los métodos de `MiCuentaController`, y mostrar el correo pendiente en `resources/views/familias/mi-cuenta.blade.php`.
+- [X] T082 Actualizar los manuales de usuario y técnico, `docs/modelo-de-datos.md` y "Piezas ya disponibles". Revisar en 360, 1024 px y escritorio; correr la suite completa, Pint y Larastan, y abrir el pull request que cierra el issue #11.
 
 ---
 

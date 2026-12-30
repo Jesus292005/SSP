@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Familias;
 use App\Acciones\ActualizarDatosDeContacto;
 use App\Acciones\CambiarAvisos;
 use App\Acciones\CambiarContrasena;
+use App\Acciones\CancelarCambioDeCorreo;
 use App\Enums\TipoAviso;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Familias\ActualizarDatosDeContactoRequest;
@@ -35,20 +36,20 @@ class MiCuentaController extends Controller
         $datos = $request->safe()->only(['nombre', 'apellido_paterno', 'apellido_materno', 'telefono', 'email']);
 
         try {
-            $cambioElCorreo = $actualizarDatosDeContacto->ejecutar($cuenta, $datos);
+            $pidioOtroCorreo = $actualizarDatosDeContacto->ejecutar($cuenta, $datos);
         } catch (TransportExceptionInterface) {
-            return redirect()->route('verification.notice')->with('aviso', [
+            return back()->with('aviso', [
                 'tipo' => TipoAviso::Advertencia->value,
-                'titulo' => 'Guardamos tu correo, pero no pudimos enviarte el enlace',
+                'titulo' => 'Guardamos tus datos, pero no pudimos enviarte el enlace',
                 'texto' => 'Presiona "Reenviar correo" para recibirlo.',
             ]);
         }
 
-        if ($cambioElCorreo) {
-            return redirect()->route('verification.notice')->with('aviso', [
+        if ($pidioOtroCorreo) {
+            return back()->with('aviso', [
                 'tipo' => TipoAviso::Exito->value,
-                'titulo' => 'Guardamos tus datos',
-                'texto' => 'Te enviamos un enlace a tu nuevo correo para verificarlo.',
+                'titulo' => 'Verifica tu correo nuevo',
+                'texto' => 'Te enviamos un enlace. Mientras tanto, sigues usando el anterior.',
             ]);
         }
 
@@ -56,6 +57,40 @@ class MiCuentaController extends Controller
             'tipo' => TipoAviso::Exito->value,
             'titulo' => 'Guardamos tus datos',
             'texto' => 'Tus datos de contacto están actualizados.',
+        ]);
+    }
+
+    public function reenviarCorreoPendiente(Request $request): RedirectResponse
+    {
+        /** @var User $cuenta */
+        $cuenta = $request->user();
+
+        if ($cuenta->correo_pendiente === null) {
+            return back();
+        }
+
+        $cuenta->enviarVerificacionDelCorreoPendiente();
+
+        return back()->with('aviso', [
+            'tipo' => TipoAviso::Exito->value,
+            'titulo' => 'Te enviamos un correo nuevo',
+            'texto' => 'Abre el enlace para verificar tu correo nuevo.',
+        ]);
+    }
+
+    public function cancelarCambioDeCorreo(Request $request, CancelarCambioDeCorreo $cancelarCambioDeCorreo): RedirectResponse
+    {
+        /** @var User $cuenta */
+        $cuenta = $request->user();
+
+        if (! $cancelarCambioDeCorreo->ejecutar($cuenta)) {
+            return back();
+        }
+
+        return back()->with('aviso', [
+            'tipo' => TipoAviso::Exito->value,
+            'titulo' => 'Cancelamos el cambio',
+            'texto' => 'Tu correo sigue siendo el mismo.',
         ]);
     }
 
